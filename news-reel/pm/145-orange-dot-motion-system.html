@@ -146,7 +146,7 @@ const ground = dark => { const n = (window.SCENES || []).filter(x => G_T >= x.t0
   return `<div style="position:absolute;inset:0;background-color:${P[0]};background-image:radial-gradient(circle, ${P[1]} 0 9px, transparent 9.5px),radial-gradient(circle, ${P[1]} 0 5px, transparent 5.5px);background-size:44px 44px;background-position:${o.toFixed(1)}px 0,${(o + 22).toFixed(1)}px 22px"></div>`; };
 const cursor = (x, y, press = 0) => `<div style="position:absolute;left:${(x - 45).toFixed(1)}px;top:${(y - 45).toFixed(1)}px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.78);box-shadow:0 0 0 6px rgba(17,17,17,.55);transform:scale(${(1 - .2 * press).toFixed(3)})"></div>` + (press > 0 ? `<div style="position:absolute;left:${(x - 45 - 60 * press).toFixed(1)}px;top:${(y - 45 - 60 * press).toFixed(1)}px;width:${(90 + 120 * press).toFixed(1)}px;height:${(90 + 120 * press).toFixed(1)}px;border-radius:50%;border:6px solid rgba(255,255,255,${(.8 * (1 - press)).toFixed(2)})"></div>` : '');
 const T = (txt, top, size, col, k = 1, extra = '') => `<div class="t" style="top:${top}px;font-size:${size}px;color:${col};opacity:${cl(k * 2.5).toFixed(2)};transform:translateY(${((1 - ex(k)) * 60).toFixed(1)}px);${extra}">${txt.replace(/\*([^*]+)\*/g, '<span style="color:var(--acc)">$1</span>')}</div>`;
-const label = (dark, k) => chip(40, 1820, 'بازسازیِ نمایشی', dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)', dark ? '#ddd' : '#555', 34, k);
+const label = (dark, k) => chip(40, 1690, 'بازسازیِ نمایشی', dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)', dark ? '#ddd' : '#555', 34, k);
 // the rebuilt code card (no real logo): app name, a six-digit code and the countdown dot
 function codeCard(x, y, w, k, t, shake = 0, gone = 0, blank = false) {
   const e = back(cl(k)) * (1 - ex(gone)), h = w * .5;
@@ -219,7 +219,7 @@ function scene6(b, t, s, A, k0, K, z) {
       const sw = mix(520, 900, kp), sh = mix(520, 220, kp), rad = mix(110, 110, kp);
       if (ks > 0) r += `<div style="position:absolute;left:${540 - sw / 2}px;top:${960 - sh / 2}px;width:${sw}px;height:${sh}px;border-radius:${rad}px;background:var(--blk);transform:rotate(${rot.toFixed(1)}deg) scale(${ks.toFixed(3)});display:flex;align-items:center;justify-content:center;color:#fff;font:900 ${mix(260, 96, kp).toFixed(0)}px V;white-space:nowrap">${kp > .5 ? 'همگام نیست' : '۵۰'}</div>`;
       if (ks > .5 && kp < .5) r += `<div class="t" style="top:1260px;font-size:80px;color:#fff;opacity:${cl((ks - .5) * 3) * (1 - kp * 2)}">کدِ ذخیره‌شده رو گوشی</div>`;
-      r += big(['یکی‌شون می‌گه: حدودِ *۵۰* کد'], 230, 92, pr(t, A, A + .45), '#fff');
+      r += big(['یکی‌شون می‌گه:', 'حدودِ *۵۰* کد'], 170, 96, pr(t, A, A + .45), '#fff');
       r += chip(150, 1300, '✕ دیدنشون نمی‌شد', '#fff', 'var(--red)', 62, pr(t, W(2) - .05, W(2) + .3));
       r += chip(150, 1660, '✕ بیرون‌آوردنشون هم نه', '#fff', 'var(--red)', 62, pr(t, W(2) + .5, W(2) + .8));
       return r;
@@ -235,7 +235,7 @@ function scene6(b, t, s, A, k0, K, z) {
       r += dotEl(D.k < 1 ? D.x : mix(x0, x1, kf), D.k < 1 ? D.y : 1000, DOT * 1.3);
       const kt = pr(t, W(2) + .2, W(2) + .55);
       if (kt > 0) r += svg(stroke('M 470 1290 l 60 66 l 130 -150', kt, 'var(--green)', 30));
-      r += chip(150, 1660, 'گوگل: «با آپدیت، کدها سالم می‌مونن»', 'var(--green)', '#fff', 56, pr(t, W(2) + .3, W(2) + .6));
+      r += chip(70, 1660, 'گوگل: «با آپدیت، کدها سالم می‌مونن»', 'var(--green)', '#fff', 48, pr(t, W(2) + .3, W(2) + .6));
       return r;
     }
     case 'od_delete': {   // the rebuilt delete dialog; the cursor heads for «حذف»; the dot drops onto it and blocks it
@@ -269,6 +269,7 @@ function scene6(b, t, s, A, k0, K, z) {
       const ko = pr(t, W(1) - .2, W(1) + .4), wd = ['همگام‌سازی', 'کدِ پشتیبان', 'آپدیت', 'پاک نکن'];
       if (ko > 0) { r += dotEl(540, 960, DOT * 1.4); wd.forEach((x, i) => { const a = t * .9 + i * Math.PI / 2, rr = 300 * ex(ko); r += `<div style="position:absolute;left:${(540 + rr * Math.cos(a) - 170).toFixed(1)}px;width:340px;top:${(960 + rr * .55 * Math.sin(a) - 40).toFixed(1)}px;text-align:center;font:900 54px V;color:${i === 1 ? 'var(--acc)' : '#111'};opacity:${cl(ko * 2)}">${x}</div>`; }); }
       const steps = ['۱ · کدها رو با حسابِ گوگل همگام کن', '۲ · کدهای پشتیبان رو جای امن بنویس'];
+      r += label(0, pr(t, A, A + .3)).replace('top:1690px', 'top:600px');
       steps.forEach((x, i) => { const k = pr(t, W(i + 1) - .05, W(i + 1) + .35); r += chip(90, i ? 1660 : 1240, x, i ? 'var(--ink)' : '#fff', i ? '#fff' : '#111', 54, k); });
       return r;
     }
@@ -277,7 +278,7 @@ function scene6(b, t, s, A, k0, K, z) {
       r += ground(flip > .5);
       let dots = ''; const R0 = 1400 * kh; for (let gy = 0; gy < 25; gy++) for (let gx = 0; gx < 14; gx++) { const x = 40 + gx * 78, y = 40 + gy * 78, dd = Math.hypot(x - 540, y - 1500); if (dd < R0) { const sz = 30 * (1 - dd / 1500) * (flip > .5 ? .5 : 1); dots += `<circle cx="${x}" cy="${y}" r="${Math.max(2, sz / 2).toFixed(1)}" fill="${flip > .5 ? '#333' : 'var(--acc)'}"/>`; } }
       r += svg(dots);
-      const k = pr(t, Math.max(W(0), A + .9) - .05, Math.max(W(0), A + .9) + .35);
+      const k = pr(t, Math.max(W(0), A + .7) - .05, Math.max(W(0), A + .7) + .3);
       if (k > 0) r += `<div class="t" style="top:560px;font-size:${(104 * back(k)).toFixed(0)}px;line-height:1.2;color:#fff">${'بفرست برای|اونی که همه‌ی کدهاش|فقط روی یه *گوشیه*'.split('|').join('<br>').replace(/\*([^*]+)\*/g, '<span style="color:var(--acc)">$1</span>')}</div>`;
       r += svg(arrow(300, 1250, 700, 1080, pr(t, W(1) - .05, W(1) + .5), 'var(--acc)'));
       r += dotEl(D.k < 1 ? D.x : 540, D.k < 1 ? D.y : 1500, DOT);
