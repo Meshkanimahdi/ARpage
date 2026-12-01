@@ -852,5 +852,26 @@
   "score": 1,
   "voice": "4D8rX5FMrycxXbF6iW0I",
   "date": "2026-12-01"
+ },
+ "Apple": {
+  "mode": "C",
+  "spoken": "اَپِل",
+  "score": 1,
+  "voice": "GSj19hKjOQsPFCZlq1le",
+  "date": "2026-12-01"
+ },
+ "Tang Tan": {
+  "mode": "A",
+  "spoken": "Tang Tan",
+  "score": 0.4,
+  "voice": "GSj19hKjOQsPFCZlq1le",
+  "date": "2026-12-01"
+ },
+ "iCloud": {
+  "mode": "A",
+  "spoken": "iCloud",
+  "score": 1,
+  "voice": "GSj19hKjOQsPFCZlq1le",
+  "date": "2026-12-01"
  }
 }
