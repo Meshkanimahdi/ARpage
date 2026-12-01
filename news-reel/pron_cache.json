@@ -838,5 +838,19 @@
   "score": 1,
   "voice": "4D8rX5FMrycxXbF6iW0I",
   "date": "2026-11-28"
+ },
+ "Google Authenticator": {
+  "mode": "A",
+  "spoken": "Google Authenticator",
+  "score": 1,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-12-01"
+ },
+ "iOS": {
+  "mode": "A",
+  "spoken": "iOS",
+  "score": 1,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-12-01"
  }
 }
