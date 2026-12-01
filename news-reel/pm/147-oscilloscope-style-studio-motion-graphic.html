@@ -331,8 +331,8 @@ function ttScene(x, t, TR) {
       let r = grat() + `<div class="a" style="left:0;right:0;top:200px;text-align:center">${rise('بعد از رفتن هم؟', lin(t, A, A + .45), 96)}</div>` + chip('به گفته‌ی اپل', 390, 350, 48, 'rgba(61,255,142,.14)', 'var(--ph)', t, A + .3);
       r += `<svg class="a" style="left:0;top:0;overflow:visible" width="1080" height="1920"><line x1="160" y1="760" x2="${x1.toFixed(1)}" y2="760" stroke="var(--ph)" stroke-width="10" stroke-linecap="round" style="filter:drop-shadow(0 0 10px var(--ph))"/><circle cx="${x1.toFixed(1)}" cy="760" r="20" fill="#fff"/></svg>`;
       r += `<div class="a" style="left:110px;top:800px;font:900 46px V;color:var(--mute)">آوریل ۲۰۲۴</div>` + (kx > .8 ? `<div class="a" style="left:720px;top:800px;font:900 46px V;color:var(--ph)">+۱ سال</div>` : '');
-      const q = 'هزینه و حاشیه‌ی سودِ Apple Watch', kq = lin(t, A + .5, ty + .6);
-      r += `<div class="a" style="left:110px;top:920px;width:860px;padding:22px 34px 30px;border-radius:26px;background:#0A2416;border:4px solid var(--ph);font:900 50px V">🔍 ${q.slice(0, Math.round(q.length * kq))}${kq < 1 ? '▌' : ''}</div>`;
+      const q = 'ارائه‌ی هزینه و حاشیه‌ی سودِ Apple Watch', kq = lin(t, A + .5, ty + .6);
+      r += `<div class="a" style="left:110px;top:920px;width:860px;padding:22px 34px 30px;border-radius:26px;background:#0A2416;border:4px solid var(--ph);font:900 48px/1.4 V">📂 ${q.slice(0, Math.round(q.length * kq))}${kq < 1 ? '▌' : ''}<div style="font:600 38px V;color:var(--mute)">باز شد · اکتبر ۲۰۲۴</div></div>`;
       r += stampR('<span dir="ltr">Apple Proprietary and Confidential</span>', 120, 1120, lin(t, tp - .05, tp + .3), -5, 50) + lbl(lin(t, A + .2, A + .5));
       return r + TR;
     }
