@@ -147,8 +147,12 @@ a median of 140 sends per 1k reach, 26 s average watch and 46 % retention, stall
    on Mahdi's word). Rules for these reels:
    - Confirm with at least two reputable outlets (`trend_evidence`); a page's Instagram post is a lead, never a source.
    - Respectful, calm tone; for a death: no speculation about the cause, no rumours, no jokes.
-   - No likeness of the real person (no photo, no drawn or generated face, §00 content limits); tell it with type,
-     data, objects, places and logos. Quotes only verbatim from a reputable source, attributed («به گزارشِ CBS» …).
+   - **The cover shows the person's real photo (Mahdi 2026-12-02: «انتظار داشتم برای کاورش از تصویر خود شخصیت
+     وارن بافت استفاده میکردی»)**: a real, licensed photo only (public domain, CC BY/BY-SA from Wikimedia Commons, or
+     an official press photo), credited on the cover in small type and in the caption; never a generated, drawn or
+     edited face. The rest of the reel may use the same photo with motion-graphics treatment (§000.6); everything
+     else is type, data, objects, places and logos. Quotes only verbatim from a reputable source, attributed
+     («به گزارشِ CBS» …).
    - Payoff: what the viewer can take from the person's work or ideas (`story.life_impact`), labelled «درس‌هاش» or
      «پیشنهاد ما»; no investment or financial advice.
    - `story.theme` = `<person>-<event>`; the person is in the first caption line, the headline and the hashtags.
