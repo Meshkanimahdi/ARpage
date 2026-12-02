@@ -90,7 +90,7 @@ function scene(b, t) {
     }
     case 'm_bar': {
       // the grid collapses into one long bar; the AI share (red) grows from the right on its keyword
-      const k = ex(pr(t, A, A + .7)), share = s.share || .2, ks = w[0] !== undefined ? pr(t, w[0] - .05, w[0] + .9) : k;
+      const k = ex(pr(t, A, A + .7)), share = s.share ?? .2, ks = w[0] !== undefined ? pr(t, w[0] - .05, w[0] + .9) : k;
       const Bt = L_bar(share * ex(ks)), G = blend(L_grid(), Bt, k);
       r += big(s.big || ['ژانویه تا اکتبر', '*۱۲۱٬۴۰۱* تعدیل به‌خاطر AI'], 300, 84, pr(t, A, A + .5));
       r += `<div style="position:absolute;inset:0;transform:scale(${pk.toFixed(4)});transform-origin:540px 1000px">${drawUnits(G)}</div>`;
