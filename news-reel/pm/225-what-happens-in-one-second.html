@@ -12,7 +12,7 @@
      shape morphing, a 2D-to-3D moment, a data/UI moment and an end title. Banned: particles, glows, flares,
      camera shake, RGB split, crossfades, gradients, bouncy easing, holds over half a second.
      Page standards: 1080x1920, Persian narration (eleven_v4) with a word-by-word caption, library music.
-     Data: story.json beats[{id, text, scene{type: m_hook|m_grid|m_bar|m_months|m_ui|m_ask, words[], extra_hits[],
+     Data: story.json beats[{id, text, scene{type (m_ui: s.no_meter hides the meters): m_hook|m_grid|m_bar|m_months|m_ui|m_ask, words[], extra_hits[],
      n?, big?, label?, share?, months?, items?}}], end_text, end_sub. Pure seek(t): every style from t. -->
 <style>
   @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
@@ -120,7 +120,7 @@ function scene(b, t) {
       items.forEach((it, i) => { const tw = w[i] !== undefined ? w[i] : A + .6 + i * .5, kk = pr(t, tw - .1, tw + .5), y = 640 + i * 230, sl = (1 - ex(pr(t, A + .1 + i * .12, A + .6 + i * .12))) * 900;
         r += `<div style="position:absolute;left:110px;top:${y}px;width:860px;height:190px;border:6px solid var(--ink);background:#fff;transform:translateX(${sl.toFixed(0)}px) scale(${(i === Math.floor(((t - A) / BEAT) % items.length) ? pk : 1).toFixed(4)})">` +
              `<div style="position:absolute;right:40px;top:28px;font:900 56px V">${it[0]}</div>` +
-             `<div style="position:absolute;left:40px;right:40px;bottom:30px;height:34px;background:#E4E0D6"><div style="height:100%;width:${(it[1] * ex(kk)).toFixed(1)}%;background:${it[1] > 60 ? 'var(--a1)' : 'var(--a2)'}"></div></div>` +
+             (s.no_meter ? '' : `<div style="position:absolute;left:40px;right:40px;bottom:30px;height:34px;background:#E4E0D6"><div style="height:100%;width:${(it[1] * ex(kk)).toFixed(1)}%;background:${it[1] > 60 ? 'var(--a1)' : 'var(--a2)'}"></div></div>`) +
              `<div dir="ltr" style="position:absolute;left:40px;top:28px;font:900 56px V;color:${it[1] > 60 ? 'var(--a1)' : 'var(--a2)'}">${it[2] !== undefined ? (kk > .5 ? it[2] : '') : fa(Math.round(it[1] * ex(kk))) + '%'}</div></div>`; });
       r += small(s.ui_note || 'مثال', 110, s.ui_note_y || 1350, 40, k, '#8A857A');
       return r;
