@@ -12,7 +12,7 @@
      shape morphing, a 2D-to-3D moment, a data/UI moment and an end title. Banned: particles, glows, flares,
      camera shake, RGB split, crossfades, gradients, bouncy easing, holds over half a second.
      Page standards: 1080x1920, Persian narration (eleven_v4) with a word-by-word caption, library music.
-     Data: story.json beats[{id, text, scene{type (m_ui: s.no_meter hides the meters): m_hook|m_grid|m_bar|m_months|m_ui|m_ask, words[], extra_hits[],
+     Data: story.json beats[{id, text, scene{type (m_ui: s.no_meter hides the meters; any: s.big_size; m_hook: s.bubble/_x/_y; m_bar: s.note_x/note_size): m_hook|m_grid|m_bar|m_months|m_ui|m_ask, words[], extra_hits[],
      n?, big?, label?, share?, months?, items?}}], end_text, end_sub. Pure seek(t): every style from t. -->
 <style>
   @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
@@ -71,7 +71,8 @@ function scene(b, t) {
       const red = w[0] !== undefined && t >= w[0] - .05 ? 3 : -1, lift = red >= 0 ? sp(pr(t, w[0] - .05, w[0] + .5)) : 0;
       const hop = Math.floor(t / BEAT) % 5, hk = Math.exp(-10 * (t % BEAT));
       const R = L_row(red).map((q, i) => (i === 3 ? {...q, y: q.y - 90 * lift, rot: 8 * lift} : (red < 0 && i === hop ? {...q, y: q.y - 60 * hk, rot: -10 * hk} : q)));
-      r += big(s.big || ['از هر *۵* تعدیل،', '*۱* گردن هوش مصنوعی'], 280, 128, 1);
+      r += big(s.big || ['از هر *۵* تعدیل،', '*۱* گردن هوش مصنوعی'], 280, s.big_size || 128, 1);
+      if (s.bubble) { const bk = 1 + .04 * Math.sin(t * 5); r += `<div style="position:absolute;left:${s.bubble_x || 560}px;top:${s.bubble_y || 700}px;transform:scale(${bk.toFixed(3)}) rotate(-4deg);transform-origin:20% 100%"><div style="padding:22px 40px;background:#fff;border:6px solid var(--ink);border-radius:46px;font:900 50px V;white-space:nowrap">${s.bubble}</div><div style="position:absolute;left:50px;bottom:-34px;width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:36px solid var(--ink)"></div></div>`; }
       r += `<div style="position:absolute;inset:0;transform:scale(${pk.toFixed(4)});transform-origin:540px 1060px">${drawUnits(R)}</div>`;
       if (red >= 0) r += small(s.red_label || 'AI', s.red_x || 690, 1110 - 90 * lift, s.red_size || 90, pr(t, w[0], w[0] + .3), C.a1, !s.red_label);
       if (w[1] !== undefined) r += big([s.send || 'بفرست برای *همکارت* 👇'], 1270, 64, pr(t, w[1] - .05, w[1] + .45), C.ink, C.a2);
@@ -92,11 +93,11 @@ function scene(b, t) {
       // the grid collapses into one long bar; the AI share (red) grows from the right on its keyword
       const k = ex(pr(t, A, A + .7)), share = s.share ?? .2, ks = w[0] !== undefined ? pr(t, w[0] - .05, w[0] + .9) : k;
       const Bt = L_bar(share * ex(ks)), G = blend(L_grid(), Bt, k);
-      r += big(s.big || ['ژانویه تا اکتبر', '*۱۲۱٬۴۰۱* تعدیل به‌خاطر AI'], 300, 84, pr(t, A, A + .5));
+      r += big(s.big || ['ژانویه تا اکتبر', '*۱۲۱٬۴۰۱* تعدیل به‌خاطر AI'], 300, s.big_size || 84, pr(t, A, A + .5));
       r += `<div style="position:absolute;inset:0;transform:scale(${pk.toFixed(4)});transform-origin:540px 1000px">${drawUnits(G)}</div>`;
       if (w[1] !== undefined) { const kp = pr(t, w[1] - .05, w[1] + .4); r += small(`<span style="font-size:${s.pct_size || 150}px;color:var(--a1)">${s.pct_text || fa(Math.round((s.pct || 20) * ex(kp))) + '٪'}</span>`, s.pct_x || 680, 1150, 60, kp, C.ink, !!s.pct_ltr); }
       r += small(s.src || '<span dir="ltr">Challenger, Gray &amp; Christmas</span>', s.src_x || 300, 1420, 44, pr(t, A + .4, A + .9), C.a2);
-      if (s.note) r += small(s.note, 210, 1320, 44, pr(t, A + .5, A + 1.0), '#6F6A60');
+      if (s.note) r += small(s.note, s.note_x || 210, 1320, s.note_size || 44, pr(t, A + .5, A + 1.0), '#6F6A60');
       return r;
     }
     case 'm_months': {
@@ -108,7 +109,7 @@ function scene(b, t) {
         cols += `<div style="position:absolute;left:${x.toFixed(0)}px;bottom:0;width:${wd.toFixed(0)}px;height:${h.toFixed(0)}px;background:${last ? 'var(--a1)' : 'var(--ink)'};transform-origin:50% 100%;transform:scaleY(${last ? (1 + .25 * Math.sin(Math.PI * ko)) : 1})"></div>` +
                 `<div style="position:absolute;left:${x.toFixed(0)}px;bottom:-70px;width:${wd.toFixed(0)}px;text-align:center;font:900 34px V;color:${last ? 'var(--a1)' : 'var(--ink)'}">${m[0]}</div>`; });
       r += `<div style="position:absolute;left:0;top:560px;width:1080px;height:700px;perspective:1600px"><div style="position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(${(tilt * .35).toFixed(1)}deg) rotateY(${(-18 * k).toFixed(1)}deg) scale(${pk.toFixed(4)});transform-origin:540px 700px">${cols}</div></div>`;
-      r += big(s.big || ['ولی تو *اکتبر*؟'], 290, 100, pr(t, A, A + .5));
+      r += big(s.big || ['ولی تو *اکتبر*؟'], 290, s.big_size || 100, pr(t, A, A + .5));
       if (ko > 0) r += big([s.ko_line || 'فقط *۱٬۲۶۵* از ۴۳٬۹۹۴'], s.ko_y || 1380, 70, ko, C.ink, C.a1);
       if (w[1] !== undefined) r += small(s.w1_label || 'کمترین ماه امسال', s.w1_x || 380, 470, 54, pr(t, w[1] - .05, w[1] + .4), C.a2);
       return r;
@@ -116,7 +117,7 @@ function scene(b, t) {
     case 'm_ui': {
       // the columns fold into a task-card UI: three example tasks, each with a "repeat" meter filling on its word
       const items = s.items || [], k = ex(pr(t, A, A + .6));
-      r += big(s.big || ['سؤال اصلی:', 'کار تو چقدر *تکراریه*؟'], 280, 88, pr(t, A, A + .5));
+      r += big(s.big || ['سؤال اصلی:', 'کار تو چقدر *تکراریه*؟'], 280, s.big_size || 88, pr(t, A, A + .5));
       items.forEach((it, i) => { const tw = w[i] !== undefined ? w[i] : A + .6 + i * .5, kk = pr(t, tw - .1, tw + .5), y = 640 + i * 230, sl = (1 - ex(pr(t, A + .1 + i * .12, A + .6 + i * .12))) * 900;
         r += `<div style="position:absolute;left:110px;top:${y}px;width:860px;height:190px;border:6px solid var(--ink);background:#fff;transform:translateX(${sl.toFixed(0)}px) scale(${(i === Math.floor(((t - A) / BEAT) % items.length) ? pk : 1).toFixed(4)})">` +
              `<div style="position:absolute;right:40px;top:28px;font:900 56px V">${it[0]}</div>` +
@@ -128,7 +129,7 @@ function scene(b, t) {
     case 'm_ask': {
       // the cards collapse back into five squares; the ask lands; the frame heads back to the first frame
       const k = ex(pr(t, A, A + .7)), R = L_row(3).map((q, i) => (i === 3 ? {...q, y: q.y - 90, rot: 8} : q));
-      r += big(s.big || ['تو شرکت شما،', 'AI *بهونه* بود یا *دلیل*؟'], 300, 92, pr(t, A, A + .5), C.ink, C.a1);
+      r += big(s.big || ['تو شرکت شما،', 'AI *بهونه* بود یا *دلیل*؟'], 300, s.big_size || 92, pr(t, A, A + .5), C.ink, C.a1);
       r += `<div style="position:absolute;inset:0;transform:scale(${(pk * mix(.6, 1, k)).toFixed(4)});transform-origin:540px 1060px;opacity:${k.toFixed(2)}">${drawUnits(R)}</div>`;
       if (w[0] !== undefined) r += big([s.ask || 'تو *کامنت* بگو 👇'], 1270, 64, pr(t, w[0] - .05, w[0] + .45), C.ink, C.a2);
       return r;
