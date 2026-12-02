@@ -12,7 +12,7 @@
      shape morphing, a 2D-to-3D moment, a data/UI moment and an end title. Banned: particles, glows, flares,
      camera shake, RGB split, crossfades, gradients, bouncy easing, holds over half a second.
      Page standards: 1080x1920, Persian narration (eleven_v4) with a word-by-word caption, library music.
-     Data: story.json beats[{id, text, scene{type (m_ui: s.no_meter hides the meters; any: s.big_size; m_hook: s.bubble/_x/_y; m_bar: s.wave (px, bar ripples); m_months/m_ui: s.drift (deg, slow sway); m_bar: s.note_x/note_size/note_col, src_w/note_w = word index that reveals them): m_hook|m_grid|m_bar|m_months|m_ui|m_ask, words[], extra_hits[],
+     Data: story.json beats[{id, text, scene{type (m_ui: s.no_meter hides the meters; any: s.big_size; m_hook: s.bubble/_x/_y; m_bar: s.wave (px, bar ripples); m_months/m_ui: s.drift (deg, slow sway); m_grid: s.src_y; m_bar: s.note_y, s.note_x/note_size/note_col, src_w/note_w = word index that reveals them): m_hook|m_grid|m_bar|m_months|m_ui|m_ask, words[], extra_hits[],
      n?, big?, label?, share?, months?, items?}}], end_text, end_sub. Pure seek(t): every style from t. -->
 <style>
   @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
@@ -82,10 +82,10 @@ function scene(b, t) {
       // the row multiplies into a 5x8 grid (each square ≈ 5,000 people) while the counter rolls to the total
       const k = ex(pr(t, A, A + .8)), G = blend(L_row(-1), L_grid(), k);
       const n = Math.round((s.n || 207000) * (1 - Math.pow(1 - pr(t, A + .2, A + 1.8), 3)));
-      r += `<div class="t" dir="ltr" style="top:260px;font-size:${s.n_size || 170}px;color:var(--ink)">${fa(n.toLocaleString('en-US'))}</div>`;
+      r += `<div class="t" dir="ltr" style="top:260px;font-size:${s.n_size || 170}px;color:var(--ink)">${fa(n.toLocaleString('en-US')).replace(/,/g, '٬')}</div>`;
       r += big([s.label || 'اخراج از شرکت‌های فناوری · ۲۰۲۶'], 470, 56, pr(t, A + .2, A + .7), C.ink);
       r += `<div style="position:absolute;inset:0;transform:scale(${pk.toFixed(4)});transform-origin:540px 990px">${drawUnits(G)}</div>`;
-      r += small(s.src || '<span dir="ltr">TrueUp</span> · ۱۸ نوامبر', s.src_x || 380, 1420, 44, pr(t, A + .4, A + .9), C.a2);
+      r += small(s.src || '<span dir="ltr">TrueUp</span> · ۱۸ نوامبر', s.src_x || 380, s.src_y || 1420, 44, pr(t, A + .4, A + .9), C.a2);
       if (s.unit) r += small(s.unit, 300, 560, 44, pr(t, A + .5, A + 1), C.a1);
       return r;
     }
@@ -98,7 +98,7 @@ function scene(b, t) {
       r += `<div style="position:absolute;inset:0;transform:scale(${(pk * (1 + Math.min(.1, .01 * u))).toFixed(4)});transform-origin:540px 1000px">${drawUnits(Gw)}</div>`;
       if (w[1] !== undefined) { const kp = pr(t, w[1] - .05, w[1] + .4); r += small(`<span style="font-size:${s.pct_size || 150}px;color:var(--a1)">${s.pct_text || fa(Math.round((s.pct || 20) * ex(kp))) + '٪'}</span>`, s.pct_x || 680, s.pct_y || 1150, 60, kp, C.ink, !!s.pct_ltr); }
       { const ts = s.src_w !== undefined ? b.wt(s.src_w) - .05 : A + .4; r += small(s.src || '<span dir="ltr">Challenger, Gray &amp; Christmas</span>', s.src_x || 300, 1420, 44, pr(t, ts, ts + .5), C.a2); }
-      if (s.note) { const tn = s.note_w !== undefined ? b.wt(s.note_w) - .05 : A + .5; r += small(s.note, s.note_x || 210, 1320, s.note_size || 44, pr(t, tn, tn + .5), s.note_col || '#6F6A60'); }
+      if (s.note) { const tn = s.note_w !== undefined ? b.wt(s.note_w) - .05 : A + .5; r += small(s.note, s.note_x || 210, s.note_y || 1320, s.note_size || 44, pr(t, tn, tn + .5), s.note_col || '#6F6A60'); }
       return r;
     }
     case 'm_months': {
