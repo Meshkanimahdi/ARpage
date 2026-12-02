@@ -95,7 +95,7 @@ function scene(b, t) {
       const Bt = L_bar(share * ex(ks)), G = blend(L_grid(), Bt, k);
       r += big(s.big || ['ژانویه تا اکتبر', '*۱۲۱٬۴۰۱* تعدیل به‌خاطر AI'], 300, s.big_size || 84, pr(t, A, A + .5));
       r += `<div style="position:absolute;inset:0;transform:scale(${pk.toFixed(4)});transform-origin:540px 1000px">${drawUnits(G)}</div>`;
-      if (w[1] !== undefined) { const kp = pr(t, w[1] - .05, w[1] + .4); r += small(`<span style="font-size:${s.pct_size || 150}px;color:var(--a1)">${s.pct_text || fa(Math.round((s.pct || 20) * ex(kp))) + '٪'}</span>`, s.pct_x || 680, 1150, 60, kp, C.ink, !!s.pct_ltr); }
+      if (w[1] !== undefined) { const kp = pr(t, w[1] - .05, w[1] + .4); r += small(`<span style="font-size:${s.pct_size || 150}px;color:var(--a1)">${s.pct_text || fa(Math.round((s.pct || 20) * ex(kp))) + '٪'}</span>`, s.pct_x || 680, s.pct_y || 1150, 60, kp, C.ink, !!s.pct_ltr); }
       { const ts = s.src_w !== undefined ? b.wt(s.src_w) - .05 : A + .4; r += small(s.src || '<span dir="ltr">Challenger, Gray &amp; Christmas</span>', s.src_x || 300, 1420, 44, pr(t, ts, ts + .5), C.a2); }
       if (s.note) { const tn = s.note_w !== undefined ? b.wt(s.note_w) - .05 : A + .5; r += small(s.note, s.note_x || 210, 1320, s.note_size || 44, pr(t, tn, tn + .5), s.note_col || '#6F6A60'); }
       return r;
@@ -123,7 +123,7 @@ function scene(b, t) {
              `<div style="position:absolute;right:40px;top:28px;font:900 56px V">${it[0]}</div>` +
              (s.no_meter ? '' : `<div style="position:absolute;left:40px;right:40px;bottom:30px;height:34px;background:#E4E0D6"><div style="height:100%;width:${(it[1] * ex(kk)).toFixed(1)}%;background:${it[1] > 60 ? 'var(--a1)' : 'var(--a2)'}"></div></div>`) +
              `<div dir="ltr" style="position:absolute;left:40px;top:28px;font:900 56px V;color:${it[1] > 60 ? 'var(--a1)' : 'var(--a2)'}">${it[2] !== undefined ? (kk > .5 ? it[2] : '') : fa(Math.round(it[1] * ex(kk))) + '%'}</div></div>`; });
-      r += small(s.ui_note || 'مثال', 110, s.ui_note_y || 1350, 40, k, '#8A857A');
+      r += small(s.ui_note || 'مثال', 110, s.ui_note_y || 1350, 40, k, s.ui_note_col || '#8A857A');
       return r;
     }
     case 'm_ask': {
