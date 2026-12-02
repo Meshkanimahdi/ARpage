@@ -73,18 +73,19 @@ function scene(b, t) {
       const R = L_row(red).map((q, i) => (i === 3 ? {...q, y: q.y - 90 * lift, rot: 8 * lift} : (red < 0 && i === hop ? {...q, y: q.y - 60 * hk, rot: -10 * hk} : q)));
       r += big(s.big || ['از هر *۵* تعدیل،', '*۱* گردن هوش مصنوعی'], 280, 128, 1);
       r += `<div style="position:absolute;inset:0;transform:scale(${pk.toFixed(4)});transform-origin:540px 1060px">${drawUnits(R)}</div>`;
-      if (red >= 0) r += small('AI', 690, 1110 - 90 * lift, 90, pr(t, w[0], w[0] + .3), C.a1, true);
-      if (w[1] !== undefined) r += big(['بفرست برای *همکارت* 👇'], 1270, 64, pr(t, w[1] - .05, w[1] + .45), C.ink, C.a2);
+      if (red >= 0) r += small(s.red_label || 'AI', s.red_x || 690, 1110 - 90 * lift, s.red_size || 90, pr(t, w[0], w[0] + .3), C.a1, !s.red_label);
+      if (w[1] !== undefined) r += big([s.send || 'بفرست برای *همکارت* 👇'], 1270, 64, pr(t, w[1] - .05, w[1] + .45), C.ink, C.a2);
       return r;
     }
     case 'm_grid': {
       // the row multiplies into a 5x8 grid (each square ≈ 5,000 people) while the counter rolls to the total
       const k = ex(pr(t, A, A + .8)), G = blend(L_row(-1), L_grid(), k);
       const n = Math.round((s.n || 207000) * (1 - Math.pow(1 - pr(t, A + .2, A + 1.8), 3)));
-      r += `<div class="t" dir="ltr" style="top:260px;font-size:170px;color:var(--ink)">${fa(n.toLocaleString('en-US'))}</div>`;
+      r += `<div class="t" dir="ltr" style="top:260px;font-size:${s.n_size || 170}px;color:var(--ink)">${fa(n.toLocaleString('en-US'))}</div>`;
       r += big([s.label || 'اخراج از شرکت‌های فناوری · ۲۰۲۶'], 470, 56, pr(t, A + .2, A + .7), C.ink);
       r += `<div style="position:absolute;inset:0;transform:scale(${pk.toFixed(4)});transform-origin:540px 990px">${drawUnits(G)}</div>`;
-      r += small('<span dir="ltr">TrueUp</span> · ۱۸ نوامبر', 380, 1420, 44, pr(t, A + .4, A + .9), C.a2);
+      r += small(s.src || '<span dir="ltr">TrueUp</span> · ۱۸ نوامبر', s.src_x || 380, 1420, 44, pr(t, A + .4, A + .9), C.a2);
+      if (s.unit) r += small(s.unit, 300, 560, 44, pr(t, A + .5, A + 1), C.a1);
       return r;
     }
     case 'm_bar': {
@@ -93,8 +94,8 @@ function scene(b, t) {
       const Bt = L_bar(share * ex(ks)), G = blend(L_grid(), Bt, k);
       r += big(s.big || ['ژانویه تا اکتبر', '*۱۲۱٬۴۰۱* تعدیل به‌خاطر AI'], 300, 84, pr(t, A, A + .5));
       r += `<div style="position:absolute;inset:0;transform:scale(${pk.toFixed(4)});transform-origin:540px 1000px">${drawUnits(G)}</div>`;
-      if (w[1] !== undefined) { const kp = pr(t, w[1] - .05, w[1] + .4); r += small(`<span style="font-size:150px;color:var(--a1)">${fa(Math.round(20 * ex(kp)))}٪</span>`, 680, 1150, 60, kp); }
-      r += small('<span dir="ltr">Challenger, Gray &amp; Christmas</span>', 300, 1420, 44, pr(t, A + .4, A + .9), C.a2);
+      if (w[1] !== undefined) { const kp = pr(t, w[1] - .05, w[1] + .4); r += small(`<span style="font-size:${s.pct_size || 150}px;color:var(--a1)">${s.pct_text || fa(Math.round((s.pct || 20) * ex(kp))) + '٪'}</span>`, s.pct_x || 680, 1150, 60, kp, C.ink, !!s.pct_ltr); }
+      r += small(s.src || '<span dir="ltr">Challenger, Gray &amp; Christmas</span>', s.src_x || 300, 1420, 44, pr(t, A + .4, A + .9), C.a2);
       if (s.note) r += small(s.note, 210, 1320, 44, pr(t, A + .5, A + 1.0), '#6F6A60');
       return r;
     }
@@ -108,8 +109,8 @@ function scene(b, t) {
                 `<div style="position:absolute;left:${x.toFixed(0)}px;bottom:-70px;width:${wd.toFixed(0)}px;text-align:center;font:900 34px V;color:${last ? 'var(--a1)' : 'var(--ink)'}">${m[0]}</div>`; });
       r += `<div style="position:absolute;left:0;top:560px;width:1080px;height:700px;perspective:1600px"><div style="position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(${(tilt * .35).toFixed(1)}deg) rotateY(${(-18 * k).toFixed(1)}deg) scale(${pk.toFixed(4)});transform-origin:540px 700px">${cols}</div></div>`;
       r += big(s.big || ['ولی تو *اکتبر*؟'], 290, 100, pr(t, A, A + .5));
-      if (ko > 0) r += big(['فقط *۱٬۲۶۵* از ۴۳٬۹۹۴'], 1380, 70, ko, C.ink, C.a1);
-      if (w[1] !== undefined) r += small('کمترین ماه امسال', 380, 470, 54, pr(t, w[1] - .05, w[1] + .4), C.a2);
+      if (ko > 0) r += big([s.ko_line || 'فقط *۱٬۲۶۵* از ۴۳٬۹۹۴'], s.ko_y || 1380, 70, ko, C.ink, C.a1);
+      if (w[1] !== undefined) r += small(s.w1_label || 'کمترین ماه امسال', s.w1_x || 380, 470, 54, pr(t, w[1] - .05, w[1] + .4), C.a2);
       return r;
     }
     case 'm_ui': {
@@ -120,8 +121,8 @@ function scene(b, t) {
         r += `<div style="position:absolute;left:110px;top:${y}px;width:860px;height:190px;border:6px solid var(--ink);background:#fff;transform:translateX(${sl.toFixed(0)}px) scale(${(i === Math.floor(((t - A) / BEAT) % items.length) ? pk : 1).toFixed(4)})">` +
              `<div style="position:absolute;right:40px;top:28px;font:900 56px V">${it[0]}</div>` +
              `<div style="position:absolute;left:40px;right:40px;bottom:30px;height:34px;background:#E4E0D6"><div style="height:100%;width:${(it[1] * ex(kk)).toFixed(1)}%;background:${it[1] > 60 ? 'var(--a1)' : 'var(--a2)'}"></div></div>` +
-             `<div dir="ltr" style="position:absolute;left:40px;top:28px;font:900 56px V;color:${it[1] > 60 ? 'var(--a1)' : 'var(--a2)'}">${fa(Math.round(it[1] * ex(kk)))}%</div></div>`; });
-      r += small('مثال', 110, 1350, 40, k, '#8A857A');
+             `<div dir="ltr" style="position:absolute;left:40px;top:28px;font:900 56px V;color:${it[1] > 60 ? 'var(--a1)' : 'var(--a2)'}">${it[2] !== undefined ? (kk > .5 ? it[2] : '') : fa(Math.round(it[1] * ex(kk))) + '%'}</div></div>`; });
+      r += small(s.ui_note || 'مثال', 110, s.ui_note_y || 1350, 40, k, '#8A857A');
       return r;
     }
     case 'm_ask': {
@@ -129,7 +130,7 @@ function scene(b, t) {
       const k = ex(pr(t, A, A + .7)), R = L_row(3).map((q, i) => (i === 3 ? {...q, y: q.y - 90, rot: 8} : q));
       r += big(s.big || ['تو شرکت شما،', 'AI *بهونه* بود یا *دلیل*؟'], 300, 92, pr(t, A, A + .5), C.ink, C.a1);
       r += `<div style="position:absolute;inset:0;transform:scale(${(pk * mix(.6, 1, k)).toFixed(4)});transform-origin:540px 1060px;opacity:${k.toFixed(2)}">${drawUnits(R)}</div>`;
-      if (w[0] !== undefined) r += big(['تو *کامنت* بگو 👇'], 1270, 64, pr(t, w[0] - .05, w[0] + .45), C.ink, C.a2);
+      if (w[0] !== undefined) r += big([s.ask || 'تو *کامنت* بگو 👇'], 1270, 64, pr(t, w[0] - .05, w[0] + .45), C.ink, C.a2);
       return r;
     }
   }
