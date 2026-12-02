@@ -138,6 +138,20 @@ a median of 140 sends per 1k reach, 26 s average watch and 46 % retention, stall
    out in words for the voice. Voices keep rotating (none of the last 12) and alternate between clearly different ages
    and energies, not only different names.
 9. **No duplicate uploads and no content lifted from other pages** (repost exclusion from recommendations).
+10. **World figures (user rule 2026-12-02, after Warren Buffett's death):** Mahdi: «ازین به بعد خبر های اینچنینی هم
+   تو رول بوک باشه که واقعا مهمه چون افرادی هستند که همه دنیا دارن بهشون توجه میکنند». Major news about a person the
+   whole world follows (top business, tech and science figures and founders, e.g. Buffett, Musk, Jobs-level names:
+   death, stepping down, a record deal, a historic statement) is in scope even without an AI angle and counts as `hot`
+   for 72 h. The live trend scan (point 2) always checks for such news; when one breaks it wins the next free reel slot
+   over other hot stories (the slot schedule and "never publish twice" still hold; an extra off-schedule slot only
+   on Mahdi's word). Rules for these reels:
+   - Confirm with at least two reputable outlets (`trend_evidence`); a page's Instagram post is a lead, never a source.
+   - Respectful, calm tone; for a death: no speculation about the cause, no rumours, no jokes.
+   - No likeness of the real person (no photo, no drawn or generated face, §00 content limits); tell it with type,
+     data, objects, places and logos. Quotes only verbatim from a reputable source, attributed («به گزارشِ CBS» …).
+   - Payoff: what the viewer can take from the person's work or ideas (`story.life_impact`), labelled «درس‌هاش» or
+     «پیشنهاد ما»; no investment or financial advice.
+   - `story.theme` = `<person>-<event>`; the person is in the first caption line, the headline and the hashtags.
 Enforced: `concept_gate.py` (theme, heat, trend_evidence, practice spacing), `reel_gate.py` (60 % only for hot real
 footage; history records `theme` and `heat`), `story_voice.mjs` (0.86).
 
