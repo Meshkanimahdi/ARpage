@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro — real-interface app ad (prompt 158)</title>
+<!-- Skill motion-graphy-2026, prompt 158 "PicTwin AI app ad" (UI), built as its own engine (RUNBOOK §00.24).
+     The prompt's direction, kept: research the product first (its real interface, colours and type), then ONE visual
+     concept, a beat grid, the scenes in order, a banned list, one HTML file where every frame is a function of time,
+     rendered with motion blur (here: blur follows the camera's speed). Product = the story's app (story.product):
+     for REEL-081 the real Instagram interface, rebuilt as vectors: a phone with one post that carries through every
+     scene (header + avatar ring, square image, action row, label under the name), the official Instagram logo
+     (el/instagram.svg), Instagram's gradient (#FEDA75 → #FA7E1E → #D62976 → #962FBF → #4F5BD5) as the only accent,
+     black/white UI, Vazirmatn (Latin in Inter). Beat grid 120 BPM: the post breathes on every beat.
+     Banned: particles, glows, lens flares, camera shake, RGB split, crossfades, stock icons that are not Instagram's,
+     generated people (the post image is a drawn landscape; avatars are initials).
+     Data: story.json beats[{id, text, scene{type: ig_hook|ig_rule|ig_reach|ig_exempt|ig_camera|ig_do|ig_ask, words[],
+     extra_hits[], big[], …}}], end_text, end_sub, sfx_open/sfx_hits/sfx_end. Pure seek(t). -->
+<style>
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-600-normal.woff2); }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --bg: #FAFAFA; --ink: #111111; --a1: #D62976; --a2: #4F5BD5; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  #root { position: absolute; inset: 0; overflow: hidden; background: var(--bg); font-family: V; font-weight: 900; color: var(--ink); }
+  #stage { position: absolute; inset: 0; }
+  .ab { position: absolute; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; line-height: 1.08; white-space: nowrap; }
+  #sub { position: absolute; left: 60px; right: 60px; top: 1500px; height: 120px; display: flex; align-items: center; justify-content: center; }
+  #sub .ln { font: 900 56px/1.3 V; white-space: nowrap; color: #111; background: #fff; border-radius: 22px; padding: 6px 26px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+  #sub .w { display: inline-block; margin: 0 .12em; }
+</style>
+</head>
+<body>
+<div id="root"><div id="stage"></div><div id="sub"></div></div>
+<script>
+const Q = new URLSearchParams(location.search), DIR = Q.get('dir') || '/work/story/';
+const U = s => s.startsWith('/') ? s : DIR + s, $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, pr = (t, a, b) => cl((t - a) / (b - a));
+const ex = k => 1 - Math.pow(2, -10 * cl(k));
+const sp = k => { k = cl(k); return 1 - Math.exp(-6.5 * k) * Math.cos(9 * k); };
+const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const BEAT = 0.5;
+const ISSUES = [], B = []; let S, TL, END;
+const IGG = 'linear-gradient(45deg,#FEDA75 0%,#FA7E1E 25%,#D62976 50%,#962FBF 75%,#4F5BD5 100%)';
+const pulse = t => 1 + .035 * Math.exp(-12 * (t % BEAT));
+function big(lines, y, size, k, col = '#111') {
+  return lines.map((ln, i) => { const kk = ex(cl(k * 1.5 - i * .3)), html = ln.replace(/\*([^*]+)\*/g, `<span style="background:${IGG};color:#fff;padding:0 .16em .06em;border-radius:.18em">$1</span>`);
+    return `<div class="t" style="top:${y + i * size * 1.18}px;height:${size * 1.2}px;overflow:hidden;font-size:${size}px;color:${col}"><div style="transform:translateY(${((1 - kk) * 110).toFixed(1)}%)">${html}</div></div>`; }).join('');
+}
+const chip = (html, x, y, size, k, bg = '#111', fg = '#fff', ltr = false) => k <= 0 ? '' : `<div class="ab" ${ltr ? 'dir="ltr"' : ''} style="left:${x}px;top:${y}px;padding:${size * .2}px ${size * .45}px ${size * .3}px;border-radius:${size * .6}px;background:${bg};color:${fg};font:900 ${size}px/1.15 V;white-space:nowrap;transform:translateY(${((1 - ex(k)) * 40).toFixed(1)}px) scale(${mix(.85, 1, sp(k)).toFixed(3)});opacity:${cl(k * 4).toFixed(2)}">${html}</div>`;
+// ---- the real-interface pieces ----
+const PX = 240, PY = 330, PW = 600, PH = 1100;                     // phone screen box
+function landscape(w, h, t, grey = 0) {                             // the post image: a drawn landscape (no people)
+  const sun = 60 + 6 * Math.sin(t * 2);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 600 600" style="display:block;filter:grayscale(${grey.toFixed(2)})"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB2FF"/><stop offset="1" stop-color="#FFD7A8"/></linearGradient></defs>` +
+    `<rect width="600" height="600" fill="url(#sky)"/><circle cx="420" cy="${(230 - 10 * Math.sin(t)).toFixed(1)}" r="${sun.toFixed(1)}" fill="#FFB347"/>` +
+    `<path d="M0 420 L140 300 L260 400 L380 260 L600 430 L600 600 L0 600Z" fill="#5E7D6B"/><path d="M0 480 L200 380 L360 470 L520 380 L600 420 L600 600 L0 600Z" fill="#3E5A4A"/>` +
+    `<path d="M0 560 Q300 ${(520 + 10 * Math.sin(t * 1.5)).toFixed(1)} 600 560 L600 600 L0 600Z" fill="#2C4235"/></svg>`;
+}
+const heart = (x, y, s, fill) => `<svg class="ab" style="left:${x}px;top:${y}px" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.3 1.1 4.1 2.4h3C14.3 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z" fill="${fill}" stroke="#111" stroke-width="1.8"/></svg>`;
+const icon = (x, y, s, d) => `<svg class="ab" style="left:${x}px;top:${y}px" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;
+const I_COMMENT = '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z"/>', I_SEND = '<path d="M22 3L11 13"/><path d="M22 3l-7 18-4-8-8-4z"/>', I_SAVE = '<path d="M19 21l-7-5-7 5V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1z"/>';
+const I_CAM = '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/>';
+// a post card (inside the phone): header, image, actions, label under the name
+function post(x, y, w, t, o = {}) {
+  const s = w / 600, img = w;
+  const lab = o.label ? `<div style="font:600 ${20 * s * 1.5}px V;color:#555;margin-top:2px" ${o.labelLtr ? 'dir="ltr"' : ''}>${o.label}</div>` : '';
+  return `<div class="ab" style="left:${x}px;top:${y}px;width:${w}px;background:#fff;${o.st || ''}">` +
+    `<div style="display:flex;align-items:center;gap:${14 * s}px;padding:${16 * s}px ${20 * s}px;direction:ltr">` +
+    `<div style="width:${70 * s}px;height:${70 * s}px;border-radius:50%;background:${IGG};padding:${4 * s}px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:50%;background:#fff;border:${3 * s}px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:900 ${26 * s}px V;color:#962FBF">ن</div></div>` +
+    `<div style="flex:1"><div style="font:900 ${28 * s}px V;color:#111">your.page</div>${lab}</div><div style="font:900 ${34 * s}px V;color:#111">···</div></div>` +
+    `<div style="position:relative;width:${img}px;height:${img}px;overflow:hidden">${o.img !== undefined ? o.img : landscape(img, img, t, o.grey || 0)}${o.over || ''}</div>` +
+    `<div style="position:relative;height:${90 * s}px">${heart(18 * s, 22 * s, 48 * s, o.liked ? '#ED4956' : 'none')}${icon(84 * s, 24 * s, 46 * s, I_COMMENT)}${icon(146 * s, 24 * s, 46 * s, I_SEND)}${icon(w - 66 * s, 24 * s, 46 * s, I_SAVE)}</div></div>`;
+}
+function phone(inner, k = 1, zoom = 1, fx = 540, fy = 880) {
+  return `<div class="ab" style="inset:0;transform-origin:${fx}px ${fy}px;transform:scale(${zoom.toFixed(4)}) translateY(${((1 - ex(k)) * 160).toFixed(1)}px)">` +
+    `<div class="ab" style="left:${PX - 22}px;top:${PY - 22}px;width:${PW + 44}px;height:${PH + 44}px;border-radius:84px;background:#111;box-shadow:0 30px 80px rgba(0,0,0,.25)"></div>` +
+    `<div class="ab" style="left:${PX}px;top:${PY}px;width:${PW}px;height:${PH}px;border-radius:64px;overflow:hidden;background:#fff">` +
+    `<div class="ab" style="left:0;right:0;top:0;height:120px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 16px;box-sizing:border-box;direction:ltr"><img src="${U('el/instagram.svg')}" style="width:52px;height:52px"><span style="font:900 34px V;color:#111">Instagram</span><span style="width:52px"></span></div>` +
+    `<div class="ab" style="left:0;right:0;top:120px;bottom:0">${inner}</div></div></div>`;
+}
+const GV = [['#FAFAFA', -300, 1500, 700, -500], ['#FFF4EC', 600, 1300, -400, -300], ['#F4EEFF', -350, -350, 650, 1450]];
+function ground(t, v = 0) {                                                   // soft dot field + slow gradient wash in a corner
+  let d = ''; for (let y = 40; y < 1920; y += 60) for (let x = 30; x < 1080; x += 60) d += `<circle cx="${x}" cy="${y}" r="3" fill="#D9D9D9"/>`;
+  const a = (t * 8) % 360;
+  const g = GV[v % GV.length];
+  return `<div class="ab" style="inset:0;background:${g[0]}"></div><div class="ab" style="inset:-120px;background:repeating-linear-gradient(135deg, rgba(0,0,0,0) 0px, rgba(60,30,90,.07) 45px, rgba(0,0,0,0) 90px);transform:translateX(${((t * 18) % 127).toFixed(1)}px)"></div><svg class="ab" style="left:0;top:0" width="1080" height="1920">${d}</svg>` +
+    `<div class="ab" style="left:${g[1]}px;top:${(g[2] + 40 * Math.sin(t * .6)).toFixed(0)}px;width:900px;height:900px;border-radius:50%;background:${IGG};opacity:.12;transform:rotate(${a.toFixed(1)}deg)"></div>` +
+    `<div class="ab" style="left:${g[3]}px;top:${(g[4] + 40 * Math.cos(t * .5)).toFixed(0)}px;width:800px;height:800px;border-radius:50%;background:${IGG};opacity:.10"></div>`;
+}
+const cursor = (x, y, t, tc) => { const p = tc !== undefined && t >= tc ? ex(pr(t, tc, tc + .35)) : 0;
+  return `<div class="ab" style="left:${x - 40}px;top:${y - 40}px;width:80px;height:80px;border-radius:50%;background:rgba(17,17,17,${(.18 + .25 * (1 - p)).toFixed(2)});transform:scale(${(1 - .25 * Math.sin(Math.PI * p)).toFixed(3)})"></div>` +
+    (p > 0 && p < 1 ? `<div class="ab" style="left:${x - 40 - 60 * p}px;top:${y - 40 - 60 * p}px;width:${80 + 120 * p}px;height:${80 + 120 * p}px;border-radius:50%;border:6px solid #D62976;opacity:${(1 - p).toFixed(2)}"></div>` : ''); };
+
+window.ready = (async () => {
+  S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json();
+  END = TL.total;
+  const shown = t => t.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').trim().split(/\s+/);
+  for (const bt of S.beats) {
+    const L = TL.lines[bt.id]; if (!L) { ISSUES.push('no timing for ' + bt.id); continue; }
+    const raw = shown(bt.text); let on = false;
+    const words = raw.map(w => { if (w.startsWith('*')) on = true; const k = on || /\*/.test(w); if (/\*[.…،؛!؟?]*$/.test(w)) on = false; return {w: w.replace(/\*/g, ''), k}; });
+    const wt = j => { const i = Math.round(cl(j / Math.max(1, words.length - 1)) * (L.words.length - 1)); return (L.words[i] || [L.start])[0]; };
+    const kis = words.map((w, i) => w.k && (i === 0 || !words[i - 1].k) ? i : -1).filter(i => i >= 0);
+    B.push({bt, sc: bt.scene || {}, L, words, wt, kt: kis.map(wt)});
+  }
+  B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start; });
+  await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'اینستاگرام AI Instagram 207')));
+  window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
+  const SC = [];
+  for (const b of B) {
+    const pts = [b.a, ...b.kt.filter(h => h > b.a + .9 && h < b.b - .9)];
+    (b.sc.extra_hits || []).forEach(j => { const h = b.wt(j); if (h > b.a + .9 && h < b.b - .9) pts.push(h); });
+    const ps = [...new Set(pts.map(x => +x.toFixed(2)))].sort((p, q) => p - q);
+    ps.forEach((p, i) => SC.push({t0: p, t1: i + 1 < ps.length ? ps[i + 1] : b.b, type: b.sc.type, bg: b.bt.id + (i ? '.' + i : ''), sfx: i ? [[p, (S.sfx_hits || ['tick'])[SC.length % (S.sfx_hits || ['tick']).length], .35]] : [[p, (S.sfx_open || ['pop'])[b.i % (S.sfx_open || ['pop']).length], .3]]}));
+  }
+  SC.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .2, S.sfx_end || 'hit', .5]]});
+  window.SCENES = SC;
+  await Promise.all(['el/instagram.svg'].map(n => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = U(n); })));
+  for (const s of SC) if (s.t1 - s.t0 > 3.2) ISSUES.push(`idea ${s.bg} holds ${(s.t1 - s.t0).toFixed(1)} s (> 3): add a hit`);
+  seek(0);
+})();
+// time of the first shown word containing `s` (nth match), else the beat start
+const WT = (b, s, n = 0) => { const hits = b.words.map((w, i) => w.w.includes(s) ? i : -1).filter(i => i >= 0); if (!hits.length) { ISSUES.push(`${b.bt.id}: no word "${s}"`); return b.a + .5; } return b.wt(hits[Math.min(n, hits.length - 1)]); };
+function scene(b, t) {
+  const s = b.sc, A = b.a, Z = b.b, u = t - A, pk = pulse(t);
+  const kin = ex(pr(t, A - .05, A + .45));
+  let r = '';
+  switch (s.type) {
+    case 'ig_hook': {
+      // frame 0: the headline and a phone with a lively AI-made post whose AI-label slot is empty (heart pops on the beat); on the key word the
+      // post greys out, an eye-slash stamp lands and the reach line falls
+      const tk = WT(b, s.key || 'دیده'), kk = pr(t, tk - .05, tk + .5), beatHeart = Math.exp(-9 * (t % 1));
+      const slash = kk > 0 ? `<div class="ab" style="left:150px;top:150px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.92);transform:scale(${mix(1.8, 1, sp(kk)).toFixed(3)}) rotate(${(-8 * (1 - kk)).toFixed(1)}deg);opacity:${cl(kk * 3).toFixed(2)}"><svg width="300" height="300" viewBox="0 0 24 24" fill="none" stroke="#D62976" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" transform="translate(0 0) scale(1)"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></div>` : '';
+      const pop = beatHeart > .05 && kk <= 0 ? `<div class="ab" style="left:${300 - 70 * beatHeart}px;top:${250 - 70 * beatHeart}px;transform:scale(${(1 + .6 * (1 - beatHeart)).toFixed(2)});opacity:${beatHeart.toFixed(2)}">${heart(0, 0, 140, '#fff')}</div>` : '';
+      const slot = `<span style="display:inline-block;padding:0 12px 4px;border:3px dashed #D62976;border-radius:12px;color:#D62976;transform:scale(${(1 + .06 * Math.sin(t * 6)).toFixed(3)})">برچسبِ AI: ✕</span>`;
+      const inner = post(0, 30, PW, t, {grey: kk, over: pop + slash, liked: kk <= 0, label: slot});
+      const reach = `<div class="ab" style="left:40px;top:860px;right:40px;height:110px;border-radius:24px;background:#F2F2F2;direction:rtl;padding:18px 26px;box-sizing:border-box"><div style="font:900 30px V;color:#555">پیشنهاد به مخاطبِ جدید: ${kk > .5 ? '<span style="color:#D62976">خاموش</span>' : 'روشن'}</div><div style="margin-top:12px;height:20px;border-radius:10px;background:#E1E1E1"><div style="height:100%;width:${(mix(88, 6, ex(kk))).toFixed(1)}%;border-radius:10px;background:${kk > .5 ? '#BDBDBD' : IGG}"></div></div></div>`;
+      r += big(s.big || [], 52, 84, 1) + `<div class="ab" style="inset:0;transform:scale(${(pk * mix(1.04, 1, ex(pr(t, 0, 1.2)))).toFixed(4)});transform-origin:540px 900px">${phone(inner + reach, 1)}</div>`;
+      return r;
+    }
+    case 'ig_rule': {
+      // the label slides in under the name on «برچسبِ»; a "real or AI?" toggle flips over the image before it
+      const tl = WT(b, 'برچسب'), tq = WT(b, 'واقعی'), kl = pr(t, tl - .05, tl + .4), kq = pr(t, tq - .1, tq + .3);
+      const flip = Math.floor(u * 2) % 2, q = kq > 0 && kl <= 0 ? `<div class="ab" style="left:110px;top:240px;width:380px;padding:18px 0 26px;text-align:center;border-radius:40px;background:rgba(255,255,255,.94);font:900 48px V;color:#111">${flip ? 'واقعیه؟' : 'یا AI؟'}</div>` : '';
+      const inner = post(0, 30, PW, t, {label: kl > 0 ? `<span style="display:inline-block;padding:2px 14px 6px;border-radius:14px;background:#111;color:#fff;transform:scale(${mix(1.4, 1, sp(kl)).toFixed(3)})">برچسبِ AI</span>` : '', over: q});
+      const zoom = mix(1, 1.06, ex(pr(t, tl - .3, tl + .5)));
+      const ring = kl > 0 ? `<div class="ab" style="left:${330 - 140 * kl}px;top:${470 - 50 * kl}px;width:${280 * kl}px;height:${100 * kl}px;border:5px solid #D62976;border-radius:60px;opacity:${(1 - pr(t, tl + .3, tl + 1.2)).toFixed(2)}"></div>` : '';
+      r += big(s.big || ['محتوای AI که *واقعی* به نظر میاد'], 150, 64, kin) + phone(inner, 1, zoom, 540, 300) + ring +
+        chip('<span dir="ltr">TechCrunch</span>، ۲ دسامبر', 380, 228, 34, pr(t, A + .4, A + .8), '#fff', '#111');
+      return r;
+    }
+    case 'ig_reach': {
+      // your post in the middle; followers (inner ring) stay lit, the new audience (outer ring) greys out on «مخاطبِ»
+      const tn = WT(b, 'مخاطب'), kn = pr(t, tn - .1, tn + .6), cx = 540, cy = 900;
+      let dots = '';
+      for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + u * .3, rr = 210, x = cx + rr * Math.cos(a), y = cy + rr * Math.sin(a), k = ex(pr(t, A + .1 + i * .05, A + .5 + i * .05));
+        dots += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#D62976" stroke-width="4" opacity="${(.5 * k).toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(34 * k * (i % 2 ? pk : 1)).toFixed(1)}" fill="#962FBF"/>`; }
+      for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 - u * .2, rr = 400, x = cx + rr * Math.cos(a), y = cy + rr * Math.sin(a), k = ex(pr(t, A + .4 + i * .03, A + .8 + i * .03)), g = ex(pr(kn, i / 32, i / 32 + .5));
+        dots += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${g > .5 ? '#CFCFCF' : '#FA7E1E'}" stroke-width="3" stroke-dasharray="${g > .5 ? '10 10' : '0'}" opacity="${(.45 * k).toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(26 * k).toFixed(1)}" fill="${g > .5 ? '#CFCFCF' : '#FA7E1E'}"/>` +
+          (g > .5 ? `<path d="M${(x - 12).toFixed(1)} ${(y - 12).toFixed(1)} l24 24 M${(x + 12).toFixed(1)} ${(y - 12).toFixed(1)} l-24 24" stroke="#fff" stroke-width="6"/>` : ''); }
+      for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 - u * .2, f = (u * .9 + i * .37) % 1, g = ex(pr(kn, i / 32, i / 32 + .5)), ff = g > .5 ? Math.min(f, .55) : f, x = cx + 400 * ff * Math.cos(a), y = cy + 400 * ff * Math.sin(a);
+        if (u > .6 && !(g > .5 && f > .55)) dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${g > .5 ? '#BDBDBD' : '#FA7E1E'}"/>`; }
+      const centre = `<div class="ab" style="left:${cx - 110}px;top:${cy - 110}px;width:220px;height:220px;border-radius:40px;overflow:hidden;border:8px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.2);transform:scale(${pk.toFixed(4)})">${landscape(220, 220, t, kn)}</div>`;
+      r += big(s.big || ['برچسب نزنی؟'], 150, 80, kin) + `<svg class="ab" style="left:0;top:0" width="1080" height="1920">${dots}</svg>` + centre +
+        chip('فالوورها', 450, 1155, 40, pr(t, A + .6, A + 1), '#962FBF') + chip('مخاطبِ جدید ✕', 400, 1360, 44, kn, '#111');
+      return r;
+    }
+    case 'ig_exempt': {
+      // three cards that need no label, ticked on their words; the realistic photo card at the bottom keeps the label
+      const marks = (s.marks || ['کارتون', 'دیجیتال', 'ادیت']).map(m => WT(b, m));
+      const cards = [['کارتون', '<circle cx="50" cy="50" r="34" fill="#FFD25E" stroke="#111" stroke-width="5"/><circle cx="38" cy="44" r="5" fill="#111"/><circle cx="62" cy="44" r="5" fill="#111"/><path d="M34 60 Q50 74 66 60" stroke="#111" stroke-width="5" fill="none"/>'],
+        ['طرحِ غیرواقعی', '<rect x="16" y="16" width="40" height="40" rx="8" fill="#4F5BD5"/><circle cx="64" cy="62" r="24" fill="#FA7E1E"/><path d="M20 84 L50 60 L84 86Z" fill="#D62976"/>'],
+        ['ادیتِ جزئی', '<path d="M28 10v62h62" stroke="#111" stroke-width="7" fill="none"/><path d="M10 28h62v62" stroke="#111" stroke-width="7" fill="none"/>']];
+      let h = '';
+      cards.forEach((c, i) => { const k = ex(pr(t, A + .1 + i * .15, A + .5 + i * .15)), kt = pr(t, marks[i] - .05, marks[i] + .3), y = 420 + i * 250 + 6 * Math.sin(u * 2 + i);
+        h += `<div class="ab" style="left:120px;top:${y}px;width:840px;height:200px;border-radius:36px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.1);transform:translateX(${((1 - k) * 700 * (i % 2 ? -1 : 1)).toFixed(0)}px);display:flex;align-items:center;gap:30px;padding:0 40px;box-sizing:border-box">` +
+          `<svg width="120" height="120" viewBox="0 0 100 100">${c[1]}</svg><div style="flex:1;font:900 58px V">${c[0]}</div>` +
+          `<div style="width:90px;height:90px;border-radius:50%;background:${kt > 0 ? '#1DB954' : '#EEE'};color:#fff;font:900 60px/90px V;text-align:center;transform:scale(${mix(1.6, 1, sp(kt)).toFixed(3)})">${kt > 0 ? '✓' : ''}</div></div>`; });
+      const tn = WT(b, 'نمی'), kn = pr(t, tn - .1, tn + .4);
+      r += big(s.big || ['برچسب *نمی‌خوان*'], 150, 84, kin) + h + chip('عکسِ واقع‌نما با AI ← برچسب لازم', 230, 1200, 46, kn, '#111') +
+        (kn > 0 ? `<div class="ab" style="left:720px;top:1290px;padding:6px 26px 12px;border:7px solid #D62976;border-radius:20px;color:#D62976;font:900 54px V;transform:rotate(-8deg) scale(${mix(2.2, 1, sp(pr(t, tn + .25, tn + .55))).toFixed(3)});opacity:${cl(pr(t, tn + .25, tn + .4) * 1).toFixed(2)}">برچسب!</div>` : '');
+      return r;
+    }
+    case 'ig_camera': {
+      // the shutter iris closes on «دوربین» and opens on a post that wears the camera label
+      const tc = WT(b, 'دوربین'), kc = pr(t, tc - .25, tc + .15), ko = pr(t, tc + .15, tc + .6), iris = kc < 1 ? ex(kc) : 1 - ex(ko);
+      let blades = ''; for (let i = 0; i < 6; i++) { const a = i * 60 + 30 * iris; blades += `<path d="M540 880 L${(540 + 900 * Math.cos((a) * Math.PI / 180)).toFixed(0)} ${(880 + 900 * Math.sin(a * Math.PI / 180)).toFixed(0)} L${(540 + 900 * Math.cos((a + 62) * Math.PI / 180)).toFixed(0)} ${(880 + 900 * Math.sin((a + 62) * Math.PI / 180)).toFixed(0)}Z" fill="#111" opacity="${iris.toFixed(2)}" transform="rotate(${(90 * iris).toFixed(1)} 540 880) translate(${(540 * (1 - iris) * Math.cos(a * Math.PI / 180)).toFixed(0)} ${(540 * (1 - iris) * Math.sin(a * Math.PI / 180)).toFixed(0)})"/>`; }
+      const lab = ko > 0 ? `<span style="display:inline-flex;align-items:center;gap:8px;padding:2px 14px 6px;border-radius:14px;background:#EFEFEF;color:#111;transform:scale(${mix(1.3, 1, sp(ko)).toFixed(3)})" dir="ltr"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2">${I_CAM}</svg>Captured with a camera</span>` : '';
+      const inner = post(0, 30, PW, t, {label: lab, labelLtr: true});
+      r += big(s.big || ['عکسِ *واقعی* هم برچسب داره'], 150, 70, kin) + `<div class="ab" style="inset:0;transform:perspective(1600px) rotateY(${(4 * Math.sin(u * 1.3)).toFixed(2)}deg)">` + phone(inner, 1, mix(1.05, 1, ex(pr(t, A, A + 1.2)))) + `</div><svg class="ab" style="left:0;top:0" width="1080" height="1920">${blades}</svg>` +
+        chip('برچسبِ تازه‌ی اینستاگرام', 330, 1290, 38, ko, '#111') +
+        chip('AI ← برچسبِ AI', 270, 1365, 34, pr(t, tc + .6, tc + .9), '#D62976') + chip('دوربین ← Captured', 560, 1365, 34, pr(t, tc + .8, tc + 1.1), '#4F5BD5');
+      return r;
+    }
+    case 'ig_do': {
+      // the posting screen: rows, the AI-label toggle flips on under a tap on «برچسب»
+      const tt = WT(b, 'برچسب'), kt = pr(t, tt - .05, tt + .3), on = kt > .3;
+      const row = (label, y, extra = '') => `<div class="ab" style="left:0;right:0;top:${y}px;height:110px;border-bottom:2px solid #EFEFEF;display:flex;align-items:center;justify-content:space-between;padding:0 34px;box-sizing:border-box;direction:rtl;font:900 40px V;color:#111">${label}${extra}</div>`;
+      const tog = `<div style="width:120px;height:64px;border-radius:32px;background:${on ? IGG : '#D6D6D6'};position:relative"><div style="position:absolute;top:6px;left:${on ? 62 : 6}px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)"></div></div>`;
+      const inner = `<div class="ab" style="left:30px;top:30px;width:200px;height:200px;border-radius:20px;overflow:hidden">${landscape(200, 200, t)}</div>` +
+        `<div class="ab" style="left:250px;top:50px;right:30px;font:600 34px/1.5 V;color:#777;direction:rtl">${(pr(t, A + .2, A + 1.4) < 1 ? 'کپشن بنویس…'.slice(0, Math.round(12 * pr(t, A + .2, A + 1.4))) : 'این عکس رو با AI ساختم ✨'.slice(0, Math.round(26 * pr(t, A + 1.6, A + 3.6))) || 'کپشن بنویس…')}</div>` +
+        row('تگِ افراد', 280) + row('موقعیت', 390) + row('برچسبِ AI', 500, tog) + row('تنظیماتِ بیشتر', 610);
+      r += big(s.big || ['پیشنهادِ ما:', 'موقعِ پست *روشنش کن*'], 130, 66, kin) + phone(inner, 1, 1, 540, 1000) +
+        cursor(mix(700 + 60 * Math.sin(u * 2.2), 334, ex(pr(t, tt - .7, tt - .05))), mix(1300 + 40 * Math.cos(u * 1.7), 1005, ex(pr(t, tt - .7, tt - .05))), t, tt) +
+        chip('✓ برچسب خورد', 400, 1210, 44, pr(t, tt + .3, tt + .6), '#1DB954') +
+        `<div class="ab" style="left:280px;right:280px;top:1310px;height:96px;border-radius:24px;background:#F2F2F2;direction:rtl;padding:12px 24px;box-sizing:border-box;opacity:${cl(pr(t, tt + .2, tt + .5) * 3).toFixed(2)}"><div style="font:900 28px V;color:#555">پیشنهاد به مخاطبِ جدید: ${on ? '<span style="color:#1DB954">روشن</span>' : 'خاموش'}</div><div style="margin-top:10px;height:16px;border-radius:8px;background:#E1E1E1"><div style="height:100%;width:${mix(6, 88, ex(pr(t, tt + .3, tt + 1.1))).toFixed(1)}%;border-radius:8px;background:${IGG}"></div></div></div>`;
+      return r;
+    }
+    case 'ig_ask': {
+      // the share sheet: initials avatars land one per beat; the send button pulses; a plane flies on «بفرست»
+      const ts = WT(b, 'بفرست'), kp = pr(t, ts, ts + 1.2);
+      let av = ''; const names = ['ع', 'م', 'س', 'ر', 'ن', 'ز', 'ک', 'پ'];
+      names.forEach((n, i) => { const k = ex(pr(t, A + i * .12, A + .3 + i * .12)), x = 40 + (i % 4) * 135, y = 120 + Math.floor(i / 4) * 170;
+        av += `<div class="ab" style="left:${x}px;top:${y}px;width:110px;height:110px;border-radius:50%;background:${IGG};padding:5px;box-sizing:border-box;transform:scale(${(k * (i === 2 ? pulse(t) : 1)).toFixed(3)})"><div style="width:100%;height:100%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font:900 46px V;color:#962FBF">${n}</div></div>`; });
+      const btn = `<div class="ab" style="left:40px;right:40px;top:520px;height:96px;border-radius:24px;background:#4F5BD5;color:#fff;font:900 44px/96px V;text-align:center;transform:scale(${pulse(t).toFixed(4)})">ارسال</div>`;
+      const plane = kp > 0 && kp < 1 ? `<div class="ab" style="left:${mix(300, 900, ex(kp))}px;top:${mix(1100, 300, ex(kp))}px;transform:rotate(-20deg)"><svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="#D62976" stroke-width="2">${I_SEND}</svg></div>` : '';
+      r += big(s.big || ['بفرست برای اون رفیقی که', 'پیجش *با AI* می‌چرخه'], 130, 70, kin) + phone(`<div class="ab" style="left:0;right:0;top:40px;text-align:center;font:900 38px V">اشتراک‌گذاری</div>` + av + btn, 1, 1, 540, 900) + plane +
+        chip('ارسال شد ✓', 400, 1150, 46, pr(t, ts + .4, ts + .7), '#1DB954');
+      return r;
+    }
+  }
+  return r;
+}
+function endCard(u) {
+  const k = ex(pr(u, 0, .5)), k2 = ex(pr(u, .4, .9));
+  return ground(u + 999) + `<div class="ab" style="left:440px;top:${(420 + (1 - k) * 60).toFixed(0)}px;width:200px;height:200px;transform:scale(${mix(.6, 1, sp(pr(u, 0, .6))).toFixed(3)})"><img src="${U('el/instagram.svg')}" style="width:200px;height:200px"></div>` +
+    big([(S.end_text || '')], 720, 96, k) + `<div class="t" style="top:900px;font:900 52px V;color:#555;opacity:${k2.toFixed(2)}">${S.end_sub || ''}</div>` +
+    `<div class="t" style="top:1040px;font:900 44px V;color:#999;opacity:${k2.toFixed(2)}" dir="ltr">${S.handle || '@meshkani.pro'}</div>`;
+}
+function seek(t) {
+  if (!B.length) return;
+  let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
+  const endOn = t >= TL.end_start, b = B[bi];
+  // every idea (beat start or hit) is a new framing: ground tint and layout scale alternate, with a slow push-in inside
+  let k = 0; const SCs = window.SCENES || []; for (let i = 0; i < SCs.length; i++) if (t >= SCs[i].t0) k = i;
+  const sc0 = SCs[k] || {t0: 0, t1: 1}, fs = [1, .93, .965][k % 3] + .025 * pr(t, sc0.t0, sc0.t1), fx = [0, 24, -24][k % 3];
+  const h = endOn ? endCard(t - TL.end_start) : ground(t, k) + `<div class="ab" style="inset:0;transform-origin:540px 40px;transform:translateX(${fx}px) scale(${fs.toFixed(4)})">${scene(b, t)}</div>`;
+  const st = $('stage'); if (st._h !== h) { st._h = h; st.innerHTML = h; }
+  caption(b, t, endOn);
+}
+function caption(b, t, endOn) {
+  const sub = $('sub');
+  if (endOn || t > b.L.end + .3 || (b.i === 0 && S.hook_nocap)) { if (sub._k) { sub.innerHTML = ''; sub._k = null; } return; }
+  let j = 0; for (let q = 0; q < b.words.length; q++) if (t >= b.wt(q) - .04) j = q;
+  const c0 = Math.floor(j / 4) * 4, ch = b.words.slice(c0, c0 + 4), key = b.bt.id + c0;
+  if (sub._k !== key) { sub._k = key; const lat = w => /^[A-Za-z0-9.\-&]+[،,.!?؟…؛]*$/.test(w.w);
+    sub.innerHTML = `<span class="ln">${ch.map((w, q) => `<span class="w" data-i="${q}" ${lat(w) ? 'dir="ltr"' : ''} style="${w.k ? 'color:#D62976' : ''}">${w.w}</span>`).join(' ')}</span>`; }
+  sub.querySelectorAll('.w').forEach(el => { const tw = b.wt(c0 + +el.dataset.i); el.style.opacity = .25 + .75 * ex(pr(t, tw - .05, tw + .2)); });
+}
+window.seek = seek;
+</script>
+</body>
+</html>
