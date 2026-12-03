@@ -880,5 +880,89 @@
   "score": 1,
   "voice": "xKk80LgyXTAl6McCiFke",
   "date": "2026-12-02"
+ },
+ "Jeff Dean": {
+  "mode": "A",
+  "spoken": "Jeff Dean",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "Discovery Loop": {
+  "mode": "A",
+  "spoken": "Discovery Loop",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "Khosla Ventures": {
+  "mode": "B",
+  "spoken": "Khosla Ventures",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "Alphabet": {
+  "mode": "A",
+  "spoken": "Alphabet",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "Dean": {
+  "mode": "A",
+  "spoken": "Dean",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "send": {
+  "mode": "A",
+  "spoken": "send",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "users": {
+  "mode": "A",
+  "spoken": "users",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "Radical Ventures": {
+  "mode": "A",
+  "spoken": "Radical Ventures",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "repeat": {
+  "mode": "A",
+  "spoken": "repeat",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "file-text": {
+  "mode": "B",
+  "spoken": "file-text",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "sparkles": {
+  "mode": "A",
+  "spoken": "sparkles",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "timer": {
+  "mode": "A",
+  "spoken": "timer",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
  }
 }
