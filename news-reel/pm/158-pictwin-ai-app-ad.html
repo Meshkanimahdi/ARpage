@@ -137,7 +137,7 @@ function scene(b, t) {
       const slot = `<span style="display:inline-block;padding:0 12px 4px;border:3px dashed #D62976;border-radius:12px;color:#D62976;transform:scale(${(1 + .06 * Math.sin(t * 6)).toFixed(3)})">برچسبِ AI: ✕</span>`;
       const inner = post(0, 30, PW, t, {grey: kk, over: pop + slash, liked: kk <= 0, label: slot});
       const reach = `<div class="ab" style="left:40px;top:860px;right:40px;height:110px;border-radius:24px;background:#F2F2F2;direction:rtl;padding:18px 26px;box-sizing:border-box"><div style="font:900 30px V;color:#555">پیشنهاد به مخاطبِ جدید: ${kk > .5 ? '<span style="color:#D62976">خاموش</span>' : 'روشن'}</div><div style="margin-top:12px;height:20px;border-radius:10px;background:#E1E1E1"><div style="height:100%;width:${(mix(88, 6, ex(kk))).toFixed(1)}%;border-radius:10px;background:${kk > .5 ? '#BDBDBD' : IGG}"></div></div></div>`;
-      r += big(s.big || [], 52, 84, 1) + `<div class="ab" style="inset:0;transform:scale(${(pk * mix(1.04, 1, ex(pr(t, 0, 1.2)))).toFixed(4)});transform-origin:540px 900px">${phone(inner + reach, 1)}</div>`;
+      r += big(s.big || [], 60, 74, 1) + `<div class="ab" style="inset:0;transform:scale(${(pk * mix(1.04, 1, ex(pr(t, 0, 1.2)))).toFixed(4)});transform-origin:540px 900px">${phone(inner + reach, 1)}</div>`;
       return r;
     }
     case 'ig_rule': {
@@ -180,7 +180,7 @@ function scene(b, t) {
           `<div style="width:90px;height:90px;border-radius:50%;background:${kt > 0 ? '#1DB954' : '#EEE'};color:#fff;font:900 60px/90px V;text-align:center;transform:scale(${mix(1.6, 1, sp(kt)).toFixed(3)})">${kt > 0 ? '✓' : ''}</div></div>`; });
       const tn = WT(b, 'نمی'), kn = pr(t, tn - .1, tn + .4);
       r += big(s.big || ['برچسب *نمی‌خوان*'], 150, 84, kin) + h + chip('عکسِ واقع‌نما با AI ← برچسب لازم', 230, 1200, 46, kn, '#111') +
-        (kn > 0 ? `<div class="ab" style="left:720px;top:1290px;padding:6px 26px 12px;border:7px solid #D62976;border-radius:20px;color:#D62976;font:900 54px V;transform:rotate(-8deg) scale(${mix(2.2, 1, sp(pr(t, tn + .25, tn + .55))).toFixed(3)});opacity:${cl(pr(t, tn + .25, tn + .4) * 1).toFixed(2)}">برچسب!</div>` : '');
+        (kn > 0 ? `<div class="ab" style="left:720px;top:1340px;padding:6px 26px 12px;border:7px solid #D62976;border-radius:20px;color:#D62976;font:900 54px V;transform:rotate(-8deg) scale(${mix(2.2, 1, sp(pr(t, tn + .25, tn + .55))).toFixed(3)});opacity:${cl(pr(t, tn + .25, tn + .4) * 1).toFixed(2)}">برچسب!</div>` : '');
       return r;
     }
     case 'ig_camera': {
@@ -226,7 +226,7 @@ function scene(b, t) {
 function endCard(u) {
   const k = ex(pr(u, 0, .5)), k2 = ex(pr(u, .4, .9));
   return ground(u + 999) + `<div class="ab" style="left:440px;top:${(420 + (1 - k) * 60).toFixed(0)}px;width:200px;height:200px;transform:scale(${mix(.6, 1, sp(pr(u, 0, .6))).toFixed(3)})"><img src="${U('el/instagram.svg')}" style="width:200px;height:200px"></div>` +
-    big([(S.end_text || '')], 720, 96, k) + `<div class="t" style="top:900px;font:900 52px V;color:#555;opacity:${k2.toFixed(2)}">${S.end_sub || ''}</div>` +
+    big((S.end_text || '').split('|').map(x => x.trim()), 680, 92, k) + `<div class="t" style="top:900px;font:900 52px V;color:#555;opacity:${k2.toFixed(2)}">${S.end_sub || ''}</div>` +
     `<div class="t" style="top:1040px;font:900 44px V;color:#999;opacity:${k2.toFixed(2)}" dir="ltr">${S.handle || '@meshkani.pro'}</div>`;
 }
 function seek(t) {
@@ -235,7 +235,7 @@ function seek(t) {
   const endOn = t >= TL.end_start, b = B[bi];
   // every idea (beat start or hit) is a new framing: ground tint and layout scale alternate, with a slow push-in inside
   let k = 0; const SCs = window.SCENES || []; for (let i = 0; i < SCs.length; i++) if (t >= SCs[i].t0) k = i;
-  const sc0 = SCs[k] || {t0: 0, t1: 1}, fs = [1, .93, .965][k % 3] + .025 * pr(t, sc0.t0, sc0.t1), fx = [0, 24, -24][k % 3];
+  const sc0 = SCs[k] || {t0: 0, t1: 1}, fs = [1, .93, .965][k % 3] + .025 * pr(t, sc0.t0, sc0.t1), fx = [0, 10, -10][k % 3];
   const h = endOn ? endCard(t - TL.end_start) : ground(t, k) + `<div class="ab" style="inset:0;transform-origin:540px 40px;transform:translateX(${fx}px) scale(${fs.toFixed(4)})">${scene(b, t)}</div>`;
   const st = $('stage'); if (st._h !== h) { st._h = h; st.innerHTML = h; }
   caption(b, t, endOn);
