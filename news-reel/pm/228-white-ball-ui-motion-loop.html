@@ -170,13 +170,13 @@ function camAt(t) {
   let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
   const b = B[bi], prev = B[Math.max(0, bi - 1)], k = eio(pr(t, b.a, b.a + .75));
   const p0 = ST[prev.st], p1 = ST[b.st];
-  const ZS = 1.12; let z1 = ZS, z0 = prev.kind === 'tip' ? .3 : ZS, c1 = p1;
-  if (b.kind === 'tip') { c1 = [-1300, 4420]; z1 = 1.12 * (1 + .12 * eio(pr(t, b.a + .3, b.b))); }
+  const ZS = S.set === 'ma' ? 1.08 : 1.12; let z1 = ZS, z0 = prev.kind === 'tip' ? .3 : ZS, c1 = p1;
+  if (b.kind === 'tip') { c1 = [-1300, 4420]; z1 = 1.12 * (1 + (S.set === 'ma' ? .02 : .12) * eio(pr(t, b.a + .3, b.b))); }
   if (b.kind === 'ask') { const kk = eio(pr(t, b.a, b.a + 1.3)); return {x: mix(-1300, 0, kk), y: mix(4420, 0, kk), z: Math.exp(mix(Math.log(1.12), Math.log(1.12), kk) - 1.25 * Math.sin(Math.PI * kk))}; }
   const dist = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), dip = dist > 10 ? Math.min(.45, dist / 4200) : 0;
   z0 = prev.kind === 'tip' ? 1.12 : z0;
   const lz = mix(Math.log(z0), Math.log(z1), k) - dip * Math.sin(Math.PI * k);
-  const drift = .03 * pr(t, b.a + .75, b.b);                      // the camera never sits still
+  const drift = (S.set === 'ma' ? .012 : .03) * pr(t, b.a + .75, b.b);                      // the camera never sits still
   let x = mix(p0[0], c1[0], k), y = mix(p0[1], c1[1], k), z = Math.exp(lz) * (1 + drift);
   // screen-studio punch: every moment inside a beat alternates a wide and a tight framing on where the ball works,
   // so each idea fills the frame (closed-form ease, ~0.3 s, a move through the same world, never a cut)
@@ -185,7 +185,7 @@ function camAt(t) {
     const i = ids.length - 1, t0 = i >= 0 ? ids[i].t0 : b.a, f = (j) => j % 2 ? 1 : 0;
     const prevF = i > 0 ? f(i - 1) : 0, curF = i >= 0 ? f(i) : 0, kk = eio(pr(t, t0, t0 + .32)), pf = mix(prevF, curF, kk);
     const [fx, fy] = contact(b, t), cx = mix(p1[0], fx, .75), cy = mix(p1[1], fy, .75);
-    if (t > b.a + .75) { const soft = S.set === 'bk' || S.set === 'ma', pw = soft ? .4 : .75, pz = soft ? .16 : .38; x = mix(x, mix(p1[0], fx, pw), pf); y = mix(y, mix(p1[1], fy, pw), pf); z *= 1 + pz * pf; }
+    if (t > b.a + .75) { const soft = S.set === 'bk' || S.set === 'ma', pw = soft ? .4 : .75, pz = S.set === 'ma' ? .03 : soft ? .16 : .38; x = mix(x, mix(p1[0], fx, S.set === 'ma' ? 0 : pw), pf); y = mix(y, mix(p1[1], fy, pw), pf); z *= 1 + pz * pf; }
   }
   return {x, y, z};
 }
@@ -633,9 +633,9 @@ function stationsMA(t) {
     const code = '481926';
     for (let i = 0; i < 6; i++) { const d = i < Math.round(6 * kc); r += `<div class="a" dir="ltr" style="left:${-1700 + i * 135}px;top:2660px;width:115px;height:140px;border-radius:24px;background:#2A2C34;border:4px solid ${ok > 0 ? '#4ED6A0' : d ? 'var(--blue)' : 'var(--line)'};font:900 76px/132px V;text-align:center">${d ? fa(code[i]) : ''}</div>`; }
     r += pop(ok, chip(-1700, 2840, '✓ ورود موفق', '#4ED6A0', 54, 'color:#0B0B0E'));
-    const cx = mix(-1560, -1160, kfly), cy = mix(3060, 2960, kfly) - 160 * Math.sin(Math.PI * kfly);
+    const cx = mix(-1700, -1470, kfly), cy = mix(3060, 2980, kfly) - 160 * Math.sin(Math.PI * kfly);
     r += pop(kk, `<div class="a" dir="ltr" style="left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;padding:14px 30px 20px;border-radius:30px;background:#F5B942;color:#0B0B0E;font:900 46px V">🍪 c_user · xs · datr</div>`);
-    r += `<div class="a" style="left:-1190px;top:3120px;width:300px;padding:16px 0 22px;border-radius:30px;background:#3A1C22;border:4px solid #FF4D5E;font:900 44px V;text-align:center;opacity:${cl(kfly * 3).toFixed(2)}">اپِ جعلی</div>`;
+    r += `<div class="a" style="left:-1200px;top:3100px;width:300px;padding:16px 0 22px;border-radius:30px;background:#3A1C22;border:4px solid #FF4D5E;font:900 44px V;text-align:center;opacity:${cl(kfly * 3).toFixed(2)}">اپِ جعلی</div>`;
     r += stampMA(-1730, 3190, 'کوکی لو رفت', '#FF4D5E', kd);
     r += pop(kh, `<div class="a" style="left:-1700px;top:3410px;width:800px;padding:14px 26px 20px;box-sizing:border-box;border-radius:26px;background:#2A2C34;border:3px solid var(--line)"><div style="font:900 44px V;text-align:right">«دومرحله‌ای کمکی نمی‌کنه»</div><div dir="ltr" style="font:600 34px V;color:#9A9CA8;text-align:left">— Hussein Saleh, researcher</div></div>`); }
   // R: installed one? three steps
@@ -667,8 +667,9 @@ function hookMA(t, ho) {
     s += `<img class="a" src="${U('el/facebook.svg')}" style="left:90px;top:${1170 + sc}px;width:170px;height:170px;transform:scale(${spring(kb).toFixed(3)});opacity:${cl(kb * 4).toFixed(2)}">`;
     for (let i = 0; i < 6; i++) { const d = i < Math.round(6 * pr(t, 1.7, 2.3)); s += `<div class="a" dir="ltr" style="left:${300 + i * 115}px;top:${1180 + sc}px;width:100px;height:150px;border-radius:22px;background:#fff;border:4px solid ${kx > 0 ? '#FF2E63' : d ? '#2F7BFF' : '#DDE2EC'};font:900 74px/144px V;text-align:center;color:#111;opacity:${cl(kb * 4).toFixed(2)}">${d ? fa(code[i]) : ''}</div>`; }
     s += `<div class="a" style="left:280px;top:${1245 + sc}px;width:${(720 * ex(kx)).toFixed(0)}px;height:16px;border-radius:8px;background:#FF2E63;transform:rotate(-6deg)"></div>`;
-    { const kl = pr(t, 3.9, 4.25); s += `<div class="a" style="left:360px;top:${1560 + sc}px;padding:14px 34px 22px;border-radius:34px;background:#111;color:#fff;font:900 54px V;transform:scale(${spring(kl).toFixed(3)});opacity:${cl(kl * 5).toFixed(2)}">🔓 اکانت رفت</div>`; }
-    s += `<div class="a" style="left:0;right:0;top:${1380 + sc}px;text-align:center;font:900 62px V;color:#FF2E63;opacity:${cl(kx * 4).toFixed(2)}">کدِ دومرحله‌ای هم کمکی نکرد</div><div class="a" style="left:0;right:0;top:${1470 + sc}px;text-align:center;font:600 42px V;color:#6B7080;opacity:${cl(kx * 4).toFixed(2)}">به گفته‌ی پژوهشگر <span dir="ltr">Hussein Saleh</span></div>`;
+    const lo = 1 - pr(t, ho - .7, ho - .25);
+    { const kl = pr(t, 3.9, 4.25) * lo; s += `<div class="a" style="left:360px;top:${1560 + sc}px;padding:14px 34px 22px;border-radius:34px;background:#111;color:#fff;font:900 54px V;transform:scale(${spring(kl).toFixed(3)});opacity:${cl(kl * 5).toFixed(2)}">🔓 اکانت رفت</div>`; }
+    s += `<div class="a" style="left:0;right:0;top:${1380 + sc}px;text-align:center;font:900 62px V;color:#FF2E63;opacity:${(cl(kx * 4) * lo).toFixed(2)}">کدِ دومرحله‌ای هم کمکی نکرد</div><div class="a" style="left:0;right:0;top:${1470 + sc}px;text-align:center;font:600 42px V;color:#6B7080;opacity:${(cl(kx * 4) * lo).toFixed(2)}">به گفته‌ی پژوهشگر <span dir="ltr">Hussein Saleh</span></div>`;
     s += `<div class="a" style="left:0;right:0;top:1790px;height:14px;background:linear-gradient(90deg,#2F7BFF ${(100 * pr(t, 0, ho)).toFixed(1)}%,rgba(47,123,255,.15) 0)"></div>`;
     s += `</div>`;
   }
@@ -857,10 +858,10 @@ function endCard(u) {
   return `<div class="a" style="inset:0;background:rgba(11,11,14,${(1 * k).toFixed(2)})"></div>` +
     `<div class="a" style="left:470px;top:${mix(900, 640, k)}px;width:140px;height:140px;border-radius:50%;background:#fff"></div>` +
     `<div class="t" style="left:40px;right:40px;top:880px;text-align:center;white-space:normal;line-height:1.3;font-size:80px;opacity:${pr(u, .2, .6)}">${q}</div>` +
-    `<div class="t" style="left:0;right:0;top:1030px;text-align:center;font:600 56px V;color:#9A9CA8;opacity:${pr(u, .4, .8)}">${S.end_sub || ''}</div>` +
+    `<div class="t" style="left:0;right:0;top:1030px;text-align:center;font:${S.end_sub_col ? 900 : 600} 56px V;color:${S.end_sub_col || '#9A9CA8'};opacity:${pr(u, .4, .8)}">${S.end_sub || ''}</div>` +
     `<div class="t" dir="ltr" style="left:0;right:0;top:1160px;text-align:center;font-size:44px;letter-spacing:4px;color:#2F7BFF;opacity:${pr(u, .6, 1)}">${(S.handle || '').replace('@', '').toUpperCase()}</div>` +
     (S.set === 'bk' ? `<div class="a" style="left:290px;top:1290px;width:500px;padding:16px 0 26px;border-radius:44px;background:#2F7BFF;font:900 62px V;text-align:center;opacity:${cl(pr(u, .8, 1.1) * 4).toFixed(2)};transform:scale(${(spring(pr(u, .8, 1.2)) * (1 + .05 * Math.sin(u * 6))).toFixed(3)})">↗ بفرست برای بابا</div>` : '') +
-    (S.end_btn ? `<div class="a" style="left:140px;top:1290px;width:800px;padding:16px 0 26px;border-radius:44px;background:#2F7BFF;font:900 60px V;text-align:center;opacity:${cl(pr(u, .8, 1.1) * 4).toFixed(2)};transform:scale(${(spring(pr(u, .8, 1.2)) * (1 + .05 * Math.sin(u * 6))).toFixed(3)})">${S.end_btn}</div>` : '');
+    (S.end_btn ? `<div class="a" style="left:140px;top:1290px;width:800px;padding:16px 0 26px;border-radius:44px;background:#2F7BFF;font:900 50px V;text-align:center;white-space:nowrap;opacity:${cl(pr(u, .8, 1.1) * 4).toFixed(2)};transform:scale(${(spring(pr(u, .8, 1.2)) * (1 + .05 * Math.sin(u * 6))).toFixed(3)})">${S.end_btn}</div>` : '');
 }
 function caption(b, t, endOn) {
   const sub = $('sub');
