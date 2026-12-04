@@ -155,7 +155,7 @@ const MOM = {
   bk_sms: b => [[W(b, 'پیامک'), 'tap'], [W(b, 'برداشت'), 'notify']],
   bk_rule: b => [[W(b, 'شروع'), 'notify'], [W(b, 'هیچ'), 'hit']],
   bk_share: b => [[W(b, 'بابات'), 'pop'], [W(b, 'دکمه'), 'tick']],
-  ma_hook: b => [[1.2, 'pop'], [2.5, 'hit'], [3.9, 'pop']],
+  ma_hook: b => [[1.2, 'pop'], [1.55, 'hit'], [2.25, 'pop'], [3.6, 'tap']],
   ma_pub: b => [[W(b, 'سازنده'), 'tap'], [W(b, 'Meta'), 'glass_ping']],
   ma_news: b => [[W(b, 'BleepingComputer'), 'pop'], [W(b, '۱۹'), 'counter_tick'], [W(b, 'حذف'), 'hit']],
   ma_ad: b => [[W(b, 'تبلیغ'), 'notify'], [W(b, 'بالاتر'), 'pop'], [W(b, 'نتیجه‌ی'), 'tap'], [W(b, 'رد'), 'hit']],
@@ -652,24 +652,26 @@ function hookMA(t, ho) {
   s += `<div class="a" style="left:${L}px;top:${T}px;width:${Wd}px;height:${Ht}px;overflow:hidden;border-radius:${mix(0, 40, k)}px;background:linear-gradient(180deg,#FFFFFF,#EEF1F7);opacity:${(1 - pr(t, ho + .3, ho + .8)).toFixed(2)}">`;
   if (t < ho + .2) {
     const z = (.9 + .1 * spring(pr(t, 0, .45))) * (1 + .03 * eio(pr(t, .45, ho))), sc = -40 * eio(pr(t, 1.6, ho));
+    s += `<svg class="a" style="left:0;top:${(-40 * t).toFixed(1)}px" width="1080" height="2100"><defs><pattern id="mg" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="5" fill="#2F7BFF" opacity=".22"/></pattern></defs><rect width="1080" height="2100" fill="url(#mg)"/></svg>`;
     s += `<div style="position:absolute;inset:0;transform:scale(${z.toFixed(3)});transform-origin:50% 45%">`;
     s += `<div class="a" dir="ltr" style="left:340px;top:90px;padding:10px 34px 16px;border-radius:30px;background:#E3E7EF;color:#4A4F5C;font:900 46px V">App Store · iPhone</div>`;
     s += `<div class="t" style="left:0;right:0;top:190px;text-align:center;font-size:118px;line-height:1.2;letter-spacing:-1px;color:#111"><span dir="ltr">Ads Manager</span> <span style="background:#FF2E63;color:#fff;padding:0 .16em .06em;border-radius:.16em">جعلی</span></div>`;
     const k2 = pr(t, 0, .35);
-    s += `<div class="t" style="left:0;right:0;top:345px;text-align:center;font-size:92px;line-height:1.2;color:#111;transform:scale(${(1.2 - .2 * ex(k2)).toFixed(3)})">اکانتِ <span style="color:#FF2E63">فیسبوک</span> رو برد</div>`;
+    s += `<div class="t" style="left:0;right:0;top:345px;text-align:center;font-size:92px;line-height:1.2;color:#111;transform:scale(${(1.2 - .2 * ex(k2)).toFixed(3)})"><span style="color:#FF2E63">فیسبوکت</span> رو برد</div>`;
     const q = 'ads manager', typed = q.slice(0, Math.max(3, Math.round(q.length * pr(t, 0, .5))));
     s += `<div class="a" dir="ltr" style="left:80px;top:${520 + sc}px;width:920px;height:100px;border-radius:50px;background:#E3E7EF;font:600 50px/96px V;padding:0 40px;box-sizing:border-box;color:#111">🔎 ${typed}</div>`;
     const kf = pr(t, .5, .8), kr = pr(t, 1.2, 1.5);
     s += `<div class="a" style="left:0;top:${sc}px">` + appRow(70, 670, 940, 'Ads Manager Marketing', 'unknown developer', true, true, true, kf) + appRow(70, 900, 940, 'Meta Ads Manager', 'Meta Platforms', false, false, true, kr) + `</div>`;
     s += `<div class="a" style="left:640px;top:${640 + sc}px;padding:6px 32px 14px;border:9px solid #FF2E63;border-radius:24px;color:#FF2E63;font:900 76px V;transform:rotate(-8deg) scale(${(2 - ex(kf)).toFixed(3)});opacity:${cl(kf * 4).toFixed(2)}">جعلی</div>`;
     s += `<div class="a" style="left:860px;top:${910 + sc}px;font:900 150px/1 V;color:#4ED6A0;transform:scale(${spring(kr).toFixed(3)});opacity:${cl(kr * 4).toFixed(2)}">✓</div>`;
-    const kb = pr(t, 1.6, 2.0), kx = pr(t, 2.4, 2.7), code = '481926';
+    const kb = 1, kx = pr(t, 1.5, 1.8), code = '481926';
     s += `<img class="a" src="${U('el/facebook.svg')}" style="left:90px;top:${1170 + sc}px;width:170px;height:170px;transform:scale(${spring(kb).toFixed(3)});opacity:${cl(kb * 4).toFixed(2)}">`;
-    for (let i = 0; i < 6; i++) { const d = i < Math.round(6 * pr(t, 1.7, 2.3)); s += `<div class="a" dir="ltr" style="left:${300 + i * 115}px;top:${1180 + sc}px;width:100px;height:150px;border-radius:22px;background:#fff;border:4px solid ${kx > 0 ? '#FF2E63' : d ? '#2F7BFF' : '#DDE2EC'};font:900 74px/144px V;text-align:center;color:#111;opacity:${cl(kb * 4).toFixed(2)}">${d ? fa(code[i]) : ''}</div>`; }
+    for (let i = 0; i < 6; i++) { const d = i < Math.round(6 * pr(t, .2, .9)); s += `<div class="a" dir="ltr" style="left:${300 + i * 115}px;top:${1180 + sc}px;width:100px;height:150px;border-radius:22px;background:#fff;border:4px solid ${kx > 0 ? '#FF2E63' : d ? '#2F7BFF' : '#DDE2EC'};font:900 74px/144px V;text-align:center;color:#111;opacity:${cl(kb * 4).toFixed(2)}">${d ? fa(code[i]) : ''}</div>`; }
     s += `<div class="a" style="left:280px;top:${1245 + sc}px;width:${(720 * ex(kx)).toFixed(0)}px;height:16px;border-radius:8px;background:#FF2E63;transform:rotate(-6deg)"></div>`;
     const lo = 1 - pr(t, ho - .7, ho - .25);
-    { const kl = pr(t, 3.9, 4.25) * lo; s += `<div class="a" style="left:360px;top:${1560 + sc}px;padding:14px 34px 22px;border-radius:34px;background:#111;color:#fff;font:900 54px V;transform:scale(${spring(kl).toFixed(3)});opacity:${cl(kl * 5).toFixed(2)}">🔓 اکانت رفت</div>`; }
+    { const kl = pr(t, 2.2, 2.55) * lo; s += `<div class="a" style="left:360px;top:${1560 + sc}px;padding:14px 34px 22px;border-radius:34px;background:#111;color:#fff;font:900 54px V;transform:scale(${spring(kl).toFixed(3)});opacity:${cl(kl * 5).toFixed(2)}">🔓 اکانت رفت</div>`; }
     s += `<div class="a" style="left:0;right:0;top:${1380 + sc}px;text-align:center;font:900 62px V;color:#FF2E63;opacity:${(cl(kx * 4) * lo).toFixed(2)}">کدِ دومرحله‌ای هم کمکی نکرد</div><div class="a" style="left:0;right:0;top:${1470 + sc}px;text-align:center;font:600 42px V;color:#6B7080;opacity:${(cl(kx * 4) * lo).toFixed(2)}">به گفته‌ی پژوهشگر <span dir="ltr">Hussein Saleh</span></div>`;
+    { const kp = pr(t, 3.6, 3.95) * lo; s += `<div class="a" style="left:520px;top:${1100 + sc}px;padding:10px 30px 18px;border-radius:30px;background:#4ED6A0;color:#0B0B0E;font:900 46px V;transform:scale(${spring(kp).toFixed(3)});opacity:${cl(kp * 5).toFixed(2)}">سازنده: <span dir="ltr">Meta Platforms</span> ✓</div>`; }
     s += `<div class="a" style="left:0;right:0;top:1790px;height:14px;background:linear-gradient(90deg,#2F7BFF ${(100 * pr(t, 0, ho)).toFixed(1)}%,rgba(47,123,255,.15) 0)"></div>`;
     s += `</div>`;
   }
