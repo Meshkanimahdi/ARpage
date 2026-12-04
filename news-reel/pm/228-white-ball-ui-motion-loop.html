@@ -155,12 +155,12 @@ const MOM = {
   bk_sms: b => [[W(b, 'پیامک'), 'tap'], [W(b, 'برداشت'), 'notify']],
   bk_rule: b => [[W(b, 'شروع'), 'notify'], [W(b, 'هیچ'), 'hit']],
   bk_share: b => [[W(b, 'بابات'), 'pop'], [W(b, 'دکمه'), 'tick']],
-  ma_hook: b => [[1.2, 'pop']],
+  ma_hook: b => [[1.2, 'pop'], [2.5, 'hit'], [3.9, 'pop']],
   ma_pub: b => [[W(b, 'سازنده'), 'tap'], [W(b, 'Meta'), 'glass_ping']],
   ma_news: b => [[W(b, 'BleepingComputer'), 'pop'], [W(b, '۱۹'), 'counter_tick'], [W(b, 'حذف'), 'hit']],
-  ma_ad: b => [[W(b, 'تبلیغ'), 'notify'], [W(b, 'بالاتر'), 'pop'], [W(b, 'رد'), 'hit']],
+  ma_ad: b => [[W(b, 'تبلیغ'), 'notify'], [W(b, 'بالاتر'), 'pop'], [W(b, 'نتیجه‌ی'), 'tap'], [W(b, 'رد'), 'hit']],
   ma_how: b => [[W(b, 'واقعیِ'), 'tap'], [W(b, 'مرورگرِ'), 'hit']],
-  ma_cookie: b => [[W(b, 'درست'), 'glass_ping'], [W(b, 'کوکیِ'), 'pop'], [W(b, 'بخونه'), 'hit'], [W(b, 'Hussein'), 'notify']],
+  ma_cookie: b => [[W(b, 'کار'), 'glass_ping'], [W(b, 'کوکیِ'), 'pop'], [W(b, 'بخونه'), 'hit'], [W(b, 'پژوهشگر'), 'notify']],
   ma_rule: b => [[W(b, 'رمز'), 'tap'], [W(b, 'همه‌ی'), 'tap'], [W(b, 'پاک'), 'hit']],
   ma_share: b => [[W(b, 'تبلیغِ'), 'pop']],
 };
@@ -185,7 +185,7 @@ function camAt(t) {
     const i = ids.length - 1, t0 = i >= 0 ? ids[i].t0 : b.a, f = (j) => j % 2 ? 1 : 0;
     const prevF = i > 0 ? f(i - 1) : 0, curF = i >= 0 ? f(i) : 0, kk = eio(pr(t, t0, t0 + .32)), pf = mix(prevF, curF, kk);
     const [fx, fy] = contact(b, t), cx = mix(p1[0], fx, .75), cy = mix(p1[1], fy, .75);
-    if (t > b.a + .75) { const pw = S.set === 'bk' ? .4 : .75, pz = S.set === 'bk' ? .16 : .38; x = mix(x, mix(p1[0], fx, pw), pf); y = mix(y, mix(p1[1], fy, pw), pf); z *= 1 + pz * pf; }
+    if (t > b.a + .75) { const soft = S.set === 'bk' || S.set === 'ma', pw = soft ? .4 : .75, pz = soft ? .16 : .38; x = mix(x, mix(p1[0], fx, pw), pf); y = mix(y, mix(p1[1], fy, pw), pf); z *= 1 + pz * pf; }
   }
   return {x, y, z};
 }
@@ -255,7 +255,7 @@ function contact(b, t) {
     case 'ma_news': return t < W(b, 'حذف') - .1 ? [s[0] - 300, s[1] + 160] : [s[0] + 300, s[1] + 420];
     case 'ma_ad': return t < W(b, 'بالاتر') - .1 ? [s[0] + 380, s[1] - 200] : t < W(b, 'رد') - .1 ? [s[0] + 380, s[1] + 40] : [s[0] + 300, s[1] + 280];
     case 'ma_how': return t < W(b, 'مرورگرِ') - .1 ? [s[0] + 200, s[1] + 330] : [s[0] - 380, s[1] - 400];
-    case 'ma_cookie': return t < W(b, 'کوکیِ') - .1 ? [s[0] + 300, s[1] - 260] : t < W(b, 'Hussein') - .1 ? [s[0], s[1] + 120] : [s[0] - 300, s[1] + 400];
+    case 'ma_cookie': return t < W(b, 'کوکیِ') - .1 ? [s[0] + 300, s[1] - 260] : t < W(b, 'پژوهشگر') - .1 ? [s[0], s[1] + 120] : [s[0] - 300, s[1] + 400];
     case 'ma_rule': { const n = t < W(b, 'همه‌ی') - .1 ? 0 : t < W(b, 'پاک') - .1 ? 1 : 2; return [s[0] + 320, s[1] - 220 + n * 220]; }
     case 'ma_share': return [ST.T[0] - 150, ST.T[1]];
   }
@@ -581,7 +581,7 @@ function appRow(x, y, w, name, dev, fake, ad, light = false, mark = 0) {
     <div dir="ltr" style="position:absolute;left:196px;top:98px;font:600 36px V;color:${mu};white-space:nowrap">${dev}</div>
     <div style="position:absolute;right:26px;top:62px;padding:6px 30px 12px;border-radius:30px;background:${light ? '#EEF1F7' : '#3A3C46'};color:#2F7BFF;font:900 38px V" dir="ltr">GET</div></div>`;
 }
-const stampMA = (x, y, s, col, k) => pop(k, `<div class="a" style="left:${x}px;top:${y}px;padding:8px 36px 18px;border:9px solid ${col};border-radius:26px;color:${col};font:900 84px V;transform:rotate(-8deg)">${s}</div>`, `${x + 150}px`, `${y + 60}px`);
+const stampMA = (x, y, s, col, k) => pop(k, `<div class="a" style="left:${x}px;top:${y}px;padding:8px 36px 18px;border:9px solid ${col};border-radius:26px;color:${col};font:900 66px V;transform:rotate(-8deg)">${s}</div>`, `${x + 150}px`, `${y + 60}px`);
 function stationsMA(t) {
   let r = '';
   const bt = type => B.find(b => b.sc.type === type);
@@ -627,8 +627,8 @@ function stationsMA(t) {
     r += `<div class="a" style="left:-1700px;top:1110px;width:800px;height:880px;border-radius:50px;border:10px dashed #FF4D5E;opacity:${cl(kf * 3).toFixed(2)};transform:scale(${(1.08 - .08 * ex(kf)).toFixed(3)})"></div>`;
     r += pop(kf, chip(-1700, 1960, 'مرورگرِ خودِ اپ', '#FF4D5E', 56)); }
   // SL: password + 2FA code work, but the session cookie leaves
-  { const b = bt('ma_cookie'), kc = b ? pr(t, b.a + .1, W(b, 'درست')) : 0, ok = b ? pr(t, W(b, 'درست') - .1, W(b, 'درست') + .3) : 0,
-      kk = b ? pr(t, W(b, 'کوکیِ') - .1, W(b, 'کوکیِ') + .4) : 0, kfly = b ? eio(pr(t, W(b, 'کوکیِ') + .3, W(b, 'بخونه') + .2)) : 0, kd = b ? pr(t, W(b, 'بخونه') - .1, W(b, 'بخونه') + .3) : 0, kh = b ? pr(t, W(b, 'Hussein') - .1, W(b, 'Hussein') + .35) : 0;
+  { const b = bt('ma_cookie'), kc = b ? pr(t, b.a + .1, W(b, 'کار')) : 0, ok = b ? pr(t, W(b, 'کار') - .1, W(b, 'کار') + .3) : 0,
+      kk = b ? pr(t, W(b, 'کوکیِ') - .1, W(b, 'کوکیِ') + .4) : 0, kfly = b ? eio(pr(t, W(b, 'کوکیِ') + .3, W(b, 'بخونه') + .2)) : 0, kd = b ? pr(t, W(b, 'بخونه') - .1, W(b, 'بخونه') + .3) : 0, kh = b ? pr(t, W(b, 'پژوهشگر') - .1, W(b, 'پژوهشگر') + .35) : 0;
     r += box(-1760, 2520, 920, 1020) + rtxt(880, 2550, 'کدِ دومرحله‌ای', 56, '#fff');
     const code = '481926';
     for (let i = 0; i < 6; i++) { const d = i < Math.round(6 * kc); r += `<div class="a" dir="ltr" style="left:${-1700 + i * 135}px;top:2660px;width:115px;height:140px;border-radius:24px;background:#2A2C34;border:4px solid ${ok > 0 ? '#4ED6A0' : d ? 'var(--blue)' : 'var(--line)'};font:900 76px/132px V;text-align:center">${d ? fa(code[i]) : ''}</div>`; }
@@ -636,13 +636,13 @@ function stationsMA(t) {
     const cx = mix(-1560, -1160, kfly), cy = mix(3060, 2960, kfly) - 160 * Math.sin(Math.PI * kfly);
     r += pop(kk, `<div class="a" dir="ltr" style="left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;padding:14px 30px 20px;border-radius:30px;background:#F5B942;color:#0B0B0E;font:900 46px V">🍪 c_user · xs · datr</div>`);
     r += `<div class="a" style="left:-1190px;top:3120px;width:300px;padding:16px 0 22px;border-radius:30px;background:#3A1C22;border:4px solid #FF4D5E;font:900 44px V;text-align:center;opacity:${cl(kfly * 3).toFixed(2)}">اپِ جعلی</div>`;
-    r += stampMA(-1720, 3230, 'کوکی لو رفت', '#FF4D5E', kd);
-    r += pop(kh, `<div class="a" style="left:-1700px;top:3380px;width:800px;padding:14px 26px 20px;box-sizing:border-box;border-radius:26px;background:#2A2C34;border:3px solid var(--line)"><div style="font:900 44px V;text-align:right">«دومرحله‌ای کمکی نمی‌کنه»</div><div dir="ltr" style="font:600 34px V;color:#9A9CA8;text-align:left">— Hussein Saleh, researcher</div></div>`); }
+    r += stampMA(-1730, 3190, 'کوکی لو رفت', '#FF4D5E', kd);
+    r += pop(kh, `<div class="a" style="left:-1700px;top:3410px;width:800px;padding:14px 26px 20px;box-sizing:border-box;border-radius:26px;background:#2A2C34;border:3px solid var(--line)"><div style="font:900 44px V;text-align:right">«دومرحله‌ای کمکی نمی‌کنه»</div><div dir="ltr" style="font:600 34px V;color:#9A9CA8;text-align:left">— Hussein Saleh, researcher</div></div>`); }
   // R: installed one? three steps
   { const b = bt('ma_rule');
     r += box(-1760, 3880, 920, 1300) + rtxt(880, 3920, 'اگه باهاش وارد شدی', 62, '#fff') + fbIcon(-1720, 3910, 90);
     MAR.forEach((q, i) => { const w = ['رمز', 'همه‌ی', 'پاک'][i], k = b ? pr(t, W(b, w) - .15, W(b, w) + .25) : 0;
-      r += `<div class="a" style="left:-1720px;top:${4100 + i * 220}px;width:840px;height:180px;border-radius:30px;background:#2A2C34;border:4px solid ${k > 0 ? '#4ED6A0' : 'var(--line)'};opacity:${(.45 + .55 * cl(k * 3)).toFixed(2)}"></div>` + tick(-1060 + 60, 4140 + i * 220, 100, k) + rtxt(1000, 4148 + i * 220, `${fa(i + 1)}. ${q}`, 52, '#fff'); }); }
+      r += `<div class="a" style="left:-1720px;top:${4100 + i * 220}px;width:840px;height:180px;border-radius:30px;background:#2A2C34;border:4px solid ${k > 0 ? '#4ED6A0' : 'var(--line)'};opacity:${(.45 + .55 * cl(k * 3)).toFixed(2)}"></div>` + tick(-1000, 4140 + i * 220, 100, k) + rtxt(1040, 4148 + i * 220, `${fa(i + 1)}. ${q}`, 52, '#fff'); }); }
   return r;
 }
 function hookMA(t, ho) {
@@ -667,6 +667,7 @@ function hookMA(t, ho) {
     s += `<img class="a" src="${U('el/facebook.svg')}" style="left:90px;top:${1170 + sc}px;width:170px;height:170px;transform:scale(${spring(kb).toFixed(3)});opacity:${cl(kb * 4).toFixed(2)}">`;
     for (let i = 0; i < 6; i++) { const d = i < Math.round(6 * pr(t, 1.7, 2.3)); s += `<div class="a" dir="ltr" style="left:${300 + i * 115}px;top:${1180 + sc}px;width:100px;height:150px;border-radius:22px;background:#fff;border:4px solid ${kx > 0 ? '#FF2E63' : d ? '#2F7BFF' : '#DDE2EC'};font:900 74px/144px V;text-align:center;color:#111;opacity:${cl(kb * 4).toFixed(2)}">${d ? fa(code[i]) : ''}</div>`; }
     s += `<div class="a" style="left:280px;top:${1245 + sc}px;width:${(720 * ex(kx)).toFixed(0)}px;height:16px;border-radius:8px;background:#FF2E63;transform:rotate(-6deg)"></div>`;
+    { const kl = pr(t, 3.9, 4.25); s += `<div class="a" style="left:360px;top:${1560 + sc}px;padding:14px 34px 22px;border-radius:34px;background:#111;color:#fff;font:900 54px V;transform:scale(${spring(kl).toFixed(3)});opacity:${cl(kl * 5).toFixed(2)}">🔓 اکانت رفت</div>`; }
     s += `<div class="a" style="left:0;right:0;top:${1380 + sc}px;text-align:center;font:900 62px V;color:#FF2E63;opacity:${cl(kx * 4).toFixed(2)}">کدِ دومرحله‌ای هم کمکی نکرد</div><div class="a" style="left:0;right:0;top:${1470 + sc}px;text-align:center;font:600 42px V;color:#6B7080;opacity:${cl(kx * 4).toFixed(2)}">به گفته‌ی پژوهشگر <span dir="ltr">Hussein Saleh</span></div>`;
     s += `<div class="a" style="left:0;right:0;top:1790px;height:14px;background:linear-gradient(90deg,#2F7BFF ${(100 * pr(t, 0, ho)).toFixed(1)}%,rgba(47,123,255,.15) 0)"></div>`;
     s += `</div>`;
