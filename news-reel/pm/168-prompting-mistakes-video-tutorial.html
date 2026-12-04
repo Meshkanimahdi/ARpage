@@ -101,7 +101,7 @@ K.debate = (g, it, all) => { const o = {strokes: [], fills: [], labels: {}}; con
 K.bars = (g, it) => { const o = {strokes: [], fills: [], labels: {}, bars: {}}; const H = 96, GAP = 96;
   it.items.forEach((b, i) => { const y = it.y + i * (H + GAP);
     const tr = sv('rect', {x: it.x, y, width: it.w, height: H, rx: 20, fill: 'none', stroke: 'var(--faint)', 'stroke-width': 4, opacity: 0}, g);
-    const bar = sv('rect', {x: it.x + it.w, y, width: 0, height: H, rx: 20, fill: b.accent ? 'var(--acc)' : 'var(--mid)'}, g);   // RTL: bars grow from the right
+    const bar = sv('rect', {x: it.x + it.w, y, width: 0, height: H, rx: 20, fill: b.accent ? 'var(--acc)' : 'var(--mid)'}, g); bar.style.fill = b.accent ? 'var(--acc)' : 'var(--mid)';   // var() is not resolved in an SVG fill attribute   // RTL: bars grow from the right
     const nm = label(g, it.x + it.w - 30, y + H / 2 + 16, b.name, 42, '#fff'); nm.setAttribute('text-anchor', 'start');
     const val = label(g, 0, y + H / 2 + 18, '', 48, 'var(--ink)');
     o.bars[b.id] = {tr, bar, nm, val, y, v: b.value, k: 0}; o.labels[it.id + '.' + b.id] = nm; o.labels[it.id + '.' + b.id + '.val'] = val; });
@@ -190,7 +190,13 @@ window.ready = (async () => {
   END = TL.total; $('handle').textContent = S.handle || '';
   await document.fonts.ready; await Promise.all(['500', '800'].map(w => document.fonts.load(`${w} 40px Vaz`, 'آزمایش AI')));
   window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
-  window.SCENES = [{t0: 0, t1: END, type: 'diagram', bg: 'light', sfx: []}];
+  // motion-matched SFX (REEL-083): one cue per element as it draws, by kind, at least 0.7 s apart; S.sfx_map overrides
+  const SFXK = Object.assign({bars: 'counter_tick', stamp: 'hit', check: 'tap', pic: 'pop', logo: 'pop', ring: 'glass_ping', core: 'shimmer', frame: 'click', doc: 'click'}, S.sfx_map || {});
+  const cues = []; for (const o of Object.values(IT)) { let n = SFXK[o.it.kind]; if (o.it.kind === 'tag' && o.it.big) n = S.sfx_big || 'glass_ping';
+    if (n && o.t0 > .3 && o.t0 < TL.end_start) cues.push([+o.t0.toFixed(2), n, o.it.kind === 'stamp' ? .45 : .32]);
+    if (o.bars) for (const br of Object.values(o.bars)) if (br.t0 > .3 && br.t0 < 1e9) cues.push([+br.t0.toFixed(2), 'counter_tick', .3]); }
+  cues.sort((p, q) => p[0] - q[0]); const sfx = []; for (const c of cues) if (!sfx.length || c[0] - sfx[sfx.length - 1][0] >= .7) sfx.push(c);
+  window.SCENES = [{t0: 0, t1: END, type: 'diagram', bg: 'light', sfx}];
   seek(0);
 })();
 
@@ -212,7 +218,7 @@ function seek(t) {
   W.setAttribute('transform', `translate(${540 - c.x * c.z} ${960 - c.y * c.z}) scale(${c.z})`);
   $('svg').style.filter = c.v > .15 ? `blur(${(c.v * 2.2).toFixed(2)}px)` : '';   // stands in for the prompt's subframe motion blur on fast moves
   let b = BEATS[0]; for (const x of BEATS) if (t >= x.a - .3) b = x;
-  if (S.paper_grid) { const st = $('stage'), gs = 44 * c.z; st.style.backgroundImage = `radial-gradient(circle, rgba(30,34,38,.5) 0 4px, transparent 5px), linear-gradient(rgba(217,101,59,.22) 3px, transparent 3px), linear-gradient(90deg, rgba(217,101,59,.22) 3px, transparent 3px)`; st.style.backgroundSize = `${gs}px ${gs}px, ${gs * 3}px ${gs * 3}px, ${gs * 3}px ${gs * 3}px`; const bi = CAM.filter(k => t >= k.t + .45).length, tint = ['#F4F1EA', '#DDEBE4', '#F6E3D2', '#DEE3F2'][Math.max(0, bi) % 4]; st.style.backgroundColor = tint; const ox = (540 - c.x * c.z + t * 26).toFixed(1), oy = (960 - c.y * c.z - t * 40).toFixed(1); st.style.backgroundPosition = `${ox}px ${oy}px, ${ox}px ${oy}px, ${ox}px ${oy}px`; }
+  if (S.paper_grid) { const st = $('stage'), gs = 44 * c.z; st.style.backgroundImage = `radial-gradient(circle, rgba(30,34,38,.5) 0 4px, transparent 5px), linear-gradient(rgba(217,101,59,.22) 3px, transparent 3px), linear-gradient(90deg, rgba(217,101,59,.22) 3px, transparent 3px)`; st.style.backgroundSize = `${gs}px ${gs}px, ${gs * 3}px ${gs * 3}px, ${gs * 3}px ${gs * 3}px`; const bi = CAM.filter(k => t >= k.t + .45).length, TINTS = S.tints || ['#F4F1EA', '#DDEBE4', '#F6E3D2', '#DEE3F2'], tint = TINTS[Math.max(0, bi) % TINTS.length]; st.style.backgroundColor = tint; const ox = (540 - c.x * c.z + t * 26).toFixed(1), oy = (960 - c.y * c.z - t * 40).toFixed(1); st.style.backgroundPosition = `${ox}px ${oy}px, ${ox}px ${oy}px, ${ox}px ${oy}px`; }
   const active = new Set(b.labels), nextA = BEATS[BEATS.indexOf(b) + 1];
   // items draw themselves once, then stay: the diagram layout never reshuffles
   for (const [id, o] of Object.entries(IT)) {
@@ -228,8 +234,8 @@ function seek(t) {
     if (o.mark) o.mark.setAttribute('opacity', clamp((t - o.t0 - .4) / .3));
     if (o.bars) for (const [bid, br] of Object.entries(o.bars)) { const G = o.geom; const kb = E.p3(P(t, br.t0 ?? Infinity, (br.t0 ?? Infinity) + 1.4));
       br.tr.setAttribute('opacity', t >= o.t0 ? clamp((t - o.t0) / .3) : 0);
-      const w = G.w * br.v / 100 * kb; br.bar.setAttribute('x', G.x + G.w - w); br.bar.setAttribute('width', Math.max(0, w));
-      br.val.textContent = (br.t0 !== undefined && t >= br.t0) ? (Math.round(br.v * kb) + '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]) + '٪' : '';
+      const w = G.w * br.v / (o.it.max || 100) * kb; br.bar.setAttribute('x', G.x + G.w - w); br.bar.setAttribute('width', Math.max(0, w));   // it.max: scale for small percentages (REEL-083)
+      br.val.textContent = (br.t0 !== undefined && t >= br.t0) ? ((br.v % 1 ? (br.v * kb).toFixed(1) : Math.round(br.v * kb)) + '').replace('.', '٫').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]) + '٪' + (o.it.plus ? '+' : '') : '';   // decimals kept (REEL-083: +28.7%)
       br.val.setAttribute('x', G.x + G.w - w - 70); br.val.setAttribute('opacity', br.nm.getAttribute('opacity')); }
     for (const [key, el] of Object.entries(o.labels)) { if (key.endsWith('.val')) continue;   // a label shows only in beats that name it, after its thing is drawn
       const on = active.has(key) && t >= o.t0 + .35 && (!key.includes('.') || !o.bars || (o.bars[key.split('.')[1]] && t >= (o.bars[key.split('.')[1]].t0 ?? Infinity)) || key.endsWith('.base'));
