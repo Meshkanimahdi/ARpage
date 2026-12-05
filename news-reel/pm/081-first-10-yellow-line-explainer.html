@@ -229,11 +229,11 @@ function seek(t) {
   $('svg').style.filter = c.v > .15 ? `blur(${(c.v * 2.2).toFixed(2)}px)` : '';   // stands in for the prompt's subframe motion blur on fast moves
   let b = BEATS[0]; for (const x of BEATS) if (t >= x.a - .3) b = x;
   if (S.field) {   // broadcast field: yard lines in perspective that slide with the camera (prompt 081 look)
-    const F = $('field'), vy = 260, sh = (c.y * c.z * .35 + t * 30) % 140; let h = `<rect width="1080" height="1920" fill="var(--paper)"/>`;
+    const F = $('field'), vy = 260, sh = (c.y * c.z * .35 + t * 30) % 140, FT = S.field_tints || ['#0B1A2B'], fbi = CAM.filter(k => t >= k.t + .45).length, fcol = FT[fbi % FT.length]; let h = `<rect width="1080" height="1920" fill="${fcol}"/>`;
     for (let i = 0; i < 16; i++) { const y = 520 + Math.pow(i / 15, 1.7) * 1500 + sh * Math.pow(i / 15, .7); const w = .35 + .65 * (i / 15);
-      h += `<line x1="0" y1="${y.toFixed(1)}" x2="1080" y2="${y.toFixed(1)}" stroke="#1D3854" stroke-width="${(2 + 6 * w).toFixed(1)}"/>`; }
-    for (let i = -8; i <= 8; i++) { const xb = 540 + i * 190 - ((c.x * c.z * .25) % 190); h += `<line x1="${(540 + (xb - 540) * .12).toFixed(1)}" y1="${vy}" x2="${xb.toFixed(1)}" y2="1920" stroke="#16304A" stroke-width="4"/>`; }
-    h += `<rect width="1080" height="620" fill="url(#fsky)"/><defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06101C"/><stop offset="1" stop-color="#06101C" stop-opacity="0"/></linearGradient></defs>`;
+      h += `<line x1="0" y1="${y.toFixed(1)}" x2="1080" y2="${y.toFixed(1)}" stroke="${S.field_line || '#1D3854'}" stroke-width="${(3 + 9 * w).toFixed(1)}"/>`; }
+    for (let i = -8; i <= 8; i++) { const xb = 540 + i * 190 - ((c.x * c.z * .25) % 190); h += `<line x1="${(540 + (xb - 540) * .12).toFixed(1)}" y1="${vy}" x2="${xb.toFixed(1)}" y2="1920" stroke="${S.field_line || '#16304A'}" stroke-width="6"/>`; }
+    h += `<rect width="1080" height="620" fill="url(#fsky)"/><defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06101C" stop-opacity=".6"/><stop offset="1" stop-color="#06101C" stop-opacity="0"/></linearGradient></defs>`;
     F.innerHTML = h; }
   if (S.yline) { const yl = $('yline'); if (!yl._d) { yl._d = 1; yl.setAttribute('d', 'M ' + S.yline.map(p => p.join(' ')).join(' L ')); }
     let kk = 0; for (const [ti, k] of (window.YLK || [])) if (t >= ti) kk = k; const prev = (window.YLK || []).filter(([ti]) => ti <= t).slice(-2);
