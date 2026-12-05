@@ -65,8 +65,8 @@ const circ = (cx, cy, r) => `M ${cx - r} ${cy} A ${r} ${r} 0 1 0 ${cx + r} ${cy}
 // every builder returns {strokes:[], fills:[], labels:{key: el}, update(k, t)} ; k = 0..1 draw progress
 const K = {};
 K.doc = (g, it) => { const o = {strokes: [], fills: [], labels: {}};
-  const bg = sv('path', {d: rr(it.x, it.y, it.w, it.h, 26), fill: '#FFFDF8', opacity: 0}, g); o.fills.push(bg);
-  o.strokes.push(stroke(g, rr(it.x, it.y, it.w, it.h, 26), 5));
+  const bg = sv('path', {d: rr(it.x, it.y, it.w, it.h, 26), fill: '#13263B', opacity: 0}, g); o.fills.push(bg);
+  o.strokes.push(stroke(g, rr(it.x, it.y, it.w, it.h, 26), 6, 'var(--acc)'));
   o.strokes.push(stroke(g, `M ${it.x + 40} ${it.y + 110} H ${it.x + it.w - 40}`, 4, 'var(--faint)'));
   const L = [0.82, 0.64, 0.9, 0.55, 0.78, 0.7, 0.46];
   L.forEach((f, i) => o.strokes.push(stroke(g, `M ${it.x + it.w - 46} ${it.y + 170 + i * 50} H ${it.x + it.w - 46 - (it.w - 92) * f}`, 9, 'var(--faint)')));
