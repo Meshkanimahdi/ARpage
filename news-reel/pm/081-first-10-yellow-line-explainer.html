@@ -166,6 +166,7 @@ function seek(t) {
   for (const o of Object.values(OBJ)) {
     const k = span(t, o.t0, o.t0 + .8); o.node.style.display = t >= o.t0 ? 'block' : 'none'; if (t < o.t0) continue;
     o.paint(k, t);
+    if (o.it.until) { const u = STEPS.find(x => x.bt.id === o.it.until); if (u) { const g = 1 - span(t, u.a - .45, u.a - .15); o.node.style.opacity = (cut(k * 5) * g).toFixed(3); } }   // a prop can leave with its beat (attribution stays next to its words)
     for (const [key, e] of Object.entries(o.text)) {   // a label shows only in the beat that names it (≤ 7 words on screen)
       const on = live.has(key), hook = STORY.hook_instant && s === STEPS[0] && o.t0 < 0 && on;
       const fin = hook ? 1 : on ? span(t, Math.max(s.a, o.t0 + .3), Math.max(s.a, o.t0 + .3) + .3) : 0, fout = nxt && on ? 1 - span(t, nxt.a - .35, nxt.a - .1) : 1;
