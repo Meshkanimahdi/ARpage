@@ -120,8 +120,17 @@ K.frame = (g, it) => { const o = {strokes: [], fills: [], labels: {}};
   o.dash = sv('path', {d: rr(it.x, it.y, it.w, it.h, 60), fill: 'none', stroke: 'var(--paper)', 'stroke-width': 6, 'stroke-dasharray': '18 22', opacity: 0}, g);
   o.labels[it.id] = label(g, it.x + it.w / 2, it.y - 30, it.label, 62, 'var(--mid)'); return o; };
 K.stamp = (g, it) => { const o = {strokes: [], fills: [], labels: {}}; const gg = sv('g', {transform: `translate(${it.x} ${it.y}) rotate(-8)`}, g); o.sg = gg;
-  o.strokes.push(stroke(gg, rr(-170, -56, 340, 112, 14), 6, 'var(--acc)'));
-  o.labels[it.id] = label(gg, 0, 18, it.label, 56, 'var(--acc)'); o.labels[it.id].setAttribute('opacity', 0); return o; };
+  const fs = it.size || 56, sw = Math.max(340, it.label.length * fs * .52 + 90), sh = fs * 2;   // box sized to its text (REEL-085)
+  o.strokes.push(stroke(gg, rr(-sw / 2, -sh / 2, sw, sh, 14), 6, 'var(--acc)'));
+  o.labels[it.id] = label(gg, 0, fs * .32, it.label, fs, 'var(--acc)'); o.labels[it.id].setAttribute('opacity', 0); return o; };
+K.aphone = (g, it) => { const o = {strokes: [], fills: [], labels: {}}; const {x, y, w, h} = it;
+  o.fills.push(sv('path', {d: rr(x, y, w, h, 64), fill: '#06101C', opacity: 0}, g)); o.strokes.push(stroke(g, rr(x, y, w, h, 64), 14, '#2C4560'));
+  o.fills.push(sv('path', {d: rr(x + 40, y + 60, w - 80, 70, 35), fill: '#16304A', opacity: 0}, g));
+  o.fills.push(sv('path', {d: rr(x + 40, y + 170, w - 80, h - 260, 30), fill: '#2A0F14', opacity: 0}, g)); o.strokes.push(stroke(g, rr(x + 40, y + 170, w - 80, h - 260, 30), 6, '#FF3B4E'));
+  o.strokes.push(stroke(g, `M ${x + w / 2} ${y + 230} L ${x + w / 2 + 120} ${y + 440} L ${x + w / 2 - 120} ${y + 440} Z`, 14, '#FF3B4E'));
+  o.strokes.push(stroke(g, `M ${x + w / 2} ${y + 300} V ${y + 370} M ${x + w / 2} ${y + 400} V ${y + 404}`, 16, '#FF3B4E'));
+  const u = label(g, x + w / 2, y + 108, it.url || 'link.site', 34, '#9FB3C8', 500); u.setAttribute('direction', 'ltr'); o.fills.push(u);
+  return o; };
 K.gap = (g, it, all) => { const o = {strokes: [], fills: [], labels: {}}; const b = all[it.bars]; const G = b.geom;
   const xs = G.x + G.w - G.w * 0.83, xg = G.x + G.w - G.w * 0.36, y = G.y + G.H * 2 + G.GAP + 56;
   o.strokes.push(stroke(g, `M ${xs} ${y - 26} V ${y} H ${xg} V ${y - 26}`, 5, 'var(--acc)'));
@@ -190,7 +199,7 @@ window.ready = (async () => {
     // label budget: ≤ 7 words with the subtitle chunk
     b.lw = b.labels.reduce((n, id) => { const [base, part] = id.split('.'); const o = IT[base]; const el = o && o.labels[id]; if (!el) { ISSUES.push('label: unknown ' + id); return n; }
       return n + words(el.textContent) + (o.bars && o.bars[part] ? 1 : 0); }, 0) + (b.take ? words(b.take) : 0);   // a bar's name also shows its value
-    b.chunk = clamp(7 - b.lw, 2, 4); if (b.lw + b.chunk > 7) ISSUES.push(`beat ${b.bt.id}: ${b.lw} label words + ${b.chunk} subtitle words > 7`);
+    b.chunk = clamp(7 - b.lw, 2, 4); if (S.hook_nosub && b === BEATS[0]) { if (b.lw > 7) ISSUES.push(`hook: ${b.lw} label words > 7`); } else if (b.lw + b.chunk > 7) ISSUES.push(`beat ${b.bt.id}: ${b.lw} label words + ${b.chunk} subtitle words > 7`);
     b.chunks = []; for (let j = 0; j < b.shown.length; j += b.chunk) b.chunks.push({w: b.shown.slice(j, j + b.chunk).join(' '), t: b.wt(j)});
   }
   CAM.sort((p, q) => p.t - q.t);
@@ -229,7 +238,7 @@ function seek(t) {
   $('svg').style.filter = c.v > .15 ? `blur(${(c.v * 2.2).toFixed(2)}px)` : '';   // stands in for the prompt's subframe motion blur on fast moves
   let b = BEATS[0]; for (const x of BEATS) if (t >= x.a - .3) b = x;
   if (S.field) {   // broadcast field: yard lines in perspective that slide with the camera (prompt 081 look)
-    const F = $('field'), vy = 260, sh = (c.y * c.z * .35 + t * 30) % 140, FT = S.field_tints || ['#0B1A2B'], fbi = CAM.filter(k => t >= k.t + .45).length, fcol = FT[fbi % FT.length]; let h = `<rect width="1080" height="1920" fill="${fcol}"/>`;
+    const F = $('field'), vy = 260, sh = (c.y * c.z * .35 + t * 30) % 140, FT = S.field_tints || ['#0B1A2B'], fbi = (S.hook_steady && BEATS[1] && t < BEATS[1].a) ? 0 : CAM.filter(k => t >= k.t + .45).length, fcol = FT[fbi % FT.length]; let h = `<rect width="1080" height="1920" fill="${fcol}"/>`;
     for (let i = 0; i < 16; i++) { const y = 520 + Math.pow(i / 15, 1.7) * 1500 + sh * Math.pow(i / 15, .7); const w = .35 + .65 * (i / 15);
       h += `<line x1="0" y1="${y.toFixed(1)}" x2="1080" y2="${y.toFixed(1)}" stroke="${S.field_line || '#1D3854'}" stroke-width="${(3 + 9 * w).toFixed(1)}"/>`; }
     for (let i = -8; i <= 8; i++) { const xb = 540 + i * 190 - ((c.x * c.z * .25) % 190); h += `<line x1="${(540 + (xb - 540) * .12).toFixed(1)}" y1="${vy}" x2="${xb.toFixed(1)}" y2="1920" stroke="${S.field_line || '#16304A'}" stroke-width="6"/>`; }
@@ -268,7 +277,7 @@ function seek(t) {
   }
   // subtitles: line by line, in chunks that keep the screen at ≤ 7 words
   const sub = $('sub'); let ch = null; for (const x of b.chunks) if (t >= x.t - .05) ch = x;
-  const lineOn = t <= b.L.end + .35 && t >= b.a - .05;
+  const lineOn = t <= b.L.end + .35 && t >= b.a - .05 && !(S.hook_nosub && b === BEATS[0]);
   if (ch && lineOn && !b.take) { if (sub._c !== ch) { sub._c = ch; sub.innerHTML = `<span>${ch.w}</span>`; } const k = E.o(P(t, ch.t - .05, ch.t + .2)); sub.firstChild.style.opacity = k; sub.firstChild.style.transform = `translateY(${(1 - k) * 14}px)`; }
   else if (b.take && ch && lineOn) { if (sub._c !== ch) { sub._c = ch; sub.innerHTML = `<span style="font-size:${S.sub_size ? Math.round(S.sub_size * .85) : 46}px;color:var(--${S.sub_size ? 'ink' : 'mid'})">${ch.w}</span>`; } }
   else { sub.innerHTML = ''; sub._c = null; }
