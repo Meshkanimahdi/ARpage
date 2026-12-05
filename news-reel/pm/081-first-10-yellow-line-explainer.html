@@ -43,6 +43,7 @@
   <div id="take"></div>
   <div id="sub"></div>
   <div id="handle"></div>
+  <div id="endc" style="position:absolute;inset:0;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:rgba(6,16,28,.93);direction:rtl;font-family:Vaz"></div>
 </div>
 <script src="/logo-motion/node_modules/gsap/dist/gsap.min.js"></script>
 <script>
@@ -83,13 +84,13 @@ K.ring = (g, it) => { const o = {strokes: [], fills: [], labels: {}};
   o.strokes.push(stroke(g, circ(it.cx, it.cy, it.r), 5));
   o.nodes = [];
   for (let i = 0; i < it.n; i++) { const a = (-135 + i * 90) * Math.PI / 180, x = it.cx + Math.cos(a) * it.r, y = it.cy + Math.sin(a) * it.r;
-    if (!it.node_img) { const bg = sv('circle', {cx: x, cy: y, r: 72, fill: '#FFFDF8', opacity: 0}, g); o.fills.push(bg); }
+    if (!it.node_img) { const bg = sv('circle', {cx: x, cy: y, r: 72, fill: '#13263B', opacity: 0}, g); o.fills.push(bg); }
     if (it.node_img) { o.pics = o.pics || []; o.pics.push(picture(g, it.node_img, x - 92, y - 92, 184, 184)); }
     else { o.strokes.push(stroke(g, circ(x, y, 72), 5));
       o.strokes.push(stroke(g, circ(x, y - 16, 18), 4.5)); o.strokes.push(stroke(g, `M ${x - 34} ${y + 36} Q ${x} ${y - 4} ${x + 34} ${y + 36}`, 4.5)); }
     o.nodes.push([x, y]); }
-  o.labels[it.id] = label(g, it.cx, it.cy - it.r - 108, it.label, 52, 'var(--acc)');
-  o.labels[it.id + '.sub'] = label(g, it.cx, it.cy + 18, it.sub, 44, 'var(--ink)');
+  o.labels[it.id] = label(g, it.cx, it.cy - it.r - 108, it.label, it.size || 52, 'var(--acc)');
+  o.labels[it.id + '.sub'] = label(g, it.cx, it.cy + 18, it.sub, it.sub_size || 44, 'var(--ink)');
   return o; };
 K.bubble = (g, it) => { const o = {strokes: [], fills: [], labels: {}}; const {x, y} = it;
   o.strokes.push(stroke(g, `M ${x - 80} ${y - 60} H ${x + 80} Q ${x + 100} ${y - 60} ${x + 100} ${y - 40} V ${y + 30} Q ${x + 100} ${y + 50} ${x + 80} ${y + 50} H ${x + 10} L ${x - 30} ${y + 86} L ${x - 24} ${y + 50} H ${x - 80} Q ${x - 100} ${y + 50} ${x - 100} ${y + 30} V ${y - 40} Q ${x - 100} ${y - 60} ${x - 80} ${y - 60} Z`, 5, 'var(--acc)'));
@@ -131,6 +132,10 @@ K.aphone = (g, it) => { const o = {strokes: [], fills: [], labels: {}}; const {x
   o.strokes.push(stroke(g, `M ${x + w / 2} ${y + 300} V ${y + 370} M ${x + w / 2} ${y + 400} V ${y + 404}`, 16, '#FF3B4E'));
   const u = label(g, x + w / 2, y + 108, it.url || 'link.site', 34, '#9FB3C8', 500); u.setAttribute('direction', 'ltr'); o.fills.push(u);
   return o; };
+K.quote = (g, it) => { const o = {strokes: [], fills: [], labels: {}}; const fs = it.size || 60, w = Math.max(520, it.label.length * fs * .5 + 120), h = fs * 2.4, x = it.x - w / 2, y = it.y - h / 2;
+  o.fills.push(sv('path', {d: rr(x, y, w, h, 28), fill: '#13263B', opacity: 0}, g)); o.strokes.push(stroke(g, rr(x, y, w, h, 28), 7, 'var(--acc)'));
+  o.strokes.push(stroke(g, `M ${x + 60} ${y + h} L ${x + 40} ${y + h + 60} L ${x + 120} ${y + h}`, 7, 'var(--acc)'));
+  o.labels[it.id] = label(g, it.x, it.y + fs * .34, `«${it.label}»`, fs, 'var(--ink)'); return o; };
 K.gap = (g, it, all) => { const o = {strokes: [], fills: [], labels: {}}; const b = all[it.bars]; const G = b.geom;
   const xs = G.x + G.w - G.w * 0.83, xg = G.x + G.w - G.w * 0.36, y = G.y + G.H * 2 + G.GAP + 56;
   o.strokes.push(stroke(g, `M ${xs} ${y - 26} V ${y} H ${xg} V ${y - 26}`, 5, 'var(--acc)'));
@@ -284,6 +289,9 @@ function seek(t) {
   // payoff: the one-line takeaway over the complete diagram
   const tk = $('take'), tb = BEATS.find(x => x.take); if (tb && t >= tb.a + .5) { if (!tk._s) { tk._s = 1; tk.innerHTML = tb.take.replace(/^(\S+\s\S+)/, '<b>$1</b>'); } const k = E.o(P(t, tb.a + .5, tb.a + 1.1)); tk.style.opacity = k; tk.style.transform = `translateY(${(1 - k) * 24}px)`; } else { tk.style.opacity = 0; tk._s = 0; tk.innerHTML = ''; }
   $('handle').style.opacity = E.o(P(t, TL.end_start, TL.end_start + .6));
+  const ec = $('endc'), ek = E.o(P(t, TL.end_start + .1, TL.end_start + .6));   // end card: the action line + the menu path (REEL-085)
+  if (S.end_text) { if (!ec._s) { ec._s = 1; ec.innerHTML = `<div style="font:800 110px Vaz;color:#fff">${S.end_text.replace(/\*([^*]+)\*/g, '<span style="color:var(--acc)">$1</span>')}</div>` + (S.end_paths || []).map((q, i) => `<div style="font:800 ${i ? 52 : 56}px Vaz;color:${i ? 'var(--mid)' : 'var(--acc)'};direction:${i ? 'rtl' : 'ltr'}">${q}</div>`).join('') + `<div style="font:500 40px Vaz;color:var(--mid);direction:ltr;letter-spacing:2px;margin-top:20px">${(S.handle || '').toUpperCase()}</div>`; }
+    ec.style.opacity = ek; ec.style.transform = `scale(${(1.06 - .06 * ek).toFixed(3)})`; }
 }
 window.seek = seek;
 </script>
