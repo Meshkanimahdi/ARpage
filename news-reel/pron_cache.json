@@ -1013,5 +1013,40 @@
   "score": 1,
   "voice": "RBEKbcQ62sKk2tsmPsAU",
   "date": "2026-12-04"
+ },
+ "Settings": {
+  "mode": "A",
+  "spoken": "Settings",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-05"
+ },
+ "General": {
+  "mode": "A",
+  "spoken": "General",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-05"
+ },
+ "Software Update": {
+  "mode": "A",
+  "spoken": "Software Update",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-05"
+ },
+ "Pavel Durov": {
+  "mode": "A",
+  "spoken": "Pavel Durov",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-05"
+ },
+ "Kunal Shah": {
+  "mode": "A",
+  "spoken": "Kunal Shah",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-05"
  }
 }
