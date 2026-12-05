@@ -233,6 +233,8 @@ function seek(t) {
     for (let i = 0; i < 16; i++) { const y = 520 + Math.pow(i / 15, 1.7) * 1500 + sh * Math.pow(i / 15, .7); const w = .35 + .65 * (i / 15);
       h += `<line x1="0" y1="${y.toFixed(1)}" x2="1080" y2="${y.toFixed(1)}" stroke="${S.field_line || '#1D3854'}" stroke-width="${(3 + 9 * w).toFixed(1)}"/>`; }
     for (let i = -8; i <= 8; i++) { const xb = 540 + i * 190 - ((c.x * c.z * .25) % 190); h += `<line x1="${(540 + (xb - 540) * .12).toFixed(1)}" y1="${vy}" x2="${xb.toFixed(1)}" y2="1920" stroke="${S.field_line || '#16304A'}" stroke-width="6"/>`; }
+    { const dx = (-(c.x * c.z * .5) % 36 + 36) % 36, dy = (-(c.y * c.z * .5) % 36 + 36) % 36;   // broadcast screen texture: a fine dot raster that slides with the camera (never a flat empty ground)
+      h += `<defs><pattern id="fdot" width="36" height="36" patternUnits="userSpaceOnUse" x="${dx.toFixed(1)}" y="${dy.toFixed(1)}"><circle cx="18" cy="18" r="5.5" fill="#fff" opacity=".16"/></pattern></defs><rect width="1080" height="1920" fill="url(#fdot)"/>`; }
     h += `<rect width="1080" height="620" fill="url(#fsky)"/><defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06101C" stop-opacity=".6"/><stop offset="1" stop-color="#06101C" stop-opacity="0"/></linearGradient></defs>`;
     F.innerHTML = h; }
   if (S.yline) { const yl = $('yline'); if (!yl._d) { yl._d = 1; yl.setAttribute('d', 'M ' + S.yline.map(p => p.join(' ')).join(' L ')); }
