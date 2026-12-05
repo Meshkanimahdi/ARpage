@@ -561,7 +561,7 @@ function scene6i(b, t, s, A, k0, K, z) {
   switch (s.type) {
     case 'bf_hook': {
       const zs = mix(1.12, 1.02, io(pr(t, 0, b.b)));
-      r += `<div style="position:absolute;inset:0;background:#15130F"></div>` + svg(`<pattern id="dk" width="54" height="54" patternUnits="userSpaceOnUse"><circle cx="27" cy="27" r="5" fill="rgba(255,255,255,.08)"/></pattern><rect width="1080" height="1920" fill="url(#dk)"/>`);
+      r += `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#2A2620,#15130F 70%)"></div>` + svg(`<filter id="gk"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .5 0"/></filter><rect width="1080" height="1920" filter="url(#gk)" opacity=".55"/><pattern id="dk" width="54" height="54" patternUnits="userSpaceOnUse"><circle cx="27" cy="27" r="6" fill="rgba(255,255,255,.2)"/></pattern><rect width="1080" height="1920" fill="url(#dk)"/>`);
       r += big((S.hook_lines || (S.headline || '').split('|')).map(x => x.trim()), 110, S.hook_size || 104, 1, '#fff');
       r += `<div style="position:absolute;left:170px;top:470px;width:740px;height:700px;border-radius:36px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)"><img src="${IMG(s.img)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 20%;transform:scale(${zs.toFixed(3)});transform-origin:50% 35%"></div>`;
       r += chip(120, 1120, S.age_chip || '', 'rgba(255,255,255,.94)', '#121212', 52, 1);
