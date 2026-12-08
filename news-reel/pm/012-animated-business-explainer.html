@@ -323,7 +323,7 @@ function sceneH(x, t) {
   const usd = v => fa(Math.round(v).toLocaleString('en-US'));
   switch (s.type) {
     case 'h_hook': {
-      const tr = at('ریخت'), kf = 1, kt = pp(t, tr - .05), kh = pp(t, at('هوش') - .05);
+      const tr = at('ریخت'), kf = 1, kt = pp(t, tr - .05), kh = pp(t, .3);
       const W = 820, H = 380; let pts = ''; for (let i = 0; i <= 40; i++) { const u = i / 40; if (u > .35 + .65 * kf) break; const y = u < .55 ? 60 + 30 * Math.sin(u * 14) : 60 + (u - .55) / .45 * 280 * kf; pts += `${(u * W).toFixed(0)},${y.toFixed(0)} `; }
       const coinY = 470 + 6 * Math.sin(t * 2), coinR = -12;
       return ground() + `<div class="a" style="left:0;right:0;top:110px;text-align:center;white-space:nowrap">${up(S.hook_lines[0], 1, 70)}<br>${up('<span style="display:inline-block;padding:0 26px 14px;border-radius:28px;background:var(--g);color:#fff">' + S.hook_lines[1].replace(/\*/g, '') + '</span>', 1, 84)}</div>` +
@@ -331,7 +331,8 @@ function sceneH(x, t) {
           `<svg style="position:absolute;left:0;top:170px" width="${W}" height="${H + 40}"><polyline points="${pts}" fill="none" stroke="var(--rd)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
           `<div dir="ltr" style="position:absolute;left:46px;bottom:22px;font:600 34px V;color:var(--mu)">Reuters / Al Jazeera · 3 Dec</div>`, 1) +
         tag(150, 1080, 100, '≈ −14%', -1, -2, 'var(--rd)', '#fff', 'ltr') + tag(560, 1110, 62, 'یه روز', t, tr + .15, 'var(--ink)') +
-        (kh > 0 ? `<div class="a" style="left:150px;top:1300px;padding:18px 34px 26px;border-radius:30px;background:#fff;border:6px solid var(--ink);font:900 64px V;transform:scale(${K(kh, 0, 1.06).toFixed(3)})">⚠️ هشدار دربارهٔ <span style="color:var(--g)">هوش مصنوعی</span></div>` : '');
+        (kh > 0 ? `<div class="a" style="left:150px;top:1300px;padding:18px 34px 26px;border-radius:30px;background:#fff;border:6px solid var(--ink);font:900 64px V;transform:scale(${K(kh, 0, 1.06).toFixed(3)})">⚠️ هشدار دربارهٔ <span style="color:var(--g)">هوش مصنوعی</span></div>` : '')
+        + `<div class="a" style="left:60px;width:960px;top:1480px;height:96px;border-radius:48px;background:var(--ink);overflow:hidden"><div class="a" dir="ltr" style="left:${(-(t * 260) % 900).toFixed(0)}px;top:16px;white-space:nowrap;font:900 54px V;color:#FF8A80">BTC $59,543 → $51,500 ▼ 13.7% — 3 Dec — BTC $59,543 → $51,500 ▼ 13.7% — 3 Dec — BTC $59,543 → $51,500 ▼ 13.7%</div></div>`;
     }
     case 'h_nsa': {
       const kq = pp(t, at('کشف') - .05), kc = ex(T(t, at('رمزنگاری') - .1, at('رمزنگاری') + .5));
