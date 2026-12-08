@@ -103,9 +103,9 @@ function sceneE(b, t) {
       return r;
     }
     case 'e_safe': {
-      const k1 = on('رمز'), k2 = on('کارت');
-      if (k1 > 0) r += svg(`<g opacity="${cl(k1 * 3)}">${lock(330, 560, 220)}</g>`) + `<div class="a" style="left:230px;top:780px;font:900 72px V;color:${K};opacity:${cl(k1 * 3)}">رمز ✓</div>`;
-      if (k2 > 0) r += svg(`<g opacity="${cl(k2 * 3)}"><rect x="610" y="470" width="300" height="190" rx="18" fill="${K}"/><rect x="610" y="510" width="300" height="34" fill="${P}"/></g>`) + `<div class="a" style="left:650px;top:780px;font:900 72px V;color:${K};opacity:${cl(k2 * 3)}">کارت ✓</div>`;
+      const k1 = pr(t, A, A + .25), k2 = pr(t, A + .2, A + .45);
+      if (k1 > 0) r += svg(`<g opacity="${cl(k1 * 3)}">${lock(330, 560, 220)}</g>`) + `<div class="a" style="left:190px;top:780px;font:900 60px V;color:${K};opacity:${cl(k1 * 3)}">رمز نرفته</div>`;
+      if (k2 > 0) r += svg(`<g opacity="${cl(k2 * 3)}"><rect x="610" y="470" width="300" height="190" rx="18" fill="${K}"/><rect x="610" y="510" width="300" height="34" fill="${P}"/></g>`) + `<div class="a" style="left:620px;top:780px;font:900 60px V;color:${K};opacity:${cl(k2 * 3)}">کارت نرفته</div>`;
       r += soft('ولی…', 260, 110, on('ولی'), t);
       r += stampE('واقعی‌تر', 300, 1020, on('واقعی‌تر'), t, -7, 110) + eq(t);
       return r;
@@ -215,7 +215,7 @@ function scene(b, t) {
 function endCard(u, t) {
   const qx = acc(S.end_text || '');
   return dots(t) + svg(plus(540, 620, 360 + 40 * kickEnv(t), 110, 0, K)) +
-    `<div class="t" style="top:930px;font-size:96px;color:${K};opacity:${pr(u, .1, .4)}">${qx}</div>` +
+    `<div class="t" style="top:930px;font-size:${S.end_fs || 96}px;color:${K};opacity:${pr(u, .1, .4)}">${qx}</div>` +
     `<div class="t" style="top:1080px;font-size:54px;font-weight:600;color:${K};opacity:${pr(u, .3, .6)}">${S.end_sub || ''}</div>` +
     (S.end_chips || []).map((c, i) => `<div class="t" style="top:${1190 + i * 80}px;font-size:46px;color:${K};opacity:${pr(u, .5 + i * .2, .7 + i * .2)}">${c}</div>`).join('') +
     `<div class="t" dir="ltr" style="top:1440px;font-size:42px;letter-spacing:6px;color:${K};opacity:${pr(u, .8, 1)}">${(S.handle || '').replace('@', '').toUpperCase()}</div>`;
