@@ -85,7 +85,7 @@ window.ready = (async () => {
   S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json();
   DUR = TL.total; BB = S.beats.map(words).filter(Boolean);
   BB.forEach((x, i) => { x.a = i ? x.Lw.start - .1 : 0; x.z = i + 1 < BB.length ? BB[i + 1].Lw.start - .1 : TL.end_start; });
-  const pics = (S.set === 'g' ? ['c'] : ['h', 'c', 't', 'k', 'm', 'd']).map(n => U('raw/' + n + '.png')).concat(S.set === 'g' ? [U('el/' + LG())] : []).concat((S.preload || []).map(U));
+  const pics = (S.set === 'g' ? ['c'] : S.preload ? [] : ['h', 'c', 't', 'k', 'm', 'd']).map(n => U('raw/' + n + '.png')).concat(S.set === 'g' ? [U('el/' + LG())] : []).concat((S.preload || []).map(U));
   await Promise.all(pics.map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = u; })));
   await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'برگه خانواده')));
   BB.forEach(x => { x.keys = (KEYS[x.s.type] || (() => []))(x).filter(v => v > x.a + .6 && v < x.z - .6).sort((p, q) => p - q); });
@@ -326,11 +326,10 @@ function sceneH(x, t) {
       const tr = at('ریخت'), kf = 1, kt = pp(t, tr - .05), kh = pp(t, at('هوش') - .05);
       const W = 820, H = 380; let pts = ''; for (let i = 0; i <= 40; i++) { const u = i / 40; if (u > .35 + .65 * kf) break; const y = u < .55 ? 60 + 30 * Math.sin(u * 14) : 60 + (u - .55) / .45 * 280 * kf; pts += `${(u * W).toFixed(0)},${y.toFixed(0)} `; }
       const coinY = 470 + 6 * Math.sin(t * 2), coinR = -12;
-      return ground() + `<div class="a" style="left:0;right:0;top:110px;text-align:center;white-space:nowrap">${up(S.hook_lines[0], 1, 84)}<br>${up('<span style="display:inline-block;padding:0 26px 14px;border-radius:28px;background:var(--g);color:#fff">' + S.hook_lines[1].replace(/\*/g, '') + '</span>', 1, 84)}</div>` +
-        card(130, 430, 820, 600, `<div style="padding:34px 46px 0;display:flex;justify-content:space-between;align-items:center"><div style="font:900 50px V">قیمتِ بیت‌کوین</div><div dir="ltr" style="font:900 56px V;color:${kf > .6 ? 'var(--rd)' : 'var(--ink)'}">$${usd(L(59543, 51500, kf))}</div></div>` +
+      return ground() + `<div class="a" style="left:0;right:0;top:110px;text-align:center;white-space:nowrap">${up(S.hook_lines[0], 1, 70)}<br>${up('<span style="display:inline-block;padding:0 26px 14px;border-radius:28px;background:var(--g);color:#fff">' + S.hook_lines[1].replace(/\*/g, '') + '</span>', 1, 84)}</div>` +
+        card(130, 430, 820, 600, `<div style="padding:34px 46px 0;display:flex;justify-content:space-between;align-items:center"><div style="font:900 50px V;display:flex;align-items:center;gap:18px"><img src="${U('el/bitcoin.png')}" style="width:80px;height:80px">قیمتِ بیت‌کوین</div><div dir="ltr" style="font:900 56px V;color:${kf > .6 ? 'var(--rd)' : 'var(--ink)'}">$${usd(L(59543, 51500, kf))}</div></div>` +
           `<svg style="position:absolute;left:0;top:170px" width="${W}" height="${H + 40}"><polyline points="${pts}" fill="none" stroke="var(--rd)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
           `<div dir="ltr" style="position:absolute;left:46px;bottom:22px;font:600 34px V;color:var(--mu)">Reuters / Al Jazeera · 3 Dec</div>`, 1) +
-        imH('bitcoin.png', 760, coinY, 220, 1, `transform:rotate(${coinR.toFixed(1)}deg);filter:drop-shadow(0 18px 30px rgba(0,0,0,.25))`) +
         tag(150, 1080, 100, '≈ −14%', -1, -2, 'var(--rd)', '#fff', 'ltr') + tag(560, 1110, 62, 'یه روز', t, tr + .15, 'var(--ink)') +
         (kh > 0 ? `<div class="a" style="left:150px;top:1300px;padding:18px 34px 26px;border-radius:30px;background:#fff;border:6px solid var(--ink);font:900 64px V;transform:scale(${K(kh, 0, 1.06).toFixed(3)})">⚠️ هشدار دربارهٔ <span style="color:var(--g)">هوش مصنوعی</span></div>` : '');
     }
@@ -338,8 +337,8 @@ function sceneH(x, t) {
       const kq = pp(t, at('کشف') - .05), kc = ex(T(t, at('رمزنگاری') - .1, at('رمزنگاری') + .5));
       return ground() + card(110, 200, 860, 380, `<div style="display:flex;align-items:center;gap:36px;padding:40px 46px"><img src="${U('el/nsa.png')}" style="width:280px;height:280px"><div><div dir="ltr" style="font:900 60px V;text-align:right">NSA</div><div style="font:600 42px V;color:var(--mu);margin-top:10px">آژانسِ امنیتِ ملیِ آمریکا</div><div style="font:600 36px V;color:var(--mu)">۲ دسامبر</div></div></div>`, pp(t, A)) +
         card(110, 640, 860, 330, `<div style="padding:40px 50px;font:900 54px/1.5 V">«شرکت‌های هوش مصنوعی <span style="color:var(--g)">کشف‌هایی</span> کردن که روی امنیتِ بعضی رمزنگاری‌ها اثر داره»</div>`, kq, '#FFFDF6') + logosRow(t, at('اثر')) +
-        (t < at('اثر') - .1 ? `<svg class="a" style="left:400px;top:1020px;transform:scale(${K(pp(t, A + .3), 0, 1.06).toFixed(3)})" width="280" height="320" viewBox="0 0 140 160"><path d="M35 70 V45 a35 35 0 0 1 70 0 V70" fill="none" stroke="#121212" stroke-width="14"/><rect x="15" y="68" width="110" height="88" rx="16" fill="#121212"/><path d="M70 74 L62 100 L76 112 L66 150" fill="none" stroke="var(--rd)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - .35 * kc).toFixed(3)}"/></svg>` : '') +
-        (t < at('اثر') - .1 ? tag(300, 1390, 56, 'رمزنگاری = قفلِ دیجیتال', t, A + .6, 'var(--ink)') : '');
+        (t < at('اثر') - .1 ? `<svg class="a" style="left:400px;top:990px;transform:scale(${K(pp(t, A + .3), 0, 1.06).toFixed(3)})" width="280" height="320" viewBox="0 0 140 160"><path d="M35 70 V45 a35 35 0 0 1 70 0 V70" fill="none" stroke="#121212" stroke-width="14"/><rect x="15" y="68" width="110" height="88" rx="16" fill="#121212"/><path d="M70 74 L62 100 L76 112 L66 150" fill="none" stroke="var(--rd)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - .35 * kc).toFixed(3)}"/></svg>` : '') +
+        (t < at('اثر') - .1 ? tag(300, 1310, 56, 'رمزنگاری = قفلِ دیجیتال', t, A + .6, 'var(--ink)') : '');
     }
     case 'h_logos': {
       const big = [['openai.png', 'OpenAI', 260], ['anthropic.png', 'Anthropic', 360], ['google.png', 'Google', 260]];
@@ -351,13 +350,13 @@ function sceneH(x, t) {
     }
     case 'h_calm': {
       const kg = ex(T(t, A + .2, at('فوری')));
-      return ground() + card(110, 200, 860, 640, `<div style="padding:34px 46px 0;font:900 54px V">تهدیدِ فوری و گسترده؟</div><div style="position:absolute;right:46px;top:110px;font:600 34px V;color:var(--mu)">NSA/CISA · ۳ دسامبر</div><svg style="position:absolute;left:180px;top:150px" width="500" height="300"><path d="M 40 270 A 210 210 0 0 1 460 270" fill="none" stroke="#EEE7DA" stroke-width="50" stroke-linecap="round"/><path d="M 40 270 A 210 210 0 0 1 460 270" fill="none" stroke="var(--g)" stroke-width="50" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - .18 * kg).toFixed(3)}"/><g transform="translate(250 270) rotate(${(-90 + 180 * .18 * kg - 90 * (1 - kg)).toFixed(1)})"><rect x="-9" y="-190" width="18" height="190" rx="9" fill="#121212"/></g><circle cx="250" cy="270" r="26" fill="#121212"/></svg><div style="position:absolute;left:0;right:0;bottom:40px;text-align:center;font:900 86px V;color:var(--g)">${kg > .5 ? 'نه — هنوز' : ''}</div>`, pp(t, A)) +
+      return ground() + card(110, 200, 860, 640, `<div style="padding:34px 46px 0;font:900 54px V">تهدیدِ فوری و گسترده؟</div><div style="position:absolute;right:46px;top:110px;font:600 34px V;color:var(--mu)">NSA/CISA · ۲ دسامبر</div><svg style="position:absolute;left:180px;top:150px" width="500" height="300"><path d="M 40 270 A 210 210 0 0 1 460 270" fill="none" stroke="#EEE7DA" stroke-width="50" stroke-linecap="round"/><path d="M 40 270 A 210 210 0 0 1 460 270" fill="none" stroke="var(--g)" stroke-width="50" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - .18 * kg).toFixed(3)}"/><g transform="translate(250 270) rotate(${(-90 + 180 * .18 * kg - 90 * (1 - kg)).toFixed(1)})"><rect x="-9" y="-190" width="18" height="190" rx="9" fill="#121212"/></g><circle cx="250" cy="270" r="26" fill="#121212"/></svg><div style="position:absolute;left:0;right:0;bottom:40px;text-align:center;font:900 86px V;color:var(--g)">${kg > .5 ? 'نه — هنوز' : ''}</div>`, pp(t, A)) +
         imH('nsa.png', 470, 900, 140, pp(t, A + .4));
     }
     case 'h_name': {
       const kb = pp(t, at('بیت‌کوین') - .05);
       return ground() + card(110, 220, 860, 520, `<div style="display:flex;justify-content:space-around;align-items:center;padding:40px 30px"><img src="${U('el/openai.png')}" style="height:80px"><img src="${U('el/anthropic.png')}" style="height:38px"></div><div style="margin:0 50px;font:900 50px V;border-bottom:5px solid var(--ink);padding-bottom:16px">بیانیه‌ی مشترک</div>` + [0, 1, 2].map(q => `<div style="margin:26px 50px 0;height:24px;border-radius:12px;background:#D9D1C2;width:${[680, 560, 620][q] * ex(T(t, A + .2 + q * .2, A + .6 + q * .2))}px"></div>`).join(''), pp(t, A)) +
-        card(110, 820, 860, 300, `<div style="display:flex;align-items:center;gap:34px;padding:40px 46px"><img src="${U('el/bitcoin.png')}" style="width:200px;height:200px"><div style="font:900 54px/1.4 V">بیت‌کوین؟<br><span style="color:var(--g)">تو بیانیه‌ی OpenAI و Anthropic اسمش نیست</span><div style="font:600 32px V;color:var(--mu)">ForkLog · ۶ دسامبر</div></div></div>`, kb, '#FFFDF6');
+        card(110, 800, 860, 400, `<div style="display:flex;align-items:center;gap:34px;padding:40px 46px"><img src="${U('el/bitcoin.png')}" style="width:180px;height:180px"><div style="font:900 46px/1.4 V">بیت‌کوین؟<br><span style="color:var(--g)">تو بیانیه‌ی OpenAI و Anthropic اسمش نیست</span><div style="font:600 32px V;color:var(--mu)">ForkLog · ۶ دسامبر</div></div></div>`, kb, '#FFFDF6');
     }
     case 'h_rule': {
       const rows = [['با تیترِ ترسناک نفروش', at('نفروش')], ['اول بیانیه‌ی رسمی رو بخون', at('بخون')]];
@@ -388,7 +387,7 @@ function endCard(u) {
   return ground() + `<div class="a" style="left:${540 - w * pul / 2}px;top:560px;width:${w * pul}px;height:260px;border-radius:60px;background:var(--g)"></div>` + (S.set === 'g' ? `<div class="a" style="left:${(300 + 500 * T(u, .3, 2.2)).toFixed(0)}px;top:${(1300 - 500 * T(u, .3, 2.2)).toFixed(0)}px;font-size:120px;transform:rotate(-30deg)">✈️</div>` : '') +
     `<div class="a" style="left:0;right:0;top:600px;text-align:center;color:#fff">${up(S.end_title || (S.set === 'g' ? 'یه سال، سه کار' : 'یه برگه، چهار خط'), T(u, .3, .7), 100, '#fff')}</div>` +
     `<div class="a" style="left:0;right:0;top:920px;text-align:center">${up((S.end_text || '').replace(/\*([^*]+)\*/g, '<span style="color:var(--g)">$1</span>'), T(u, .5, .9), 92)}</div>` +
-    `<div class="a" style="left:0;right:0;top:1100px;text-align:center;font:600 56px V;color:var(--mu);opacity:${T(u, .8, 1.1).toFixed(2)}">${S.end_sub || ''} · ${S.handle || ''}</div>`;
+    `<div class="a" style="left:0;right:0;top:1100px;text-align:center;font:600 56px V;color:var(--mu);opacity:${T(u, .8, 1.1).toFixed(2)}">${S.end_sub || ''}<br>${S.handle || ''}</div>`;
 }
 window.seek = seek;
 </script>
