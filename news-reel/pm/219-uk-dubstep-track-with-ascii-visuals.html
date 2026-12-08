@@ -75,29 +75,28 @@ function sceneE(b, t) {
   switch (s.type) {
     case 'e_hook': {
       const L = S.hook_lines || ['', ''];
-      r += `<div class="t" style="top:140px;font-size:104px;color:${K}">${acc(L[0])}</div><div class="t" style="top:270px;font-size:92px;color:${K}">${acc(L[1])}</div>`;
-      const n = Math.round(mix(200, 273, ex(pr(t, 0, 1.2))));
+      r += `<div class="t" style="top:150px;font-size:80px;color:${K}">${acc(L[0])}</div><div class="t" style="top:270px;font-size:92px;color:${K}">${acc(L[1])}</div>`;
+      const n = 273;
       r += soft(`<span style="background:${K};color:${P};padding:0 .16em .06em">${fa(n)} میلیون</span>`, 540, 170, 1, t);
       r += `<div class="t" style="top:780px;font-size:46px;color:${K};opacity:.85">به شمارشِ <span dir="ltr">Have I Been Pwned</span></div>`;
       r += field(110, 860, 860, 150, 'you@gmail.com', 1, t);
-      { const k2 = on('هست'); if (k2 > 0) r += stampE('ایمیلِ تو هم؟', 260, 1090, k2, t, -5, 96); }
       r += eq(t, 1460, 90);
       return r;
     }
     case 'e_site': {
       const url = 'haveibeenpwned.com', n = Math.round(url.length * cl((t - A) / 1.4));
-      r += `<div class="a" dir="ltr" style="left:80px;top:330px;width:920px;height:120px;border-radius:60px;border:10px solid ${K};box-sizing:border-box;font:900 56px/100px V;color:${K};padding:0 44px">🔒 ${url.slice(0, n)}${n < url.length && Math.floor(t / (BEAT / 2)) % 2 ? '|' : ''}</div>`;
+      r += `<div class="a" dir="ltr" style="left:80px;top:330px;width:920px;height:120px;border-radius:60px;border:10px solid ${K};box-sizing:border-box;font:900 56px/100px V;color:${K};padding:0 44px">${url.slice(0, n)}${n < url.length && Math.floor(t / (BEAT / 2)) % 2 ? '|' : ''}</div>`;
       const em = 'you@gmail.com', te = q(W(b, 'ایمیلت')), m = Math.round(em.length * cl((t - te) / 1.0));
       r += field(110, 620, 860, 140, t > te - .05 ? em.slice(0, m) : '', 1, t);
       { const kb = pr(t, te + .9, te + 1.1); if (kb > 0) r += `<div class="a" dir="ltr" style="left:340px;top:820px;width:400px;height:130px;background:${K};color:${P};font:900 70px/120px V;text-align:center;opacity:${cl(kb * 3)}">pwned?</div>`; }
       r += `<div class="a" style="left:80px;top:180px;padding:6px 26px 14px;background:${K};color:${P};font:900 50px V">پیشنهادِ ما</div>`;
-      r += soft('رایگانه', 1040, 130, on('رایگانه'), t) + soft('همه‌ی نشت‌ها، نه فقط دوردش', 1230, 62, on('نشت‌ها'), t) + eq(t);
+      r += soft('رایگانه', 1040, 130, on('رایگانه'), t) + soft('نشت‌های سایت‌های دیگه هم', 1230, 62, pr(t, A + 1.6, A + 1.9), t) + eq(t);
       return r;
     }
     case 'e_data': {
       r += `<div class="a" style="left:190px;top:${(200 - 30 * (1 - ex(pr(t, A, A + .3)))).toFixed(0)}px;width:700px;padding:26px 0;background:#fff;text-align:center;border:8px solid ${K}"><img src="${U('el/doordash.png')}" style="width:560px"></div>`;
       { const ka = on('هوش', .25); if (ka > 0) r += `<div class="a" dir="ltr" style="left:110px;top:520px;width:260px;height:260px;background:${K};color:${P};font:900 130px/260px V;text-align:center;transform:scale(${mix(1.1, 1, ex(ka)).toFixed(3)});opacity:${cl(ka * 3)}">AI</div>`; }
-      [['نام', 'نام'], ['شماره', 'شماره'], ['ایمیل', 'ایمیل'], ['آدرسِ', 'آدرسِ تحویل']].forEach(([w, lab], i) => { const k = ex(on(w, .18)); if (k <= 0) return; const ww = 520 * k + 30 * wob(t + i * .1);
+      [['نام', 'نام'], ['شماره', 'شماره'], ['ایمیل', 'ایمیل'], ['آدرس', 'آدرسِ تحویل']].forEach(([w, lab], i) => { const k = ex(on(w, .18)); if (k <= 0) return; const ww = 520 * k + 30 * wob(t + i * .1);
         r += svg(box(1080 - 110 - ww, 470 + i * 140, ww, 110, K)) + `<div class="a" style="right:150px;top:${482 + i * 140}px;font:900 64px V;color:${P}">${lab}</div>`; });
       { const kc = on('کپی', .25); if (kc > 0) r += soft('کپی شد', 1100, 120, kc, t); }
       r += eq(t);
@@ -113,7 +112,7 @@ function sceneE(b, t) {
     }
     case 'e_sms': {
       const kb = pr(t, A, A + .3);
-      r += `<div class="a" style="left:90px;top:${(330 - 40 * (1 - ex(kb))).toFixed(0)}px;width:840px;padding:34px 44px 44px;border:10px solid ${K};border-radius:46px 46px 46px 8px;color:${K};opacity:${cl(kb * 3)};font:900 58px/1.5 V">کدِ تأییدت: <span dir="ltr">482 916</span><br><span dir="ltr" style="font-size:52px">verify-account.co/login</span></div>`;
+      r += `<div class="a" style="left:90px;top:${(330 - 40 * (1 - ex(kb))).toFixed(0)}px;width:840px;padding:34px 44px 44px;border:10px solid ${K};border-radius:46px 46px 46px 8px;color:${K};opacity:${cl(kb * 3)};font:900 58px/1.5 V">کدِ تأییدت: <span dir="ltr">482 916</span><br><span dir="ltr" style="font-size:52px">verify-account.example/login</span></div>`;
       { const kn = on('جواب', .25); if (kn > 0) r += svg(`<path d="M120 620 L960 360" stroke="${K}" stroke-width="22" stroke-linecap="round" stroke-dasharray="1" pathLength="1" stroke-dashoffset="${(1 - ex(kn)).toFixed(3)}"/>`) + stampE('جواب نده', 290, 790, kn, t, -6, 100); }
       { const kk = on('تکراری', .25); if (kk > 0) r += soft('رمزِ تکراری؟ عوضش کن', 1140, 76, kk, t); }
       r += `<div class="a" style="left:80px;top:200px;padding:6px 26px 14px;background:${K};color:${P};font:900 50px V">پیشنهادِ ما</div>` + eq(t);
@@ -122,8 +121,8 @@ function sceneE(b, t) {
     case 'e_ask': {
       r += field(170, 700, 740, 130, 'you@gmail.com', 1, t, false);
       const n = Math.min(8, Math.floor((t - A) / BEAT) + 1);
-      for (let i = 0; i < n; i++) { const a = i * Math.PI / 4 + .3, x = 540 + Math.cos(a) * 400 - 70, y = 765 + Math.sin(a) * 430 - 50; r += svg(box(x, y, 140, 100, K, (i % 2 ? 1 : -1) * 6)); }
-      r += soft('یه ایمیل، همه‌جا', 260, 104, pr(t, A, A + .2), t) + soft('بفرست براش', 1300, 96, on('بفرست'), t) + eq(t, 1460, 80);
+      for (let i = 0; i < n; i++) { const a = i * Math.PI / 4 + .3, x = 540 + Math.cos(a) * 390 - 70, y = 765 + Math.sin(a) * 300 - 50; r += svg(box(x, y, 140, 100, K, (i % 2 ? 1 : -1) * 6)); }
+      r += soft('یه ایمیل، همه‌جا', 260, 104, pr(t, A, A + .2), t) + soft('بفرست براش', 1200, 96, on('بفرست'), t) + eq(t, 1720, 70);
       return r;
     }
   }
