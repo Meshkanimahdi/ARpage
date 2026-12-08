@@ -38,7 +38,7 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => 
 const ex = k => 1 - Math.pow(2, -10 * cl(k));
 const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const BPM = 140, BEAT = 60 / BPM, BAR = 4 * BEAT;
-const ISSUES = [], B = []; let S, TL, END;
+const ISSUES = [], B = []; let S, TL, END, rot90 = 0;
 // ---- the hit data (the track's grid): kick every beat, snare on 2 and 4, wobble on eighths ----
 const kickEnv = t => Math.exp(-11 * (((t % BEAT) + BEAT) % BEAT));                     // 1 on the kick, decays
 const snareEnv = t => { const p = ((t % (2 * BEAT)) + 2 * BEAT) % (2 * BEAT); return p >= BEAT ? Math.exp(-9 * (p - BEAT)) : 0; };
@@ -64,9 +64,76 @@ const W = (b, s, n = 0) => { const hit = b.words.map((w, i) => [w, i]).filter(([
 // quantise a time to the next beat (visual moves land on the grid)
 const q = t => Math.ceil(t / BEAT - .001) * BEAT;
 
+// ===== REEL-088 set e (data-breach check): every move on the 140 BPM grid, two colours, no gradients =====
+const field = (x, y, w, h, txt, k, t, cursor = true, col = K) => k <= 0 ? '' : `<div class="a" dir="ltr" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:10px solid ${col};box-sizing:border-box;font:900 ${Math.round(h * .42)}px/${h - 20}px V;color:${col};padding:0 28px;transform:scale(${mix(1.06, 1, ex(k)).toFixed(4)});opacity:${cl(k * 3)}">${txt}${cursor && Math.floor(t / (BEAT / 2)) % 2 ? '|' : ''}</div>`;
+const lock = (cx, cy, s, col = K) => `<rect x="${cx - s / 2}" y="${cy - s * .1}" width="${s}" height="${s * .75}" fill="${col}"/><path d="M${cx - s * .3} ${cy - s * .1} V${cy - s * .35} a${s * .3} ${s * .3} 0 0 1 ${s * .6} 0 V${cy - s * .1}" fill="none" stroke="${col}" stroke-width="${s * .12}"/>`;
+const stampE = (txt, x, y, k, t, rot = -6, size = 90) => k <= 0 ? '' : `<div class="a" style="left:${x}px;top:${y}px;padding:8px 34px 22px;border:12px solid ${K};color:${K};background:${P};font:900 ${size}px V;transform:rotate(${rot}deg) scale(${mix(1.12, 1, ex(k)).toFixed(4)});opacity:${cl(k * 3)}">${txt}</div>`;
+const soft = (html, y, size, k, t, col = K) => k <= 0 ? '' : `<div class="t" style="top:${(y + 24 * (1 - ex(k))).toFixed(1)}px;font-size:${size}px;color:${col};opacity:${cl(k * 4).toFixed(2)}">${html}</div>`;
+function sceneE(b, t) {
+  const s = b.sc, A = b.a, kE = kickEnv(t), sE = snareEnv(t); let r = '';
+  const on = (w, d = .2) => { const tw = q(W(b, w)); return pr(t, tw - .05, tw - .05 + d); };
+  switch (s.type) {
+    case 'e_hook': {
+      const L = S.hook_lines || ['', ''];
+      r += `<div class="t" style="top:140px;font-size:104px;color:${K}">${acc(L[0])}</div><div class="t" style="top:270px;font-size:92px;color:${K}">${acc(L[1])}</div>`;
+      const n = Math.round(mix(200, 273, ex(pr(t, 0, 1.2))));
+      r += soft(`<span style="background:${K};color:${P};padding:0 .16em .06em">${fa(n)} میلیون</span>`, 540, 170, 1, t);
+      r += `<div class="t" style="top:780px;font-size:46px;color:${K};opacity:.85">به شمارشِ <span dir="ltr">Have I Been Pwned</span></div>`;
+      r += field(110, 860, 860, 150, 'you@gmail.com', 1, t);
+      { const k2 = on('هست'); if (k2 > 0) r += stampE('ایمیلِ تو هم؟', 260, 1090, k2, t, -5, 96); }
+      r += eq(t, 1460, 90);
+      return r;
+    }
+    case 'e_site': {
+      const url = 'haveibeenpwned.com', n = Math.round(url.length * cl((t - A) / 1.4));
+      r += `<div class="a" dir="ltr" style="left:80px;top:330px;width:920px;height:120px;border-radius:60px;border:10px solid ${K};box-sizing:border-box;font:900 56px/100px V;color:${K};padding:0 44px">🔒 ${url.slice(0, n)}${n < url.length && Math.floor(t / (BEAT / 2)) % 2 ? '|' : ''}</div>`;
+      const em = 'you@gmail.com', te = q(W(b, 'ایمیلت')), m = Math.round(em.length * cl((t - te) / 1.0));
+      r += field(110, 620, 860, 140, t > te - .05 ? em.slice(0, m) : '', 1, t);
+      { const kb = pr(t, te + .9, te + 1.1); if (kb > 0) r += `<div class="a" dir="ltr" style="left:340px;top:820px;width:400px;height:130px;background:${K};color:${P};font:900 70px/120px V;text-align:center;opacity:${cl(kb * 3)}">pwned?</div>`; }
+      r += `<div class="a" style="left:80px;top:180px;padding:6px 26px 14px;background:${K};color:${P};font:900 50px V">پیشنهادِ ما</div>`;
+      r += soft('رایگانه', 1040, 130, on('رایگانه'), t) + soft('همه‌ی نشت‌ها، نه فقط دوردش', 1230, 62, on('نشت‌ها'), t) + eq(t);
+      return r;
+    }
+    case 'e_data': {
+      r += `<div class="a" style="left:190px;top:${(200 - 30 * (1 - ex(pr(t, A, A + .3)))).toFixed(0)}px;width:700px;padding:26px 0;background:#fff;text-align:center;border:8px solid ${K}"><img src="${U('el/doordash.png')}" style="width:560px"></div>`;
+      { const ka = on('هوش', .25); if (ka > 0) r += `<div class="a" dir="ltr" style="left:110px;top:520px;width:260px;height:260px;background:${K};color:${P};font:900 130px/260px V;text-align:center;transform:scale(${mix(1.1, 1, ex(ka)).toFixed(3)});opacity:${cl(ka * 3)}">AI</div>`; }
+      [['نام', 'نام'], ['شماره', 'شماره'], ['ایمیل', 'ایمیل'], ['آدرسِ', 'آدرسِ تحویل']].forEach(([w, lab], i) => { const k = ex(on(w, .18)); if (k <= 0) return; const ww = 520 * k + 30 * wob(t + i * .1);
+        r += svg(box(1080 - 110 - ww, 470 + i * 140, ww, 110, K)) + `<div class="a" style="right:150px;top:${482 + i * 140}px;font:900 64px V;color:${P}">${lab}</div>`; });
+      { const kc = on('کپی', .25); if (kc > 0) r += soft('کپی شد', 1100, 120, kc, t); }
+      r += eq(t);
+      return r;
+    }
+    case 'e_safe': {
+      const k1 = on('رمز'), k2 = on('کارت');
+      if (k1 > 0) r += svg(`<g opacity="${cl(k1 * 3)}">${lock(330, 560, 220)}</g>`) + `<div class="a" style="left:230px;top:780px;font:900 72px V;color:${K};opacity:${cl(k1 * 3)}">رمز ✓</div>`;
+      if (k2 > 0) r += svg(`<g opacity="${cl(k2 * 3)}"><rect x="610" y="470" width="300" height="190" rx="18" fill="${K}"/><rect x="610" y="510" width="300" height="34" fill="${P}"/></g>`) + `<div class="a" style="left:650px;top:780px;font:900 72px V;color:${K};opacity:${cl(k2 * 3)}">کارت ✓</div>`;
+      r += soft('ولی…', 260, 110, on('ولی'), t);
+      r += stampE('واقعی‌تر', 300, 1020, on('واقعی‌تر'), t, -7, 110) + eq(t);
+      return r;
+    }
+    case 'e_sms': {
+      const kb = pr(t, A, A + .3);
+      r += `<div class="a" style="left:90px;top:${(330 - 40 * (1 - ex(kb))).toFixed(0)}px;width:840px;padding:34px 44px 44px;border:10px solid ${K};border-radius:46px 46px 46px 8px;color:${K};opacity:${cl(kb * 3)};font:900 58px/1.5 V">کدِ تأییدت: <span dir="ltr">482 916</span><br><span dir="ltr" style="font-size:52px">verify-account.co/login</span></div>`;
+      { const kn = on('جواب', .25); if (kn > 0) r += svg(`<path d="M120 620 L960 360" stroke="${K}" stroke-width="22" stroke-linecap="round" stroke-dasharray="1" pathLength="1" stroke-dashoffset="${(1 - ex(kn)).toFixed(3)}"/>`) + stampE('جواب نده', 290, 790, kn, t, -6, 100); }
+      { const kk = on('تکراری', .25); if (kk > 0) r += soft('رمزِ تکراری؟ عوضش کن', 1140, 76, kk, t); }
+      r += `<div class="a" style="left:80px;top:200px;padding:6px 26px 14px;background:${K};color:${P};font:900 50px V">پیشنهادِ ما</div>` + eq(t);
+      return r;
+    }
+    case 'e_ask': {
+      r += field(170, 700, 740, 130, 'you@gmail.com', 1, t, false);
+      const n = Math.min(8, Math.floor((t - A) / BEAT) + 1);
+      for (let i = 0; i < n; i++) { const a = i * Math.PI / 4 + .3, x = 540 + Math.cos(a) * 400 - 70, y = 765 + Math.sin(a) * 430 - 50; r += svg(box(x, y, 140, 100, K, (i % 2 ? 1 : -1) * 6)); }
+      r += soft('یه ایمیل، همه‌جا', 260, 104, pr(t, A, A + .2), t) + soft('بفرست براش', 1300, 96, on('بفرست'), t) + eq(t, 1460, 80);
+      return r;
+    }
+  }
+  return null;
+}
+
 function scene(b, t) {
   const s = b.sc, A = b.a, Z = b.b, u = t - A, kE = kickEnv(t), sE = snareEnv(t), rot90 = (beatN(t) % 4) * 90 * ex(pr(t % BEAT, 0, .12));
   let r = dots(t);
+  if (/^e_/.test(s.type || '')) { const e = sceneE(b, t); if (e !== null) return r + e; }
   switch (s.type) {
     case 'h_hook': {
       // intro: headline on frame 0; a giant plus sign (the health mark) built from two bars that slam in on the first
