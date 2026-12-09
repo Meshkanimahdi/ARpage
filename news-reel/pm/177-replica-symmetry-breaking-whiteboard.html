@@ -67,7 +67,7 @@ window.ready = (async () => {
     B.push({bt, type: (bt.scene || {}).type, L, words, wt});
   }
   B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start; });
-  await Promise.all(['el/alphagenome.svg'].map(f => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = U(f); })));
+  await Promise.all((S.preload || ['el/alphagenome.svg']).map(f => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = U(f); })));
   await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V', '400 40px M'].map(f => document.fonts.load(f, 'ژن AI DNA')));
   build();
   window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
@@ -195,6 +195,55 @@ function build() {
     P(line([-260, -650], [260, -650], 5), RED, 9, b.a + 2.6, b.a + 2.9, {snd: 'tick'});
     P(circ(0, 70, 95, 5), BLUE, 9, b.a + 3.6, b.a + 3.9, {snd: 'tap'});
     CAM.push([b.a, 0, 900, .32], [b.a + 1.6, 0, 900, .32], [W(b, 'مامان') - .5, -120, -300, .9]);
+  });
+  // ===== set c (REEL-091: a car noise → AI first guess → mechanic) — same one-board grammar =====
+  const car = (x, y, s, t0, d = .5, col = INK) => { // body, roof, two wheels; drawn in order
+    P(wob([[x - 300 * s, y], [x - 300 * s, y - 90 * s], [x - 170 * s, y - 100 * s], [x - 90 * s, y - 190 * s], [x + 120 * s, y - 190 * s], [x + 210 * s, y - 100 * s], [x + 300 * s, y - 90 * s], [x + 300 * s, y], [x - 300 * s, y]], 4), col, 9, t0, t0 + d, {snd: 'tap'});
+    P(circ(x - 170 * s, y + 10 * s, 62 * s, 4), col, 9, t0 + d, t0 + d + .25); P(circ(x + 170 * s, y + 10 * s, 62 * s, 4), col, 9, t0 + d + .2, t0 + d + .45); };
+  g('c_hook', b => {
+    car(0, 0, 1, -1, .01);
+    for (let i = 0; i < 3; i++) P(arrowPts([-330 - i * 50, -60 + i * 10], [-330 - i * 50, 80 - i * 10], .35 + i * .05), RED, 8, .1 + i * .15, .35 + i * .15, i ? {} : {snd: 'pop'});
+    P(rect(250, 160, 200, 330, 6), INK, 8, .6, 1.0, {snd: 'tap'}); P(circ(350, 260, 30, 3), RED, 14, 1.0, 1.2);
+    P(rect(220, 520, 260, 100, 5), RED, 8, W(b, 'دو') - .2, W(b, 'دو') + .1, {snd: 'tick'}); T(350, 532, '۲ دقیقه', 64, RED, W(b, 'دو') - .1, W(b, 'دو') + .3);
+    T(-170, 200, '؟', 150, RED, W(b, 'ایرادش') - .2, W(b, 'ایرادش') + .1, {snd: 'pop'});
+    T(-200, 420, 'Claude', 90, BLUE, W(b, 'Claude') - .1, W(b, 'Claude') + .3, {latin: true}); A([250, 400], [20, 430], BLUE, 7, W(b, 'Claude') + .1, W(b, 'Claude') + .4);
+    CAM.push([b.a, 0, -60, 1.05], [.9, -170, 20, 1.6], [2.6, 120, 250, 1.15], [W(b, 'Claude') - .3, 0, 250, 1.0]);
+  });
+  g('c_ai', b => {
+    A([480, 300], [720, 200], INK, 7, b.a, b.a + .35, -.1);
+    const wv = [...Array(40)].map((_, i) => [760 + i * 12, 120 + Math.sin(i * 1.3) * (20 + (i % 7) * 9)]); P(wv, BLUE, 7, b.a + .2, b.a + 1.1, {snd: 'tap'});
+    [60, 140, 90, 220, 120, 70].forEach((h, i) => { const x = 790 + i * 70; P(rect(x, 420 - h, 44, h, 3), i === 3 ? RED : INK, 6, W(b, 'فرکانس') - .2 + i * .08, W(b, 'فرکانس') + .1 + i * .08, i ? {} : {snd: 'tick'}); });
+    P(circ(1000, 600, 90, 5), RED, 9, W(b, 'بلبرینگ') - .4, W(b, 'بلبرینگ'), {snd: 'pop'}); P(circ(1000, 600, 34, 3), RED, 7, W(b, 'بلبرینگ') - .1, W(b, 'بلبرینگ') + .1);
+    T(1000, 720, 'بلبرینگِ چرخِ عقب؟', 72, RED, W(b, 'بلبرینگ'), W(b, 'بلبرینگ') + .5);
+    T(1000, -80, 'The Neuron — 7 Dec', 50, INK, W(b, 'Neuron') - .1, W(b, 'Neuron') + .4, {latin: true});
+    CAM.push([b.a, 960, 200, 1.15], [W(b, 'فرکانس') - .3, 960, 320, 1.4], [W(b, 'بلبرینگ') - .4, 1000, 620, 1.35]);
+  });
+  g('c_mech', b => {
+    P(wob([[880, 1150], [1080, 1350], [1110, 1320], [910, 1120]], 3), INK, 10, b.a + .1, b.a + .5, {snd: 'tap'}); P(circ(870, 1110, 55, 4), INK, 9, b.a + .4, b.a + .7);
+    P([[940, 1460], [1010, 1520], [1150, 1380]], GREEN, 16, W(b, 'تأیید') - .3, W(b, 'تأیید'), {snd: 'pop'});
+    T(1000, 1580, 'مکانیک: تأیید', 76, GREEN, W(b, 'مکانیک') - .1, W(b, 'مکانیک') + .4);
+    A([1000, 800], [1000, 1060], INK, 7, b.a, b.a + .3, 0);
+    CAM.push([b.a, 1000, 1300, 1.3]);
+  });
+  g('c_rec', b => {
+    P(rect(-300, 960, 600, 130, 6), GREEN, 9, b.a + .05, b.a + .4, {snd: 'tap'}); T(0, 975, 'پیشنهادِ ما', 80, GREEN, b.a + .2, b.a + .55);
+    car(0, 1400, .7, W(b, 'امن') - .5, .35); T(330, 1180, 'P', 120, BLUE, W(b, 'امن') - .1, W(b, 'امن') + .2, {latin: true, snd: 'pop'});
+    P(rect(-260, 1510, 120, 190, 5), INK, 7, W(b, 'نزدیک') - .3, W(b, 'نزدیک'), {snd: 'tap'}); P(circ(-200, 1570, 18, 2), RED, 12, W(b, 'نزدیک'), W(b, 'نزدیک') + .1);
+    P(circ(250, 1650, 80, 4), INK, 8, W(b, 'رانندگی') - .4, W(b, 'رانندگی') - .1); P(line([150, 1560], [350, 1740], 5), RED, 13, W(b, 'رانندگی') - .1, W(b, 'رانندگی') + .2, {snd: 'hit'});
+    T(250, 1760, 'نه موقعِ رانندگی', 56, RED, W(b, 'رانندگی'), W(b, 'رانندگی') + .4);
+    CAM.push([b.a, 0, 1150, 1.2], [W(b, 'امن') - .4, 0, 1450, 1.15]);
+  });
+  g('c_ask', b => {
+    [['سرعت', 'سرعت'], ['ترمز', 'ترمز'], ['پیچ', 'پیچ']].forEach(([w, l], i) => { const y = 1000 + i * 150, tw = W(b, w); P(rect(-820, y, 90, 90, 3), INK, 7, tw - .3, tw - .1, i ? {} : {snd: 'tap'}); P([[-805, y + 45], [-780, y + 75], [-740, y + 15]], GREEN, 10, tw - .1, tw + .1); T(-1050, y, l, 70, INK, tw - .2, tw + .2); });
+    P(rect(-1300, 1500, 600, 180, 8), BLUE, 8, W(b, 'حدس') - .4, W(b, 'حدس') - .1, {snd: 'pop'}); T(-1000, 1540, 'AI: حدسِ اولیه', 70, BLUE, W(b, 'حدس') - .2, W(b, 'حدس') + .3);
+    A([-700, 1590], [860, 1250], GREEN, 8, W(b, 'تصمیم') - .3, W(b, 'تصمیم') + .2, -.15); T(-300, 1780, 'تصمیم با مکانیک', 70, GREEN, W(b, 'تصمیم'), W(b, 'تصمیم') + .4, {snd: 'tick'});
+    CAM.push([b.a, -1000, 1150, 1.2], [W(b, 'حدس') - .4, -700, 1500, 1.0], [W(b, 'تصمیم') - .2, 0, 1400, .55]);
+  });
+  g('c_share', b => {
+    P(circ(0, -40, 420, 7), GREEN, 11, b.a + .2, b.a + .7, {snd: 'pop'});
+    T(0, -560, 'بفرست براش', 100, GREEN, W(b, 'بفرست') - .1, W(b, 'بفرست') + .4, {snd: 'tick'});
+    P(line([-260, -420], [260, -420], 5), RED, 9, W(b, 'صدا') - .2, W(b, 'صدا') + .1, {snd: 'tap'});
+    CAM.push([b.a, 400, 600, .4], [b.a + .8, 0, -200, .9]);
   });
   CAM.sort((p, q) => p[0] - q[0]);
 }
