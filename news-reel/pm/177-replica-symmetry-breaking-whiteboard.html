@@ -205,25 +205,25 @@ function build() {
     for (let i = 0; i < 3; i++) P(arrowPts([-330 - i * 50, -60 + i * 10], [-330 - i * 50, 80 - i * 10], .35 + i * .05), RED, 8, .1 + i * .15, .35 + i * .15, i ? {} : {snd: 'pop'});
     P(rect(250, 160, 200, 330, 6), INK, 8, .6, 1.0, {snd: 'tap'}); P(circ(350, 260, 30, 3), RED, 14, 1.0, 1.2);
     P(rect(220, 520, 260, 100, 5), RED, 8, W(b, 'دو') - .2, W(b, 'دو') + .1, {snd: 'tick'}); T(350, 532, '۲ دقیقه', 64, RED, W(b, 'دو') - .1, W(b, 'دو') + .3);
-    T(-170, 200, '؟', 150, RED, W(b, 'ایرادش') - .2, W(b, 'ایرادش') + .1, {snd: 'pop'});
+    T(-170, 200, '؟', 150, RED, .3, .5, {snd: 'pop'}); T(380, -250, 'P', 110, BLUE, -1, -.9, {latin: true}); P(rect(320, -260, 120, 130, 4), BLUE, 7, -1, -.9); P([[-90, 300], [-50, 340], [20, 260]], GREEN, 12, W(b, 'حدسش'), W(b, 'حدسش') + .3, {snd: 'tick'});
     T(-200, 420, 'Claude', 90, BLUE, W(b, 'Claude') - .1, W(b, 'Claude') + .3, {latin: true}); A([250, 400], [20, 430], BLUE, 7, W(b, 'Claude') + .1, W(b, 'Claude') + .4);
-    CAM.push([b.a, 0, -60, 1.05], [.9, -170, 20, 1.6], [2.6, 120, 250, 1.15], [W(b, 'Claude') - .3, 0, 250, 1.0]);
+    CAM.push([b.a, 0, -420, 1.0], [.9, -170, -330, 1.5], [2.6, 120, -120, 1.05], [W(b, 'Claude') - .3, 0, -60, .95]);
   });
   g('c_ai', b => {
     A([480, 300], [720, 200], INK, 7, b.a, b.a + .35, -.1);
     const wv = [...Array(40)].map((_, i) => [760 + i * 12, 120 + Math.sin(i * 1.3) * (20 + (i % 7) * 9)]); P(wv, BLUE, 7, b.a + .2, b.a + 1.1, {snd: 'tap'});
-    [60, 140, 90, 220, 120, 70].forEach((h, i) => { const x = 790 + i * 70; P(rect(x, 420 - h, 44, h, 3), i === 3 ? RED : INK, 6, W(b, 'فرکانس') - .2 + i * .08, W(b, 'فرکانس') + .1 + i * .08, i ? {} : {snd: 'tick'}); });
+    [60, 140, 90, 220, 120, 70].forEach((h, i) => { const x = 790 + i * 70; P(rect(x, 420 - h, 44, h, 3), i === 3 ? RED : INK, 6, b.a + .9 + i * .08, b.a + 1.2 + i * .08, i ? {} : {snd: 'tick'}); });
     P(circ(1000, 600, 90, 5), RED, 9, W(b, 'بلبرینگ') - .4, W(b, 'بلبرینگ'), {snd: 'pop'}); P(circ(1000, 600, 34, 3), RED, 7, W(b, 'بلبرینگ') - .1, W(b, 'بلبرینگ') + .1);
     T(1000, 720, 'بلبرینگِ چرخِ عقب؟', 72, RED, W(b, 'بلبرینگ'), W(b, 'بلبرینگ') + .5);
-    T(1000, -80, 'The Neuron — 7 Dec', 50, INK, W(b, 'Neuron') - .1, W(b, 'Neuron') + .4, {latin: true});
-    CAM.push([b.a, 960, 200, 1.15], [W(b, 'فرکانس') - .3, 960, 320, 1.4], [W(b, 'بلبرینگ') - .4, 1000, 620, 1.35]);
+    T(1000, -80, 'The Neuron — ۷ دسامبر', 50, INK, W(b, 'Neuron') - .1, W(b, 'Neuron') + .4, {latin: true});
+    CAM.push([b.a, 960, 200, 1.15], [b.a + .8, 960, 320, 1.4], [W(b, 'بلبرینگ') - .4, 1000, 620, 1.35]);
   });
   g('c_mech', b => {
     P(wob([[880, 1150], [1080, 1350], [1110, 1320], [910, 1120]], 3), INK, 10, b.a + .1, b.a + .5, {snd: 'tap'}); P(circ(870, 1110, 55, 4), INK, 9, b.a + .4, b.a + .7);
     P([[940, 1460], [1010, 1520], [1150, 1380]], GREEN, 16, W(b, 'تأیید') - .3, W(b, 'تأیید'), {snd: 'pop'});
-    T(1000, 1580, 'مکانیک: تأیید', 76, GREEN, W(b, 'مکانیک') - .1, W(b, 'مکانیک') + .4);
+    T(1000, 1580, 'مکانیک: تأیید', 76, GREEN, W(b, 'مکانیک') - .1, W(b, 'مکانیک') + .4); P(rect(760, 1700, 480, 100, 5), INK, 7, W(b, 'گزارشه') - .3, W(b, 'گزارشه'), {snd: 'tap'}); T(1000, 1712, 'فقط یک گزارش', 62, INK, W(b, 'گزارشه') - .1, W(b, 'گزارشه') + .3);
     A([1000, 800], [1000, 1060], INK, 7, b.a, b.a + .3, 0);
-    CAM.push([b.a, 1000, 1300, 1.3]);
+    CAM.push([b.a, 1000, 1300, 1.3], [W(b, 'گزارشه') - .3, 1000, 1500, 1.2]);
   });
   g('c_rec', b => {
     P(rect(-300, 960, 600, 130, 6), GREEN, 9, b.a + .05, b.a + .4, {snd: 'tap'}); T(0, 975, 'پیشنهادِ ما', 80, GREEN, b.a + .2, b.a + .55);
@@ -234,8 +234,8 @@ function build() {
     CAM.push([b.a, 0, 1150, 1.2], [W(b, 'امن') - .4, 0, 1450, 1.15]);
   });
   g('c_ask', b => {
-    [['سرعت', 'سرعت'], ['ترمز', 'ترمز'], ['پیچ', 'پیچ']].forEach(([w, l], i) => { const y = 1000 + i * 150, tw = W(b, w); P(rect(-820, y, 90, 90, 3), INK, 7, tw - .3, tw - .1, i ? {} : {snd: 'tap'}); P([[-805, y + 45], [-780, y + 75], [-740, y + 15]], GREEN, 10, tw - .1, tw + .1); T(-1050, y, l, 70, INK, tw - .2, tw + .2); });
-    P(rect(-1300, 1500, 600, 180, 8), BLUE, 8, W(b, 'حدس') - .4, W(b, 'حدس') - .1, {snd: 'pop'}); T(-1000, 1540, 'AI: حدسِ اولیه', 70, BLUE, W(b, 'حدس') - .2, W(b, 'حدس') + .3);
+    [['سرعت', 'سرعت'], ['ترمز', 'ترمز'], ['پیچ', 'پیچ']].forEach(([w, l], i) => { const y = 1000 + i * 150, tw = W(b, w); P(rect(-820, y, 90, 90, 3), INK, 7, tw - .3, tw - .1, i ? {} : {snd: 'tap'}); P([[-805, y + 45], [-780, y + 75], [-740, y + 15]], GREEN, 10, tw - .1, tw + .1); T(-1050, y, l, 70, INK, tw - .2, tw + .2); }); T(-1000, 860, 'یادداشت کن', 70, BLUE, b.a + .1, b.a + .4, {snd: 'tap'});
+    P(rect(-1300, 1500, 600, 180, 8), BLUE, 8, W(b, 'حدس') - .4, W(b, 'حدس') - .1, {snd: 'pop'}); T(-1000, 1540, 'AI: حدس', 70, BLUE, W(b, 'حدس') - .2, W(b, 'حدس') + .3);
     A([-700, 1590], [860, 1250], GREEN, 8, W(b, 'تصمیم') - .3, W(b, 'تصمیم') + .2, -.15); T(-300, 1780, 'تصمیم با مکانیک', 70, GREEN, W(b, 'تصمیم'), W(b, 'تصمیم') + .4, {snd: 'tick'});
     CAM.push([b.a, -1000, 1150, 1.2], [W(b, 'حدس') - .4, -700, 1500, 1.0], [W(b, 'تصمیم') - .2, 0, 1400, .55]);
   });
@@ -252,7 +252,7 @@ function build() {
 function camAt(t) {
   if (!CAM.length) return {x: 0, y: 0, z: 1};
   let i = 0; for (let j = 0; j < CAM.length; j++) if (t >= CAM[j][0]) i = j;
-  const c = CAM[i], p = CAM[Math.max(0, i - 1)], k = i ? eio(pr(t, c[0], c[0] + .32)) : 1;
+  const c = CAM[i], p = CAM[Math.max(0, i - 1)], k = i ? eio(pr(t, c[0], c[0] + (S.set === 'c' ? .06 : .32))) : 1;
   const dist = Math.hypot(c[1] - p[1], c[2] - p[2]), dip = Math.min(.55, dist / 2600);
   const lz = mix(Math.log(p[3]), Math.log(c[3]), k) - dip * Math.sin(Math.PI * k);
   const push = 1 + .05 * pr(t, c[0] + .4, (CAM[i + 1] || [END])[0]);
@@ -296,9 +296,10 @@ function seek(t) {
   if (pen) { const [[x, y], col] = pen; svg += `<g transform="translate(${x},${y}) rotate(-35)"><rect x="-6" y="-150" width="40" height="150" rx="10" fill="${col}"/><rect x="-6" y="-170" width="40" height="34" rx="8" fill="#ECEAE3" stroke="${INK}" stroke-width="3"/><polygon points="-6,0 34,0 14,26" fill="${col}"/></g>`; }
   // faint ghosts of old marker on the board (a real whiteboard is never blank)
   const bd = $('board');
-  const html2 = `<div style="position:absolute;left:0;top:0;width:4000px;height:4800px;background:#F4F2EC"></div><svg style="position:absolute;left:0;top:0" width="4000" height="4800"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .34  0 0 0 0 .32  0 0 0 1.6 -.55"/></filter><rect width="4000" height="4800" filter="url(#gr)" opacity=".36"/></svg>${GHOST}<svg style="position:absolute;left:0;top:0" width="4000" height="4800"><g transform="translate(${OX},${OY})">${svg}</g></svg>${html}`;
+  const html2 = `<div style="position:absolute;left:0;top:0;width:4000px;height:4800px;background:${S.set === 'c' ? 'transparent' : '#F4F2EC'}"></div><svg style="position:absolute;left:0;top:0" width="4000" height="4800"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .34  0 0 0 0 .32  0 0 0 1.6 -.55"/></filter><rect width="4000" height="4800" filter="url(#gr)" opacity=".36"/></svg>${GHOST}<svg style="position:absolute;left:0;top:0" width="4000" height="4800"><g transform="translate(${OX},${OY})">${svg}</g></svg>${html}`;
   if (bd._h !== html2) { bd._h = html2; bd.innerHTML = html2; }
   const c = camAt(t);
+  if (S.set === 'c') { let ci = 0; for (let j = 0; j < CAM.length; j++) if (t >= CAM[j][0]) ci = j; $('root').style.background = ['#F4F2EC', '#D6E2EF', '#EEDDBF', '#DCEAD6'][ci % 4]; }
   bd.style.transform = `translate(${(540 - (c.x + OX) * c.z).toFixed(2)}px,${(SC_Y - (c.y + OY) * c.z).toFixed(2)}px) scale(${c.z.toFixed(4)})`;
   // screen layer: the headline written over the hook, then the end card
   let s = '';
@@ -306,7 +307,7 @@ function seek(t) {
   if (t < h.b + .2) {
     const k1 = pr(t, 0, .22), out = pr(t, h.b - .2, h.b + .2);
     const head = (S.headline || '').replace(/\*([^*]+)\*/g, `<span style="color:${RED}">$1</span>`).replace(/\|/g, '<br>');
-    s += `<div class="a" style="left:40px;right:40px;top:90px;padding:22px 16px 34px;border-radius:30px;background:rgba(244,242,236,.96);border:9px solid ${INK};text-align:center;font:400 138px/1.18 M;color:${INK};transform:scale(${((1.1 - .1 * eo(k1)) * (1 + .03 * Math.sin(t * 4))).toFixed(3)}) rotate(${(-1.5 * Math.sin(t * 2.5)).toFixed(2)}deg);opacity:${(1 - out).toFixed(2)}">${head}</div>`;
+    s += `<div class="a" style="left:40px;right:40px;top:90px;padding:22px 16px 34px;border-radius:30px;background:rgba(244,242,236,.96);border:9px solid ${INK};text-align:center;direction:rtl;font:400 138px/1.18 M;color:${INK};transform:scale(${((1.1 - .1 * eo(k1)) * (1 + .03 * Math.sin(t * 4))).toFixed(3)}) rotate(${(-1.5 * Math.sin(t * 2.5)).toFixed(2)}deg);opacity:${(1 - out).toFixed(2)}">${head}</div>`;
   }
   if (t >= TL.end_start) s += endCard(t - TL.end_start);
   const sc = $('scr'); if (sc._h !== s) { sc._h = s; sc.innerHTML = s; }
@@ -322,7 +323,7 @@ let GHOST = '';
   GHOST = g; }
 function endCard(u) {
   const k = eo(pr(u, 0, .5)), q = (S.end_text || '').replace(/\*([^*]+)\*/g, `<span style="color:${RED}">$1</span>`);
-  return `<div class="a" style="left:60px;right:60px;top:${mix(820, 700, k)}px;padding:40px 30px 50px;border-radius:34px;background:#F4F2EC;border:9px solid ${INK};text-align:center;opacity:${cl(k * 3)}">` +
+  return `<div class="a" style="left:60px;right:60px;top:${mix(820, 700, k)}px;padding:40px 30px 50px;border-radius:34px;background:#F4F2EC;border:9px solid ${INK};text-align:center;direction:rtl;opacity:${cl(k * 3)}">` +
     `<div style="font:400 96px/1.25 M;color:${INK}">${q}</div><div style="margin-top:20px;font:900 60px V;color:${GREEN}">${S.end_sub || ''} ↗</div>` +
     `<div dir="ltr" style="margin-top:22px;font:900 40px V;letter-spacing:4px;color:${BLUE}">${(S.handle || '').replace('@', '').toUpperCase()}</div></div>`;
 }
