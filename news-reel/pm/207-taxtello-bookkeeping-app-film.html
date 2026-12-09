@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro — premium fintech product film (prompt 207)</title>
+<!-- Skill motion-graphy-2026, prompt 207 "Taxtello bookkeeping app film" (UI), built as its own engine (REEL-090).
+     Look from the prompt: Apple-level premium fintech film; dark metal navy (#0c0f1a, surfaces #131722/#1a2032), warm gold
+     (#e8b84b / #f5d07a / #9b6d18) as a precious accent only, primary text #e8eaf2, secondary #8b93b5, positive #34d399;
+     ONE SHOT = ONE IDEA; the product UI is the hero; object-driven transitions (a card becomes the next card, a number
+     becomes an element); premium easing, overlapping motion, no bouncing UI, no particle spam, no constant zooming.
+     Arc: CHAOS → CONTROL → CLARITY → brand. Runtime (timeline, captions, SCENES/sfx) shared with the 117 engine.
+     Data: story.json set "x" beats[{id, text, scene{type}}], hook_lines, end_text, end_sub, end_chips, el/*. Pure seek(t). -->
+<style>
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-900-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-600-normal.woff2); }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-600-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --page: #0c0f1a; --ink: #e8eaf2; --mu: #8b93b5; --acc: #e8b84b; --card: #131722; --line: #232a40; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--page); }
+  #root { position: absolute; inset: 0; overflow: hidden; background: var(--page); font-family: V; font-weight: 900; color: var(--ink); }
+  #cam { position: absolute; inset: 0; transform-origin: 540px 800px; }
+  .a { position: absolute; white-space: nowrap; }
+  .card { position: absolute; background: var(--card); border-radius: 44px; box-shadow: 0 24px 60px rgba(35,47,62,.12); overflow: hidden; }
+  #sub { position: absolute; left: 50px; right: 50px; top: 1460px; height: 150px; display: flex; align-items: center; justify-content: center; }
+  #sub .pill { padding: 10px 34px 20px; border-radius: 30px; font: 900 58px/1.3 V; white-space: nowrap; background: #1a2032; color: #e8eaf2; border: 2px solid #2a3250; }
+  #sub .w { display: inline-block; margin: 0 .12em; }
+</style>
+</head>
+<body>
+<div id="root"><div id="cam"><div id="stage"></div></div><div id="sub"></div></div>
+<script>
+const Q = new URLSearchParams(location.search), DIR = Q.get('dir') || '/work/story/';
+const U = s => s.startsWith('/') ? s : DIR + s, $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, pr = (t, a, b) => cl((t - a) / (b - a));
+const ex = k => 1 - Math.pow(2, -10 * cl(k));
+const sp = k => { k = cl(k); return 1 - Math.exp(-6.5 * k) * Math.cos(8 * k) * (1 - k * .15); };   // small overshoot
+const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const ACC = '#e8b84b', INK = '#e8eaf2';
+const ISSUES = [];
+let S, TL, B = [], END = 50;
+
+window.ready = (async () => {
+  S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json();
+  END = TL.total;
+  const shown = t => t.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').trim().split(/\s+/);
+  for (const bt of S.beats) {
+    const L = TL.lines[bt.id]; if (!L) { ISSUES.push('no timing for ' + bt.id); continue; }
+    let on = false;
+    const words = shown(bt.text).map(w => { if (w.startsWith('*')) on = true; const k = on || /\*/.test(w); if (/\*[.…،؛!؟?»]*$/.test(w)) on = false; return {w: w.replace(/\*/g, ''), k}; });
+    const wt = j => { const i = Math.round(cl(j / Math.max(1, words.length - 1)) * (L.words.length - 1)); return (L.words[i] || [L.start])[0]; };
+    B.push({bt, sc: bt.scene || {}, L, words, wt});
+  }
+  B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start; });
+  await Promise.all((S.preload || ['h1.jpg', 'h6.jpg', 'h7.jpg']).map(f => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = U('el/' + f); })));
+  await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'تصمیم رفتن Mirror')));
+  window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
+  const SC = [];
+  for (const b of B) {
+    const pts = [[b.a, (OPEN[b.sc.type] || 'pop')]];
+    (MOM[b.sc.type] || (() => []))(b).forEach(m => { if (m[0] > b.a + .9 && m[0] < b.b - .6) pts.push(m); });
+    pts.sort((p, q) => p[0] - q[0]);
+    const fl = []; [...pts.map(p => p[0]), b.b].forEach((q, i, arr) => { if (!i) return; const g = q - arr[i - 1], n = Math.ceil(g / 2.7) - 1; for (let j = 1; j <= n; j++) fl.push([+(arr[i - 1] + g * j / (n + 1)).toFixed(2), FILL[(j + i + b.i) % FILL.length]]); });
+    pts.push(...fl); pts.sort((p, q) => p[0] - q[0]);
+    pts.forEach((p, i) => SC.push({t0: +p[0].toFixed(2), t1: +(i + 1 < pts.length ? pts[i + 1][0] : b.b).toFixed(2), type: b.sc.type, bg: b.bt.id + (i ? '.' + i : ''), sfx: [[p[0] + .02, p[1], .32]]}));
+  }
+  SC.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .15, 'riser', .35]]});
+  window.SCENES = SC;
+  for (const s of SC) if (s.t1 - s.t0 > 3.2) ISSUES.push(`idea ${s.bg} holds ${(s.t1 - s.t0).toFixed(1)} s (> 3): add a moment`);
+  seek(0);
+})();
+const W = (b, s) => { const i = b.words.findIndex(w => w.w.includes(s)); return b.wt(i < 0 ? 0 : i); };
+// opening sound of each scene, matched to its motion (never a whoosh)
+const OPEN = {hook: 'riser', poll: 'notify', bars: 'sweep_soft', gap: 'click', study: 'typing', limbo: 'sweep_soft', mirror: 'shimmer', report: 'typing', ask: 'notify'};
+const MOM = {
+  hook: b => [[W(b, 'کار،'), 'tap'], [W(b, 'رابطه،'), 'tap'], [W(b, 'رفتن'), 'click']],
+  poll: b => [[W(b, '۱۳۰۰'), 'counter_tick'], [W(b, 'مهاجرت'), 'click']],
+  bars: b => [[W(b, '۳۳'), 'counter_tick'], [W(b, '۲۰۱۶'), 'click'], [W(b, '۲۹.۸'), 'counter_tick']],
+  gap: b => [[W(b, 'Calgary'), 'sweep_soft'], [W(b, 'زیاد،'), 'tap'], [W(b, 'شانس'), 'click']],
+  study: b => [[W(b, '۷۱'), 'counter_tick'], [W(b, 'فارسی'), 'tap'], [W(b, '۲۰۰'), 'counter_tick'], [W(b, 'آستانه'), 'shimmer']],
+  limbo: b => [[W(b, 'پنهان'), 'click'], [W(b, 'گرفته'), 'tap'], [W(b, 'معلق'), 'sweep_soft']],
+  mirror: b => [[W(b, 'برو'), 'tap'], [W(b, 'گفتگو'), 'notify'], [W(b, 'ترس'), 'tap'], [W(b, 'جدا'), 'click']],
+  report: b => [[W(b, 'گزارش'), 'typing'], [W(b, 'پاک'), 'sweep_soft'], [W(b, 'خودت'), 'shimmer']],
+  ask: b => [[W(b, 'یک:'), 'tap'], [W(b, 'دو:'), 'tap'], [W(b, 'سه:'), 'tap'], [W(b, 'کامنت'), 'notify']],
+};
+const FILL = ['tap', 'click', 'notify'];
+// ---- kit ----
+const card = (x, y, w, h, inner = '', st = '') => `<div class="card" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">${inner}</div>`;
+const T = (x, y, s, size, col = INK, st = '') => `<div class="a" style="left:${x}px;top:${y}px;font-size:${size}px;color:${col};${st}">${s}</div>`;
+const C = (y, s, size, col = INK, st = '') => `<div class="a" style="left:0;right:0;top:${y}px;text-align:center;font-size:${size}px;color:${col};white-space:normal;${st}">${s}</div>`;
+const grow = (k, inner, ox, oy) => `<div class="a" style="left:0;top:0;width:1080px;height:1920px;transform-origin:${ox}px ${oy}px;transform:scale(${sp(k).toFixed(3)});opacity:${cl(k * 6).toFixed(2)}">${inner}</div>`;
+const mask = (k, inner) => `<div class="a" style="left:0;top:0;width:1080px;height:1920px;clip-path:inset(0 0 ${(100 - 100 * ex(k)).toFixed(1)}% 0)">${inner}</div>`;
+const chip = (x, y, s, bg, fg, size, k, ltr = false) => k <= 0 ? '' : grow(k, `<div class="a" ${ltr ? 'dir="ltr"' : ''} style="left:${x}px;top:${y}px;padding:${size * .22}px ${size * .5}px ${size * .34}px;border-radius:${size}px;background:${bg};color:${fg};font:900 ${size}px V;box-shadow:0 12px 30px rgba(30,42,63,.14)">${s}</div>`, x + 100, y + size / 2);
+function cursor(x, y, t, tc) {
+  const p = tc !== undefined && t >= tc ? Math.exp(-9 * (t - tc)) : 0, ring = tc !== undefined && t >= tc ? pr(t, tc, tc + .45) : 1;
+  return `<svg class="a" style="left:0;top:0" width="1080" height="1920">${ring < 1 ? `<circle cx="${x}" cy="${y}" r="${24 + 70 * ring}" fill="none" stroke="${ACC}" stroke-width="${6 * (1 - ring)}"/>` : ''}<g transform="translate(${x} ${y}) scale(${1 - .16 * p})"><path d="M0 0 L0 64 L16 50 L28 76 L40 70 L28 46 L50 46 Z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/></g></svg>`;
+}
+const ring = (cx, cy, r, fill = INK, inner = '', stroke = ACC) => `<svg class="a" style="left:0;top:0" width="1080" height="1920"><circle cx="${cx}" cy="${cy}" r="${Math.max(0, r)}" fill="${fill}"/><circle cx="${cx}" cy="${cy}" r="${Math.max(0, r)}" fill="none" stroke="${stroke}" stroke-width="10"/>${inner}</svg>`;
+const photoRing = (img, cx, cy, r, z = 1, pos = '50% 50%', st = '') => `<div class="a" style="left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;overflow:hidden;border:10px solid ${ACC};box-sizing:border-box;box-shadow:0 20px 50px rgba(30,42,63,.25);${st}"><img src="${U('el/' + img)}" style="width:100%;height:100%;object-fit:cover;object-position:${pos};transform:scale(${z.toFixed(3)})"></div>`;
+const toggle = (x, y, on, label) => `<div class="a" style="left:${x}px;top:${y}px;display:flex;align-items:center;gap:26px;flex-direction:row-reverse"><div style="font:900 50px V;color:${INK}">${label}</div><div style="width:150px;height:84px;border-radius:42px;background:${on > .5 ? ACC : '#D9D3CA'};position:relative"><div style="position:absolute;top:8px;left:${8 + 66 * on}px;width:68px;height:68px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2)"></div></div></div>`;
+const head = (s, k, y = 250, size = 92) => mask(k, C(y, s, size, INK, 'line-height:1.15'));
+const counter = (v, k) => k >= 1 ? v : Math.round(v * ex(k) / .999);
+const people = (x, y, n, lit, k, size = 64) => { let s = ''; for (let i = 0; i < n; i++) { const on = i < lit && k > (i + 1) / (lit + 1); s += `<div class="a" style="left:${x + (i % 3) * (size + 26)}px;top:${y + Math.floor(i / 3) * (size * 1.5)}px;font-size:${size}px;filter:${on ? 'none' : 'grayscale(1) opacity(.35)'};transform:scale(${on ? 1.12 : 1})">🧳</div>`; } return s; };
+function scene(b, t) {
+  const s = b.sc, A = b.a, Bb = b.b, u = t - A;
+  let r = '';
+  if ((s.type || '').startsWith('x_')) { const rx = sceneX(b, t); if (rx !== null) return rx; }
+  if ((s.type || '').startsWith('b_')) { const rb = sceneB(b, t); if (rb !== null) return rb; }
+  if (!['hook', 'mirror', 'limbo'].includes(s.type)) { const big = {poll: '1300', bars: '33%', gap: '≠', study: '71', report: '✓', ask: '?'}[s.type] || '';
+    r += `<div class="a" dir="ltr" style="left:${(-120 - 60 * pr(t, A, Bb)).toFixed(1)}px;top:${(1180 - 30 * pr(t, A, Bb)).toFixed(1)}px;font:900 460px/1 V;color:transparent;-webkit-text-stroke:4px rgba(226,114,91,.2)">${big}</div><div class="a" style="left:140px;top:1080px;width:800px;height:60px;border-radius:50%;background:radial-gradient(rgba(30,42,63,.14),rgba(30,42,63,0) 70%)"></div>`; }
+  switch (s.type) {
+    case 'hook': {
+      // frame 0: the half-packed suitcase plate big and bright with a slow push-in; headline at the top from frame 0;
+      // the through-line circle frames the suitcase like a porthole and pulses; «رفتی» / «موندی» chips tick on their words
+      const z = 1.02 + .1 * ex(pr(t, 0, 2.2)) + .06 * pr(t, 2.2, Bb), dx = -40 * Math.sin(t * .9), tr = Math.min(W(b, 'کار،'), .7), tm = W(b, 'رفتن');
+      r += `<div class="a" style="left:0;top:560px;width:1080px;height:1360px;overflow:hidden"><img src="${U('el/h1.jpg')}" style="position:absolute;left:${dx.toFixed(1)}px;top:-300px;width:1120px;transform:scale(${z.toFixed(3)});transform-origin:300px 1100px"></div>`;
+      let rings = ''; for (let i = 0; i < 3; i++) { const ph = ((t * .5 + i / 3) % 1); rings += `<circle cx="300" cy="1350" r="${230 + 260 * ph}" fill="none" stroke="#fff" stroke-width="${10 * (1 - ph) + 2}" opacity="${(.85 * (1 - ph)).toFixed(2)}"/>`; }
+      r += `<svg class="a" style="left:0;top:0" width="1080" height="1920"><circle cx="300" cy="1350" r="230" fill="none" stroke="${ACC}" stroke-width="12"/>${rings}</svg>`;
+      r += `<div class="a" style="left:0;top:0;width:1080px;height:700px;background:linear-gradient(#F3EEE7 0%,#F3EEE7 70%,rgba(243,238,231,0))"></div>`;
+      r += `<div class="a" style="left:0;right:0;top:170px;text-align:center;font-size:116px;color:${INK}">زندگیت</div><div class="a" style="left:0;right:0;top:320px;text-align:center;font-size:116px;color:${INK}">منتظر <span style="display:inline-block;background:${ACC};color:#fff;padding:0 .2em .1em;border-radius:.18em">مهاجرته</span>؟</div>`;
+      [['💼 کار', tr], ['🏠 خونه', Math.min(W(b, 'خونه،'), 1.1)], ['❤️ رابطه', Math.min(W(b, 'رابطه،'), 1.5)]].forEach(([c, tq], i) => { r += chip(600, 900 + i * 120, c + (t > tm ? ' · بعداً' : ''), '#fff', INK, 52, pr(t, tq - .1, tq + .25)); });
+      r += chip(600, 1280, 'بعد از رفتن؟', INK, '#fff', 64, pr(t, tm + .2, tm + .5)) + `<div class="a" style="left:80px;top:1280px;transform:scale(${(1 + .06 * Math.sin(t * 5)).toFixed(3)});transform-origin:0 50%;padding:6px 30px 18px;border-radius:30px;background:${INK};color:#fff;font:900 96px V">${fa(33)}٪</div><div class="a" style="left:80px;top:1420px;padding:8px 22px 14px;border-radius:20px;background:rgba(30,42,63,.85);font:900 40px V;color:#fff">نظرسنجی تلفنی ۲۰۲۱ · ۱۳۰۰ نفر: اگه بتونن می‌رن</div>`;
+      return r;
+    }
+    case 'poll': {
+      // a phone-call card: the circle is the call button; the question types in; the 1300 counter climbs; source chip
+      const tn = W(b, '۱۳۰۰'), tq = W(b, 'اگه'), tmh = W(b, 'مهاجرت'), n = counter(1300, pr(t, A + .3, Math.max(A + 1.5, tn + .4)));
+      r += card(110, 420, 860, 760, '', `transform:scale(${sp(pr(t, A, A + .5)).toFixed(3)});transform-origin:540px 800px`);
+      let pul = ''; for (let i = 0; i < 3; i++) { const ph = ((t * .8 + i / 3) % 1); pul += `<circle cx="540" cy="620" r="${80 + 110 * ph}" fill="none" stroke="${ACC}" stroke-width="${6 * (1 - ph) + 1}" opacity="${(1 - ph).toFixed(2)}"/>`; }
+      r += `<svg class="a" style="left:0;top:0" width="1080" height="1920">${pul}</svg>` + ring(540, 620, 80, ACC, `<text x="540" y="652" text-anchor="middle" font-size="86">📞</text>`);
+      r += T(170, 470, '۰۰:' + String(Math.min(59, Math.floor(u * 4))).padStart(2, '0'), 44, '#7A8494', 'direction:ltr');
+      const q = 'اگه بتونی، مهاجرت می‌کنی؟', kq = pr(t, A + .4, Math.max(A + 2, tmh + .4));
+      r += `<div class="a" style="left:170px;top:780px;width:740px;padding:24px 34px 34px;border-radius:36px;border-bottom-left-radius:10px;background:#EFE9E0;font:900 58px/1.35 V;color:${INK};white-space:normal">${q.slice(0, Math.round(q.length * cl(kq)))}${kq < 1 ? '▌' : ''}</div>`;
+      r += T(170, 1010, fa(n), 120, ACC) + T(470, 1050, 'نفر، تلفنی', 52, '#7A8494');
+      r += chip(150, 1230, 'Keyou Analytics · 2021', INK, '#fff', 48, pr(t, A + .6, A + .9), true);
+      r += head('یه نظرسنجی تلفنی', pr(t, A, A + .4), 230);
+      if (t > tmh) r += chip(660, 1330, 'آره / نه', ACC, '#fff', 52, pr(t, tmh, tmh + .3)) + cursor(mix(980, 760, ex(pr(t, tmh, tmh + .5))), mix(1500, 1370, ex(pr(t, tmh, tmh + .5))), t, tmh + .5);
+      return r;
+    }
+    case 'bars': {
+      // two bars grow: 2016 29.8% and 2021 33.3%; a 1-in-3 row of suitcases lights up; delta arrow
+      const t3 = W(b, '۳۳'), t0 = W(b, '۲۰۱۶'), k1 = pr(t, t3 - .3, t3 + .7), k0 = pr(t, t0 - .2, t0 + .6);
+      const H0 = 640, base = 1200, h21 = H0 * .333 / .35 * ex(k1), h16 = H0 * .298 / .35 * ex(k0);
+      r += card(90, 380, 900, 900);
+      r += `<div class="a" style="left:220px;top:${base - h16}px;width:240px;height:${h16}px;border-radius:24px 24px 0 0;background:#C9C1B5"></div><div class="a" style="left:620px;top:${base - h21}px;width:240px;height:${h21}px;border-radius:24px 24px 0 0;background:${ACC}"></div>`;
+      r += T(250, 1215, '۲۰۱۶', 52, '#7A8494') + T(650, 1215, '۲۰۲۱', 52, INK);
+      if (k0 > 0) r += T(215, base - h16 - 110, fa((29.8 * ex(k0)).toFixed(1)).replace('.', '٫') + '٪', 76, '#7A8494');
+      if (k1 > 0) r += T(615, base - h21 - 110, fa((33.3 * ex(k1)).toFixed(1)).replace('.', '٫') + '٪', 76, ACC);
+      r += chip(130, 410, 'دو نظرسنجی جدا', '#F3EEE7', '#7A8494', 40, pr(t, t0 - .1, t0 + .2)) + people(560, 410, 3, 1, pr(t, t3, t3 + .8), 54) + T(780, 420, '= یک از سه', 44, INK, `opacity:${pr(t, t3 + .5, t3 + .9)}`);
+      r += head('اگه بتونن، می‌رن', pr(t, A, A + .4), 230);
+      return r;
+    }
+    case 'gap': {
+      // the circle scans the two numbers; «خواستن» bar is long, «رفتن» bar stays short; a bracket labels the gap
+      const tg = W(b, 'خواستنه'), tw = W(b, 'زیاد،'), tr = W(b, 'شانس'), kw = ex(pr(t, A + .2, Math.max(A + 1, tw))), kr = ex(pr(t, A + .6, Math.max(A + 1.4, tr)));
+      const sx = mix(200, 880, (Math.sin(u * 1.6) + 1) / 2);
+      r += card(90, 330, 900, 380, `<img src="${U('el/h3.jpg')}" style="width:100%;height:100%;object-fit:cover;object-position:50% 62%;transform:scale(${(1.05 + .08 * pr(t, A, Bb)).toFixed(3)})">`, `transform:scale(${sp(pr(t, A, A + .5)).toFixed(3)});transform-origin:540px 520px`);
+      r += `<svg class="a" style="left:0;top:0" width="1080" height="1920"><circle cx="${sx.toFixed(1)}" cy="520" r="80" fill="rgba(255,255,255,.12)" stroke="${ACC}" stroke-width="10"/></svg>`;
+      r += T(800, 760, 'خواستن', 58, INK) + `<div class="a" style="left:120px;top:850px;width:${(840 * kw).toFixed(0)}px;height:90px;border-radius:45px;background:${ACC}"></div>`;
+      r += [...Array(7)].map((_, i) => { const ph = (u * .5 + i / 7) % 1; return `<div class="a" style="left:${(140 + 780 * ph * kw).toFixed(0)}px;top:877px;width:36px;height:36px;border-radius:50%;background:#fff;opacity:${(.9 * (1 - ph)).toFixed(2)}"></div>`; }).join('') + T(740, 1010, 'شانس رفتن', 58, INK) + `<div class="a" style="left:${(960 - 260 * kr).toFixed(0)}px;top:1100px;width:${(260 * kr).toFixed(0)}px;height:90px;border-radius:45px;background:${INK}"></div>`;
+      if (t > tr + .2) { const kb = ex(pr(t, tr + .2, tr + .7)); r += `<svg class="a" style="left:0;top:0" width="1080" height="1920"><path d="M120 1240 L120 1270 L${120 + 580 * kb} 1270 L${120 + 580 * kb} 1240" fill="none" stroke="${ACC}" stroke-width="8"/></svg>` + chip(260, 1300, 'شکاف بزرگ', ACC, '#fff', 64, pr(t, tr + .4, tr + .7)); }
+      r += head('خواستن زیاد، رفتن کم', pr(t, A, A + .4), 200) + chip(600, 620, '🎓 Calgary · 2024', INK, '#fff', 44, pr(t, W(b, 'Calgary') - .1, W(b, 'Calgary') + .25), true);
+      return r;
+    }
+    case 'study': {
+      // the research card: English title, uni + year; interview counter, tweet counter, a stream of abstract tweets
+      const tc = A + .2, t71 = W(b, '۷۱'), t200 = W(b, '۲۰۰'), ta = W(b, 'آستانه');
+      r += card(90, 300, 900, 420, `<div class="a" dir="ltr" style="left:60px;top:60px;font:900 70px V;color:${INK}">Homo Emigraturus</div><div class="a" dir="ltr" style="left:60px;top:170px;font:600 40px V;color:#7A8494">PhD thesis · University of Calgary · 2024</div><div class="a" style="left:60px;top:250px;width:${(780 * ex(pr(t, A + .3, A + 1.4))).toFixed(0)}px;height:14px;border-radius:7px;background:#EFE9E0"></div><div class="a" style="left:60px;top:290px;width:${(600 * ex(pr(t, A + .5, A + 1.6))).toFixed(0)}px;height:14px;border-radius:7px;background:#EFE9E0"></div>`, `transform:scale(${sp(pr(t, A, A + .5)).toFixed(3)});transform-origin:540px 500px`);
+      r += chip(620, 230, '🎓 Calgary', ACC, '#fff', 48, pr(t, tc - .1, tc + .25), true);
+      r += card(90, 780, 420, 300, `<div class="a" style="left:0;right:0;top:40px;text-align:center;font:900 130px V;color:${ACC};transform:scale(${(1 + .04 * Math.sin(u * 3)).toFixed(3)})">${fa(counter(71, pr(t, A + .1, t71 + .4)))}</div><div class="a" style="left:0;right:0;top:210px;text-align:center;font:900 46px V">مصاحبه</div>`);
+      r += card(570, 780, 420, 300, `<div class="a" style="left:0;right:0;top:40px;text-align:center;font:900 110px V;color:${INK}">${fa(counter(200, pr(t, A + .4, t200 + .4)))}k+</div><div class="a" style="left:0;right:0;top:210px;text-align:center;font:900 46px V">توییت فارسی</div>`);
+      for (let i = 0; i < 4; i++) { const ph = ((u * .35 + i / 4) % 1); if (t > t200 - .3) r += `<div class="a" style="left:${600 + (i % 2) * 120}px;top:${(1260 - 160 * ph).toFixed(0)}px;width:300px;height:56px;border-radius:28px;background:#fff;opacity:${(1 - ph).toFixed(2)};box-shadow:0 6px 16px rgba(30,42,63,.1)"><div style="margin:20px 26px;height:14px;width:${120 + 60 * (i % 3)}px;border-radius:7px;background:#D9D3CA"></div></div>`; }
+      r += chip(110, 1200, '«در آستانه‌ی رفتن»', INK, '#fff', 60, pr(t, ta - .2, ta + .2));
+      return r;
+    }
+    case 'limbo': {
+      // hidden cost: the calendar plate in a card, pages flipping; the circle shows a pause; life chips grey out with «بعداً»
+      const tp = W(b, 'پنهان'), tg = W(b, 'گرفته'), tl = W(b, 'معلق');
+      r += card(540, 300, 450, 760, `<img src="${U('el/h7.jpg')}" style="width:100%;height:100%;object-fit:cover;object-position:35% 30%;transform:scale(${(1.05 + .06 * pr(t, A, Bb)).toFixed(3)})">`, 'transform:rotate(2deg)');
+      r += ring(300, 560, 170, INK, `<rect x="250" y="490" width="34" height="140" rx="10" fill="#fff"/><rect x="316" y="490" width="34" height="140" rx="10" fill="#fff"/>`, ACC);
+      [['💼 کار', A + .5], ['🏠 خونه', tg - .2], ['❤️ رابطه', tg + .3], ['🎓 درس', tl - .3]].forEach(([c, tq], i) => { if (t >= tq) { const g = pr(t, tq + .4, tq + .9); r += chip(90, 840 + i * 130, c + (g > .5 ? '  · بعداً' : ''), '#fff', INK, 52, pr(t, tq, tq + .3)).replace('box-shadow', `filter:grayscale(${g.toFixed(2)}) opacity(${(1 - .45 * g).toFixed(2)});box-shadow`); } });
+      r += chip(560, 1120, 'معلق ⏸', ACC, '#fff', 64, pr(t, tl - .1, tl + .25)) + chip(560, 1250, '💬 نظر راوی', INK, '#fff', 48, pr(t, A + .1, A + .4));
+      r += head('هزینه‌ی پنهان', pr(t, tp - .5, tp), 160, 88);
+      return r;
+    }
+    case 'mirror': {
+      // the circle becomes the mirror (round-mirror plate); chat bubbles; three columns; chips sort into them
+      const tg = W(b, 'گفتگو'), tf = Math.min(W(b, 'ترس'), A + .9), tj = W(b, 'جدا'), z = 1.05 + .06 * pr(t, A, Bb);
+      r += photoRing('h6.jpg', 540, 560, 300, z, '72% 64%');
+      r += T(80, 200, 'Mirror', 76, INK, 'direction:ltr') + chip(620, 200, 'برو؟ بمون؟ ✕', '#fff', INK, 48, pr(t, A + .4, A + .7));
+      if (t > tg - .2) r += chip(640, 820, 'یه گفتگو 💬', INK, '#fff', 52, pr(t, tg - .2, tg + .2));
+      const cols = [['ترس‌ها', '#C9C1B5'], ['دلیل‌ها', ACC], ['ارزش‌ها', INK]];
+      cols.forEach(([c, col], i) => { const x = 90 + i * 310, k = pr(t, tf - .2 + i * .35, tf + .2 + i * .35); r += card(x, 940, 280, 420, `<div class="a" style="left:0;right:0;top:30px;text-align:center;font:900 54px V;color:${col === '#C9C1B5' ? INK : col}">${c}</div>` + [0, 1].map(j => `<div class="a" style="left:30px;top:${130 + j * 110}px;width:220px;height:80px;border-radius:24px;background:${col};opacity:${(.85 * cl((t - (A + 1.1 + (j * 3 + i) * (Bb - A - 1.8) / 6)) * 3)).toFixed(2)};transform:translateY(${(-60 * (1 - ex(pr(t, A + 1.1 + (j * 3 + i) * (Bb - A - 1.8) / 6, A + 1.6 + (j * 3 + i) * (Bb - A - 1.8) / 6)))).toFixed(0)}px)"></div>`).join(''), `transform:scale(${sp(k).toFixed(3)});transform-origin:${x + 140}px 1150px`); });
+      if (t > tj - .8) r += cursor(mix(980, 240 + 310 * Math.floor(cl((t - tj + .6) * 2, 0, 2.99)), ex(pr(t, tj - .6, tj))), mix(1250, 1150, ex(pr(t, tj - .6, tj))), t, tj);
+      return r;
+    }
+    case 'report': {
+      // the report card writes itself; the chat bubbles beside it are wiped; toggle «پاک بعد از جلسه» turns on; URL chip
+      const tr = W(b, 'گزارش'), tp = W(b, 'پاک'), tk = W(b, 'خودت'), kp = pr(t, tp - .1, tp + .6);
+      r += card(90, 360, 560, 760, `<div class="a" style="left:40px;top:40px;font:900 56px V;color:${INK}">گزارش تو 📄</div>` + [0, 1, 2, 3, 4, 5].map(i => `<div class="a" style="right:40px;top:${150 + i * 90}px;width:${(480 - (i % 3) * 90) * ex(pr(t, tr - .2 + i * .15, tr + .4 + i * .15))}px;height:22px;border-radius:11px;background:${i % 2 ? '#EFE9E0' : 'rgba(226,114,91,.35)'}"></div>`).join(''));
+      for (let i = 0; i < 4; i++) { const k = 1 - ex(pr(t, tp + i * .12, tp + .4 + i * .12)); r += `<div class="a" style="left:${700 + (i % 2) * 50}px;top:${400 + i * 150}px;width:${230 - (i % 2) * 50}px;height:96px;border-radius:30px;background:${i % 2 ? '#fff' : '#EFE9E0'};opacity:${k.toFixed(2)};transform:scale(${(.6 + .4 * k).toFixed(3)})"></div>`; }
+      r += card(90, 1170, 900, 180) + toggle(140, 1218, ex(kp), 'پاک بعد از جلسه');
+      r += cursor(mix(980, 230, ex(pr(t, tp - .6, tp))), mix(1400, 1270, ex(pr(t, tp - .6, tp))), t, tp);
+      r += chip(560, 290, 'تصمیم با خودت ✓', ACC, '#fff', 54, pr(t, tk - .1, tk + .25));
+      return r;
+    }
+    case 'ask': {
+      // three answer chips land on «یک / دو / سه»; the circle pulses; the comment bubble and the URL
+      const t1 = W(b, 'یک:'), t2 = W(b, 'دو:'), t3 = W(b, 'سه:'), tc = W(b, 'کامنت'), k = ex(pr(t, A, A + .6));
+      let pul = ''; for (let i = 0; i < 3; i++) { const ph = ((u * .7 + i / 3) % 1); pul += `<circle cx="540" cy="470" r="${120 + 180 * ph}" fill="none" stroke="${ACC}" stroke-width="${8 * (1 - ph) + 1}" opacity="${(1 - ph).toFixed(2)}"/>`; }
+      r += `<svg class="a" style="left:0;top:0" width="1080" height="1920">${pul}</svg>` + ring(540, 470, mix(240, 110, k), INK, `<text x="540" y="505" text-anchor="middle" font-family="V" font-weight="900" font-size="100" fill="#fff">؟</text>`, ACC);
+      [['۱  رفتم ✈', t1], ['۲  موندم 🏠', t2], ['۳  هنوز نیمه‌رفته‌ام 🧳', t3]].forEach(([c, tq], i) => { r += chip(150, 640 + i * 130, c, '#fff', INK, 64, pr(t, tq - .15, tq + .2)); });
+      const kt = pr(t, tc - .6, tc + .2), ksh = pr(t, tc + .5, tc + 1.1);
+      r += card(110, 1040, 860, 120, `<div class="a" style="right:40px;top:28px;font:900 52px V;color:${INK}">${kt >= .3 ? '۳ 🧳' : ''}${kt > 0 && kt < 1 ? '▌' : ''}</div><div class="a" style="left:24px;top:18px;padding:10px 26px 18px;border-radius:30px;background:${kt >= 1 ? ACC : '#D9D3CA'};color:#fff;font:900 44px V">ارسال</div>`);
+      if (ksh > 0) r += chip(70, 1200, 'بفرست برای اونی که می‌گه «یه روز می‌رم» ↗', '#fff', INK, 44, ksh) + cursor(mix(980, 200, ex(pr(t, tc - .5, tc))), mix(1600, 1090, ex(pr(t, tc - .5, tc))), t, tc);
+      r += head('تو کدومی؟', pr(t, A, A + .4), 210);
+      return r;
+    }
+  }
+  ISSUES.push('unknown scene ' + s.type); return r;
+}
+// ===== REEL-062 set (Bale AI packs: 347k toman a month?) — scene types b_* =====
+// through-line object: the round price coin (the prompt's one accent object). It sits on the hook photo, becomes the
+// revenue counter's ring, the cheaper-pack selector, the week dial, the renew toggle knob and the lock.
+Object.assign(OPEN, {b_hook: 'riser', b_news: 'typing', b_price: 'pop', b_s1: 'tap', b_s2: 'click', b_s3: 'typing', b_priv: 'notify', b_ask: 'notify'});
+Object.assign(MOM, {
+  b_hook: b => [[W(b, 'دویست'), 'counter_tick'], [W(b, 'پول'), 'pop']],
+  b_news: b => [[W(b, 'چهارده'), 'counter_tick'], [b.a + 1.2, 'click'], [W(b, 'نصف'), 'tap']],
+  b_price: b => [[W(b, 'قیمت'), 'pop'], [W(b, 'سه'), 'notify']],
+  b_s1: b => [[W(b, 'هفته'), 'tap'], [W(b, 'چند'), 'counter_tick'], [W(b, 'ده'), 'notify']],
+  b_s2: b => [[W(b, 'ارزون‌تر'), 'click'], [W(b, 'ارتقا'), 'tap']],
+  b_s3: b => [[W(b, 'کار'), 'typing'], [W(b, 'تمدید'), 'click']],
+  b_priv: b => [[W(b, 'بانکی'), 'tap'], [W(b, 'هیچ'), 'notify']],
+  b_ask: b => [[W(b, 'چقدر'), 'tap'], [W(b, 'کامنت'), 'notify'], [W(b, 'بفرست'), 'pop']],
+});
+const coin = (cx, cy, r, txt, k = 1, fill = ACC, size = 0) => k <= 0 ? '' : `<div class="a" style="left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${fill};color:#fff;display:flex;align-items:center;justify-content:center;font:900 ${size || r * .42}px/1 V;box-shadow:0 20px 50px rgba(30,42,63,.28),inset 0 0 0 10px rgba(255,255,255,.25);transform:scale(${sp(k).toFixed(3)});white-space:nowrap">${txt}</div>`;
+const pulse = (cx, cy, r0, u, col = ACC) => { let s = ''; for (let i = 0; i < 3; i++) { const ph = ((u * .7 + i / 3) % 1); s += `<circle cx="${cx}" cy="${cy}" r="${r0 + 200 * ph}" fill="none" stroke="${col}" stroke-width="${8 * (1 - ph) + 1}" opacity="${(1 - ph).toFixed(2)}"/>`; } return `<svg class="a" style="left:0;top:0" width="1080" height="1920">${s}</svg>`; };
+const plate = (img, x, y, w, h, t, A, Bb, pos = '50% 50%', z0 = 1.04, z1 = 1.12) => card(x, y, w, h, `<img src="${U('el/' + img)}" style="width:100%;height:100%;object-fit:cover;object-position:${pos};transform:scale(${mix(z0, z1, pr(t, A, Bb)).toFixed(3)})">`);
+// REEL-062 ground: a receipt roll of monthly AI-pack lines scrolls behind every scene on a light graph grid, so the
+// cream page is never empty (the prompt's "something changes on every beat")
+const RCPT = ['بسته‌ی ماهانه ۳۴۷٬۰۰۰ ت', 'تمدید خودکار ✓', 'بسته‌ی ویژه ۸۳۷٬۰۰۰ ت', 'پرداخت موفق', 'سهمیه‌ی عکس', 'شارژ کیف پول', 'تمدید ماه بعد'];
+function btex(t) {
+  const off = (t * 40) % 50; let rows = '';
+  for (let i = 0; i < 42; i++) { const n = i + Math.floor(t * 40 / 50); rows += `<div style="height:50px;display:flex;gap:60px;justify-content:space-between"><span>${RCPT[n % RCPT.length]}</span><span>${fa(String(1400 + (n * 37) % 600))}</span><span>${RCPT[(n * 3 + 2) % RCPT.length]}</span></div>`; }
+  return `<div class="a" style="left:0;top:0;width:1080px;height:1920px;background-image:linear-gradient(rgba(30,42,63,.08) 2px,transparent 2px),linear-gradient(90deg,rgba(30,42,63,.08) 2px,transparent 2px);background-size:72px 72px"></div>` +
+    `<div class="a" style="left:30px;right:30px;top:${(-off).toFixed(1)}px;font:900 30px/50px V;color:rgba(30,42,63,.16);white-space:nowrap">${rows}</div>`;
+}
+function sceneB(b, t) {
+  const s = b.sc, A = b.a, Bb = b.b, u = t - A; let r = '';
+  r += btex(t);
+  const big = {b_news: '250', b_price: '347', b_s1: '7', b_s2: '2', b_s3: '?', b_priv: '✕', b_ask: '؟'}[s.type] || '';
+  if (big) r += `<div class="a" dir="ltr" style="left:${(-120 - 60 * pr(t, A, Bb)).toFixed(1)}px;top:${(1180 - 30 * pr(t, A, Bb)).toFixed(1)}px;font:900 460px/1 V;color:transparent;-webkit-text-stroke:4px rgba(226,114,91,.2)">${big}</div>`;
+  switch (s.type) {
+    case 'b_hook': {
+      // frame 0: headline from frame 0; a screen-filling 250bn counter on the coin ring already rolling; a small café
+      // photo card pushes in behind; the 347k price question chip slams on «سیصد»
+      const tq = W(b, 'پول'), n = counter(250, pr(t, -.6, Math.max(1.2, W(b, 'دویست') + .5))), z = 1.04 + .1 * pr(t, A, Bb);
+      r += card(560, 1040, 440, 520, `<img src="${U('el/b1.jpg')}" style="width:100%;height:100%;object-fit:cover;object-position:40% 55%;transform:scale(${z.toFixed(3)})">`, 'transform:rotate(4deg)');
+      const L = S.hook_lines || ['', '']; r += C(170, L[0], 104, INK) + C(310, L[1].replace(/\*([^*]+)\*/g, `<span style="display:inline-block;background:${ACC};color:#fff;padding:0 .2em .1em;border-radius:.18em">$1</span>`), 104, INK);
+      r += pulse(400, 830, 250, u) + coin(400, 830, 250, `<div style="text-align:center;line-height:1"><div style="font-size:150px">${fa(n)}</div><div style="font-size:52px;margin-top:14px">میلیارد تومن</div></div>`, 1, ACC, 150);
+      r += chip(110, 1150, '۶ ماه اول ۱۴۰۵', INK, '#fff', 52, pr(t, .3, .6));
+      r += chip(80, 1300, `تو هم ماهی ${fa(347)} هزار تومن؟`, '#fff', INK, 62, pr(t, tq - .1, tq + .25));
+      return r;
+    }
+    case 'b_news': {
+      const td = W(b, 'دیجیاتو'), tu = W(b, 'چهارده'), tp = A + 1.2, th = W(b, 'نصف'), nu = 13.9 * ex(pr(t, tu - .3, tu + .8)), kh = ex(pr(t, th - .2, th + .8));
+      r += card(90, 330, 900, 860, '', `transform:scale(${sp(pr(t, A, A + .5)).toFixed(3)});transform-origin:540px 700px`);
+      r += chip(140, 370, 'دیجیاتو – ۲۱ آبان', INK, '#fff', 46, pr(t, td - .1, td + .25));
+      r += ring(300, 680, 150, '#fff', '', ACC) + `<div class="a" style="left:150px;top:610px;width:300px;text-align:center;font:900 110px/1 V;color:${ACC}">${fa(nu.toFixed(1)).replace('.', '٫')}</div><div class="a" style="left:150px;top:728px;width:300px;text-align:center;font:900 34px/1.2 V;color:${INK}">میلیون کاربر<br>ماهانه</div>`;
+      r += chip(500, 560, `+${fa('69,000')} بسته در شهریور`, '#EFE9E0', INK, 46, pr(t, tp - .1, tp + .25));
+      r += T(140, 910, 'سهم از کل درآمد عملیاتی ۱۴۰۴ شرکت', 38, '#7A8494') + `<div class="a" style="left:140px;top:980px;width:800px;height:60px;border-radius:30px;background:#EFE9E0"></div><div class="a" style="left:140px;top:980px;width:${(800 * .56 * kh).toFixed(0)}px;height:60px;border-radius:30px;background:${ACC}"></div>` + T(140, 1060, fa(Math.round(56 * kh)) + '٪', 80, ACC);
+      r += chip(560, 1070, 'بیشتر از نصف', ACC, '#fff', 52, pr(t, th - .1, th + .25));
+      r += head('چند نفر، چقدر؟', pr(t, A, A + .4), 200, 80);
+      return r;
+    }
+    case 'b_price': {
+      const t1 = W(b, 'دو'), t2 = W(b, 'قیمت'), t3 = W(b, 'سه'), k1 = pr(t, t1 - .15, t1 + .3), k2 = pr(t, t2 - .15, t2 + .3);
+      const pk = (x, price, sub, k, on) => k <= 0 ? '' : card(x, 420, 420, 620, `<div class="a" style="left:0;right:0;top:60px;text-align:center;font:900 46px V;color:#7A8494">بسته‌ی ماهانه</div><div class="a" style="left:0;right:0;top:170px;text-align:center;font:900 120px V;color:${on ? ACC : INK}">${fa(price)}</div><div class="a" style="left:0;right:0;top:320px;text-align:center;font:900 48px V;color:${INK}">هزار تومن</div><div class="a" style="left:30px;right:30px;top:430px;text-align:center;font:600 38px/1.4 V;color:#7A8494;white-space:normal">${sub}</div>`, `transform:scale(${sp(k).toFixed(3)});transform-origin:${x + 210}px 730px;${on ? 'outline:10px solid ' + ACC : ''}`);
+      r += pk(560, 347, 'پایه', k1, t > t3) + pk(100, 837, 'مدل‌های قوی‌تر + عکس بیشتر', k2, false);
+      if (t > t3 - .3) r += coin(770, 420, 70, '✓', pr(t, t3 - .2, t3 + .2), ACC, 64) + cursor(mix(980, 820, ex(pr(t, t3 - .6, t3))), mix(1500, 900, ex(pr(t, t3 - .6, t3))), t, t3);
+      r += chip(250, 1120, 'قبل از خرید: ۳ کار', INK, '#fff', 66, pr(t, t3 - .1, t3 + .25)) + head('چقدر می‌دی؟', pr(t, A, A + .4), 220);
+      return r;
+    }
+    case 'b_s1': {
+      const th = W(b, 'هفته'), tc = W(b, 'چند'), uses = [3, 0, 5, 1, 0, 2, 4], days = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+      r += coin(170, 300, 90, fa(1), pr(t, A - .05, A + .3), ACC, 100);
+      r += card(90, 460, 900, 640, days.map((d, i) => { const k = pr(t, th - .2 + i * .18, th + .1 + i * .18), h = 60 * uses[i] * ex(k); return `<div class="a" style="left:${70 + i * 115}px;top:${470 - h}px;width:80px;height:${h.toFixed(0)}px;border-radius:16px 16px 0 0;background:${uses[i] ? ACC : '#EFE9E0'}"></div><div class="a" style="left:${70 + i * 115}px;top:500px;width:80px;text-align:center;font:900 44px V;color:#7A8494">${d}</div>`; }).join('') + `<div class="a" style="left:60px;right:60px;top:470px;height:4px;background:#E4DED5"></div>`);
+      const tot = counter(15, pr(t, tc - .2, tc + .8));
+      const t10 = W(b, 'ده'); r += chip(560, 1150, `این هفته: ${fa(tot)} بار`, INK, '#fff', 60, pr(t, tc - .1, tc + .2)) + chip(110, 1150, 'مثال', '#EFE9E0', '#7A8494', 46, pr(t, A + .3, A + .6)) + chip(200, 370, 'کمتر از ۱۰ بار؟ شاید لازمش نداری', ACC, '#fff', 50, pr(t, t10 - .1, t10 + .25)) + `<div class="a" style="left:150px;right:150px;top:${(930 - 60 * 10 / 5).toFixed(0)}px;border-top:6px dashed ${ACC};opacity:${pr(t, t10 - .1, t10 + .2)}"></div>`;
+      r += head('یه هفته بشمار', pr(t, A, A + .4), 240, 92);
+      return r;
+    }
+    case 'b_s2': {
+      const tc = W(b, 'ارزون‌تر'), tg = W(b, 'ارتقا') - .2, ti = W(b, 'ارتقا') + .3, on = ex(pr(t, tc, tc + .35));
+      r += coin(170, 300, 90, fa(2), pr(t, A - .05, A + .3), ACC, 100);
+      r += card(90, 460, 900, 300, toggle(50, 60, on, 'بسته‌ی ارزون‌تر اول') + T(50, 190, `${fa(347)} هزار تومن – کم آوردی؟ ارتقا`, 44, ACC));
+      r += card(90, 800, 900, 420, T(50, 40, 'گرون‌تره بیشتر برای:', 46, '#7A8494') + [['🧠 مدل‌های قوی‌تر', tg], ['🖼 عکس‌سازی بیشتر', ti]].map(([c, tq], i) => `<div class="a" style="left:50px;top:${130 + i * 120}px;padding:10px 30px 18px;border-radius:30px;background:#EFE9E0;font:900 52px V;color:${INK};transform:scale(${sp(pr(t, tq - .1, tq + .25)).toFixed(3)});opacity:${cl(pr(t, tq - .1, tq + .2) * 5).toFixed(2)}">${c}</div>`).join(''));
+      r += cursor(mix(980, 300, ex(pr(t, tc - .6, tc))), mix(1500, 600, ex(pr(t, tc - .6, tc))), t, tc) + head('اول ارزون‌تر', pr(t, A, A + .4), 240, 92);
+      return r;
+    }
+    case 'b_s3': {
+      const tk = W(b, 'کار'), tf = W(b, 'کار') + 1.1, tr = W(b, 'تمدید'), q = 'این قرارداد رو خلاصه کن و ریسک‌هاش رو بگو', kq = pr(t, tk - .2, tk + 1.4), off = 1 - ex(pr(t, tr, tr + .35));
+      r += coin(170, 300, 90, fa(3), pr(t, A - .05, A + .3), ACC, 100);
+      r += card(90, 440, 900, 500, `<div class="a" style="right:40px;top:40px;max-width:760px;padding:24px 34px 34px;border-radius:36px 36px 10px 36px;background:${ACC};color:#fff;font:900 52px/1.4 V;white-space:normal">${q.slice(0, Math.round(q.length * cl(kq)))}${kq < 1 ? '▌' : ''}</div>` +
+        `<div class="a" style="left:40px;top:300px;padding:18px 30px 28px;border-radius:30px;background:#EFE9E0;font:900 46px V;color:#7A8494;opacity:${(1 - .5 * pr(t, tf, tf + .3)).toFixed(2)}">«یه شعر درباره‌ی گربه بگو»${t > tf ? `<div style="position:absolute;left:20px;right:20px;top:50%;height:8px;background:#E5322D;transform:scaleX(${ex(pr(t, tf, tf + .3)).toFixed(3)});transform-origin:100% 50%"></div>` : ''}</div>`);
+      r += card(90, 990, 900, 180, toggle(50, 45, off, 'تمدید خودکار'));
+      r += cursor(mix(980, 230, ex(pr(t, tr - .6, tr))), mix(1500, 1090, ex(pr(t, tr - .6, tr))), t, tr) + head('سؤال کار خودت', pr(t, A, A + .4), 240, 92);
+      return r;
+    }
+    case 'b_priv': {
+      const tb2 = W(b, 'بانکی'), th = W(b, 'هیچ');
+      const fields = [['شماره کارت', '۶۰۳۷ •••• •••• ••••'], ['رمز دوم', '••••••'], ['کد ملی', '••••••••••']];
+      r += card(90, 380, 900, 620, fields.map((f, i) => { const k = pr(t, tb2 - .3 + i * .25, tb2 + i * .25); return `<div class="a" style="left:50px;right:50px;top:${50 + i * 180}px;height:140px;border-radius:30px;background:#EFE9E0;opacity:${cl(k * 4).toFixed(2)}"><div style="position:absolute;right:30px;top:20px;font:900 38px V;color:#7A8494">${f[0]}</div><div dir="ltr" style="position:absolute;left:30px;top:70px;font:900 46px V;color:${INK}">${f[1]}</div></div>`; }).join(''));
+      if (t > th - .1) r += `<div class="a" style="left:300px;top:560px;padding:14px 46px 26px;border:12px solid #E5322D;border-radius:24px;color:#E5322D;font:900 110px V;background:rgba(255,255,255,.9);transform:rotate(-7deg) scale(${mix(1.8, 1, ex(pr(t, th - .1, th + .25))).toFixed(3)})">ننویس</div>`;
+      r += coin(840, 1150, 100, '🔒', pr(t, A + .2, A + .5), INK, 90) + chip(110, 1110, 'تو هیچ چت‌باتی', ACC, '#fff', 60, pr(t, th, th + .3)) + head('اطلاعات حساس؟', pr(t, A, A + .4), 220, 92);
+      return r;
+    }
+    case 'b_ask': {
+      const tq = W(b, 'چقدر'), tc = W(b, 'کامنت'), ts = W(b, 'بفرست'), ky = pr(t, tc + .1, tc + 1.1);
+      r += pulse(540, 440, 120, u) + coin(540, 440, 120, '؟', pr(t, A, A + .4), ACC, 120);
+      [['۳۴۷ هزار', 0], ['۸۳۷ هزار', .3], ['هیچی، مجانی', .6]].forEach(([c, d], i) => { r += chip(150 + (i % 2) * 60, 640 + i * 130, c, '#fff', INK, 62, pr(t, tq - .1 + d, tq + .2 + d)); });
+      r += card(110, 1060, 860, 120, `<div class="a" style="right:40px;top:30px;font:900 50px V;color:${INK}">${'من ماهی ۳۴۷ می‌دم'.slice(0, Math.round(17 * cl(ky)))}${ky > 0 && ky < 1 ? '▌' : ''}</div><div class="a" style="left:24px;top:18px;padding:10px 26px 18px;border-radius:30px;background:${ky >= 1 ? ACC : '#D9D3CA'};color:#fff;font:900 44px V">ارسال</div>`);
+      r += chip(90, 1220, 'بفرست برای کسی که تازه بسته خریده ↗', INK, '#fff', 46, pr(t, ts - .1, ts + .25)) + head('تو چقدر می‌دی؟', pr(t, A, A + .4), 220);
+      return r;
+    }
+  }
+  return null;
+}
+
+// ===== prompt 207 engine, set x (REEL-090: phone prices, memory +400%) =====
+// CHAOS → CONTROL → CLARITY. Through-line object: one warm-gold memory chip. It glints in the dark (hook), slides from the
+// phone card into the AI server rack, rides the price line, becomes the storage bar's fill, the 256 GB selector and the send dot.
+Object.assign(OPEN, {x_hook: 'shimmer', x_ai: 'sweep_soft', x_far: 'counter_tick', x_keep: 'tap', x_buy: 'click', x_ask: 'notify'});
+Object.assign(MOM, {
+  x_hook: b => [[W(b, '۴۰۰'), 'counter_tick'], [W(b, 'می‌خوای'), 'pop']],
+  x_ai: b => [[W(b, 'Micron'), 'click'], [W(b, 'هوش'), 'glass_ping']],
+  x_far: b => [[W(b, 'هنوز'), 'tap']],
+  x_keep: b => [[W(b, 'خالی'), 'click'], [W(b, 'باتری'), 'tap'], [W(b, 'نگهش'), 'pop']],
+  x_buy: b => [[W(b, 'کافی'), 'tap'], [W(b, 'اضافه'), 'click']],
+  x_ask: b => [[W(b, 'ارزون'), 'typing']],
+});
+const G = '#e8b84b', GH = '#f5d07a', NV = '#0c0f1a', SF = '#131722', SF2 = '#1a2032', TX = '#e8eaf2', MU = '#8b93b5', POS = '#34d399', NEG = '#f87171';
+const xcard = (x, y, w, h, inner = '', k = 1, st = '') => k <= 0 ? '' : `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:40px;background:${SF};border:2px solid #232a40;box-shadow:0 30px 70px rgba(0,0,0,.45);overflow:hidden;opacity:${cl(k * 2).toFixed(2)};transform:translateY(${(40 * (1 - ex(k))).toFixed(1)}px) scale(${mix(.96, 1, ex(k)).toFixed(3)});${st}">${inner}</div>`;
+const xchip = (x, y, s, k, gold = false, size = 46, ltr = false) => k <= 0 ? '' : `<div class="a" ${ltr ? 'dir="ltr"' : ''} style="left:${x}px;top:${y}px;padding:${size * .2}px ${size * .5}px ${size * .32}px;border-radius:${size}px;background:${gold ? G : SF2};color:${gold ? NV : TX};font:900 ${size}px V;border:2px solid ${gold ? GH : '#2a3250'};opacity:${cl(k * 2).toFixed(2)};transform:translateY(${(24 * (1 - ex(k))).toFixed(1)}px)">${s}</div>`;
+const chipX = (cx, cy, s, k = 1, label = '') => `<div class="a" style="left:${cx - s / 2}px;top:${cy - s * .7 / 2}px;width:${s}px;height:${s * .7}px;border-radius:${s * .08}px;background:linear-gradient(135deg,${GH},${G} 45%,#9b6d18);box-shadow:0 0 ${(40 * k).toFixed(0)}px rgba(232,184,75,${(.45 * k).toFixed(2)});opacity:${cl(k * 2).toFixed(2)};display:flex;align-items:center;justify-content:center;font:900 ${s * .16}px V;color:${NV}">${label}${[...Array(6)].map((_, i) => `<span style="position:absolute;left:${-s * .08}px;top:${s * .7 * (i + .5) / 6 - 3}px;width:${s * .08}px;height:6px;background:${G}"></span><span style="position:absolute;right:${-s * .08}px;top:${s * .7 * (i + .5) / 6 - 3}px;width:${s * .08}px;height:6px;background:${G}"></span>`).join('')}</div>`;
+const xlogo = (x, y, h, k = 1) => k <= 0 ? '' : `<div class="a" style="left:${x}px;top:${y}px;padding:14px 22px;border-radius:24px;background:#fff;opacity:${cl(k * 2).toFixed(2)}"><img src="${U('el/xiaomi.png')}" style="height:${h}px;display:block"></div>`;
+function xground(t) {
+  let si = 0; (window.SCENES || []).forEach((x, i) => { if (t >= x.t0) si = i; }); const TN = ['#1b2440', '#3d2b5a', '#104050', '#55391a'][si % 4];
+  // a dark ledger that never stops: faint gold grid + rows of memory/price entries scrolling (the prompt's "ink, precision")
+  const off = (t * 46) % 60; let rows = '';
+  const RX = ['DRAM  +400%', 'NAND  ↑', '128 GB', '256 GB', 'LPDDR', 'UFS', 'price ↑', 'Q4 2026'];
+  for (let i = 0; i < 36; i++) { const n = i + Math.floor(t * 46 / 60); rows += `<div style="height:60px;display:flex;justify-content:space-between"><span>${RX[n % RX.length]}</span><span>${(1000 + (n * 137) % 9000)}</span><span>${RX[(n * 3 + 1) % RX.length]}</span></div>`; }
+  return `<div class="a" style="left:0;top:0;width:1080px;height:1920px;background:radial-gradient(1100px 900px at ${[540, 300, 780, 540][si % 4]}px ${[760, 600, 900, 1100][si % 4]}px,${TN},${NV})"></div>` +
+    `<div class="a" style="left:0;top:0;width:1080px;height:1920px;background-image:linear-gradient(rgba(232,184,75,.09) 2px,transparent 2px),linear-gradient(90deg,rgba(232,184,75,.09) 2px,transparent 2px);background-size:90px 90px;background-position:0 ${(t * 30 % 90).toFixed(1)}px"></div>` +
+    `<div class="a" dir="ltr" style="left:40px;right:40px;top:${(-off).toFixed(1)}px;font:900 36px/60px V;color:rgba(232,184,75,.26);white-space:nowrap">${rows}</div>`;
+}
+
+const xphone = (x, y, w, inner, k = 1) => k <= 0 ? '' : `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${w * 2}px;border-radius:${w * .16}px;background:#0a0d17;border:10px solid #2a3250;box-shadow:0 40px 90px rgba(0,0,0,.6);overflow:hidden;opacity:${cl(k * 2).toFixed(2)}">${inner}</div>`;
+function sceneX(b, t) {
+  const s = b.sc, A = b.a, Bb = b.b, u = t - A; let r = xground(t);
+  switch (s.type) {
+    case 'x_hook': {
+      const t4 = W(b, '۴۰۰'), tq = W(b, 'می‌خوای'), L = S.hook_lines || ['', ''];
+      const pts = [...Array(30)].map((_, i) => `${(i * 18).toFixed(0)},${(300 - 40 * Math.sin(i * .5) * .3 - i * i * .28 * (.55 + .45 * ex(pr(t, 0, 1.2)))).toFixed(0)}`).join(' ');
+      r += C(160, L[0], 58, TX, 'white-space:nowrap') + C(250, L[1].replace(/\*([^*]+)\*/g, `<span style="color:${G}">$1</span>`).replace(/\*/g, ''), 72, TX, 'white-space:nowrap');
+      r += xphone(110, 470, 380, `<div style="position:absolute;left:30px;top:40px;font:900 40px V;color:${MU}">قیمتِ گوشی</div><svg style="position:absolute;left:20px;top:200px" width="560" height="340"><polyline points="${pts}" fill="none" stroke="${G}" stroke-width="10" stroke-linecap="round"/></svg><div style="position:absolute;left:30px;bottom:80px;font:900 120px V;color:${G}">↑</div>`);
+      r += xcard(560, 520, 420, 420, chipX(210, 170, 220, .6 + .4 * Math.abs(Math.sin(t * 2))) + `<div style="position:absolute;left:0;right:0;top:300px;text-align:center;font:900 76px V;color:${G}" dir="ltr">+${fa(400)}%</div>`, 1);
+      r += C(960, 'حافظه — امسال', 44, MU) + xlogo(840, 1150, 70, pr(t, .2, .6)) + xchip(110, 1060, 'به گفته‌ی رئیسِ گوشیِ شیائومی', pr(t, .3, .7), false, 40);
+      r += xchip(270, 1240, 'گوشی می‌خوای؟ 👇', pr(t, tq - .1, tq + .3), true, 60);
+      return r;
+    }
+    case 'x_ai': {
+      const tm = W(b, 'Micron'), th = W(b, 'هوش'), km = ex(pr(t, tm, th + .3));
+      r += xphone(90, 420, 300, `<div style="position:absolute;left:0;right:0;top:40px;text-align:center;font:900 38px V;color:${MU}">گوشی</div>`) +
+        xcard(610, 380, 380, 760, [...Array(6)].map((_, i) => `<div style="position:absolute;left:30px;right:30px;top:${60 + i * 110}px;height:80px;border-radius:14px;background:${SF2};border:2px solid #2a3250"><span style="position:absolute;right:20px;top:30px;width:14px;height:14px;border-radius:50%;background:${i * .17 < km ? POS : '#2a3250'}"></span></div>`).join(''), pr(t, A, A + .4));
+      r += chipX(mix(240, 800, km), mix(700, 600, km) - 120 * Math.sin(Math.PI * km), 150, 1);
+      r += C(250, 'حافظه کجا می‌ره؟', 80, TX) + xchip(330, 1170, 'سرورهای هوش مصنوعی', pr(t, th - .1, th + .3), true, 46) + xchip(110, 1170, 'Micron', pr(t, tm - .1, tm + .3), false, 50, true) +
+        xchip(110, 1300, 'XenoSpectrum — 3 Dec', pr(t, A + .6, A + 1), false, 34, true);
+      return r;
+    }
+    case 'x_far': {
+      const th = W(b, 'هنوز'), k = ex(pr(t, A, Bb)), W2 = 860;
+      const pts = [...Array(41)].map((_, i) => `${(i / 40 * W2 * (.5 + .5 * k)).toFixed(0)},${(520 - Math.pow(i / 40, 1.6) * 460 * (.5 + .5 * k)).toFixed(0)}`).join(' ');
+      r += xcard(110, 380, 860, 700, `<svg style="position:absolute;left:0;top:80px" width="${W2}" height="560"><polyline points="${pts}" fill="none" stroke="${G}" stroke-width="12" stroke-linecap="round"/></svg><div style="position:absolute;left:30px;top:24px;font:900 40px V;color:${MU}">قیمتِ حافظه</div>`, pr(t, A, A + .4));
+      r += xchip(160, 1130, '«هنوز تموم نشده»', pr(t, th - .1, th + .3), true, 70) + xlogo(700, 1140, 60, pr(t, A + .3, A + .7)) + xchip(160, 1290, 'Beebom — 7 Dec', pr(t, A + .5, A + .9), false, 34, true) + C(250, 'تا کِی؟', 84, TX);
+      return r;
+    }
+    case 'x_keep': {
+      const tc = W(b, 'خالی'), tb = W(b, 'باتری'), tn = W(b, 'نگهش'), used = mix(.92, .58, ex(pr(t, tc, tc + 1))), on = ex(pr(t, tn, tn + .3));
+      r += xchip(120, 260, 'پیشنهادِ ما', pr(t, A, A + .3), true, 52) + C(380, 'گوشیت سالمه؟', 84, TX);
+      r += xcard(110, 520, 860, 230, `<div style="position:absolute;right:40px;top:30px;font:900 44px V;color:${TX}">حافظه</div><div style="position:absolute;left:40px;right:40px;top:120px;height:56px;border-radius:28px;background:${SF2}"><div style="height:100%;width:${(100 * used).toFixed(1)}%;border-radius:28px;background:${G}"></div></div>`, pr(t, A + .1, A + .5));
+      r += xcard(110, 790, 860, 200, `<div style="position:absolute;right:40px;top:60px;font:900 50px V;color:${TX}">باتری</div><div style="position:absolute;left:60px;top:55px;width:200px;height:90px;border:8px solid ${TX};border-radius:18px"><div style="margin:8px;height:58px;width:${(156 * (.4 + .5 * ex(pr(t, tb, tb + .8)))).toFixed(0)}px;border-radius:8px;background:${POS}"></div></div>`, pr(t, tb - .2, tb + .2));
+      r += xcard(110, 1030, 860, 170, toggle(60, 40, on, '<span style="color:' + TX + '">نگهش دار</span>'), pr(t, tn - .3, tn));
+      r += cursor(mix(980, 820, ex(pr(t, tc - .6, tc))), mix(1500, 700, ex(pr(t, tc - .6, tc))), t, tc);
+      return r;
+    }
+    case 'x_buy': {
+      const tk = W(b, 'کافی'), ta = W(b, 'اضافه'), sel = ex(pr(t, tk, tk + .3));
+      r += C(280, 'باید بخری؟', 84, TX);
+      r += ['۱۲۸ گیگ', '۲۵۶ گیگ'].map((g, i) => xcard(110 + i * 450, 470, 410, 300, `<div style="position:absolute;left:0;right:0;top:100px;text-align:center;font:900 70px V;color:${i && sel > .5 ? NV : TX}">${g}</div>`, pr(t, A + .1 + i * .15, A + .5 + i * .15), i && sel > .5 ? `background:${G};border-color:${GH}` : '')).join('');
+      r += cursor(mix(980, 760, ex(pr(t, tk - .6, tk))), mix(1500, 640, ex(pr(t, tk - .6, tk))), t, tk);
+      r += xcard(110, 830, 860, 260, `<div style="position:absolute;left:60px;top:60px;font:900 120px V;color:${G}">🔒</div><div style="position:absolute;right:50px;top:80px;font:900 56px V;color:${TX}">بعداً اضافه نمی‌شه</div>`, pr(t, ta - .3, ta + .1));
+      r += xchip(120, 1150, 'پیشنهادِ ما — توصیه‌ی خرید نیست', pr(t, A + .4, A + .8), false, 40);
+      return r;
+    }
+    case 'x_ask': {
+      const tq = W(b, 'ارزون'), msg = 'منتظری گوشی ارزون بشه؟ اینو ببین', kq = pr(t, A + .2, tq + .6);
+      r += C(300, 'بفرست براش', 88, TX) + xcard(110, 520, 860, 200, `<div style="position:absolute;right:40px;top:60px;font:900 50px V;color:${TX}">${msg.slice(0, Math.round(msg.length * kq))}${kq < 1 ? '▌' : ''}</div>`, pr(t, A, A + .3));
+      r += pulse(540, 980, 110, u, G) + `<div class="a" style="left:430px;top:870px;width:220px;height:220px;border-radius:50%;background:${G};color:${NV};font:900 60px/220px V;text-align:center">ارسال</div>`;
+      return r;
+    }
+  }
+  return null;
+}
+
+function endCard(u) {
+  const k = ex(pr(u, 0, .5)), q = (S.end_text || '').replace(/\*([^*]+)\*/g, `<span style="color:${ACC}">$1</span>`);
+  let pul = ''; for (let i = 0; i < 3; i++) { const ph = ((u * .7 + i / 3) % 1); pul += `<circle cx="540" cy="620" r="${160 + 220 * ph}" fill="none" stroke="${ACC}" stroke-width="${8 * (1 - ph) + 1}" opacity="${(1 - ph).toFixed(2)}"/>`; }
+  return `<svg class="a" style="left:0;top:0" width="1080" height="1920">${pul}</svg>` + (S.set === 'x' ? `<div class="a" style="left:${(540 - 130 * k).toFixed(0)}px;top:${(620 - 70 * k).toFixed(0)}px;width:${(260 * k).toFixed(0)}px;height:${(140 * k).toFixed(0)}px;border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center"><img src="${U('el/xiaomi.png')}" style="height:${(90 * k).toFixed(0)}px"></div>` : photoRing(S.end_img || 'h6.jpg', 540, 620, mix(60, 170, k), 1.1, '45% 30%')) +
+    C(860, (S.brand || ''), 96, INK, `direction:ltr;opacity:${pr(u, .1, .5)}`) + C(1000, q, 84, INK, `opacity:${pr(u, .3, .7)}`) +
+    C(1140, S.end_sub || '', 56, ACC, `direction:ltr;opacity:${pr(u, .5, .9)}`) + C(1250, (S.handle || '').replace('@', '').toUpperCase(), 44, '#7A8494', `direction:ltr;letter-spacing:4px;opacity:${pr(u, .7, 1)}`) + (S.end_chips || ['۱ رفتم', '۲ موندم', '۳ نیمه‌رفته']).map((c, i) => chip(S.end_chips ? 220 : 110 + i * 300, S.end_chips ? 1330 + i * 110 : 1330, c, S.set === 'x' ? '#1a2032' : '#fff', INK, 50, pr(u, .8 + i * .2, 1.1 + i * .2))).join('');
+}
+function seek(t) {
+  if (!B.length) return;
+  let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
+  const b = B[bi], endOn = t >= TL.end_start;
+  // camera: 1.0 → 1.04 across a scene, starting at the zoom the last one ended on; small kick on every idea
+  let si = 0, sc = (window.SCENES || [])[0] || {t0: 0, t1: 1}; (window.SCENES || []).forEach((x, i) => { if (t >= x.t0) { si = i; sc = x; } });
+  // camera keys: every idea (scene moment) is its own shot — a hard punch to a new zoom and framing (cuts on the beat)
+  const PZ = [0, .07, .03, .1], OX = [540, 480, 600, 540], OY = [800, 720, 880, 680], k4 = si % 4;
+  const z = S.set === 'x' ? 1 + [0, .15, .07, .21][k4] + .02 * pr(t, sc.t0, sc.t1) : (b.sc.type === 'hook' ? 1 : 1.06) + PZ[k4] + .03 * pr(t, sc.t0, sc.t1) + Math.exp(-10 * (t - sc.t0)) * .025;
+  $('cam').style.transformOrigin = `${OX[k4]}px ${OY[k4]}px`;
+  $('root').style.background = S.set === 'x' ? '#0c0f1a' : ['#F3EEE7', '#E8DCCD', '#DDE7E4', '#EFE3E0'][k4];
+  $('cam').style.transform = `scale(${z.toFixed(4)})`;
+  // scene entry: the next scene is revealed by a circular mask growing from the through-line circle (never a crossfade)
+  let h = endOn ? endCard(t - TL.end_start) : scene(b, t);
+  if (!endOn && b.i > 0 && t < b.a + .45) { const k = ex(pr(t, b.a, b.a + .45)); h = scene(B[b.i - 1], t) + `<div class="a" style="left:0;top:0;width:1080px;height:1920px;background:${S.set === 'x' ? '#0c0f1a' : ['#F3EEE7', '#E8DCCD', '#DDE7E4', '#EFE3E0'][si % 4]};clip-path:circle(${(30 + 1300 * k).toFixed(0)}px at 540px 760px)">${h}</div>`; }
+  const st = $('stage'); if (st._h !== h) { st._h = h; st.innerHTML = h; }
+  caption(b, t, endOn);
+}
+function caption(b, t, endOn) {
+  const sub = $('sub');
+  if (endOn || t > b.L.end + .3 || (b.i === 0)) { if (sub._k) { sub.innerHTML = ''; sub._k = null; } return; }
+  let j = 0; for (let q = 0; q < b.words.length; q++) if (t >= b.wt(q) - .04) j = q;
+  const c0 = Math.floor(j / 4) * 4, ch = b.words.slice(c0, c0 + 4), key = b.bt.id + c0;
+  if (sub._k !== key) { sub._k = key; const lat = w => /^[A-Za-z0-9+$\-]+$/.test(w.w); const gs = [];
+    ch.forEach((w, q) => { const g = gs[gs.length - 1]; if (g && lat(w) && g.l) { g.w += ' ' + w.w; g.k = g.k || w.k; } else gs.push({w: w.w, k: w.k, i: q, l: lat(w)}); });
+    sub.innerHTML = `<span class="pill">${gs.map(g => `<span class="w" data-i="${g.i}" ${g.l ? 'dir="ltr"' : ''} style="${g.k ? 'color:' + ACC : ''}">${g.w}</span>`).join(' ')}</span>`; }
+  sub.querySelectorAll('.w').forEach(el => { const tw = b.wt(c0 + +el.dataset.i), k = ex(pr(t, tw - .05, tw + .2)); el.style.opacity = .35 + .65 * k; });
+}
+window.seek = seek;
+</script>
+</body>
+</html>
