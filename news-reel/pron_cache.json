@@ -1048,5 +1048,19 @@
   "score": 1,
   "voice": "sfhAAJOJsezV06RnSptt",
   "date": "2026-12-05"
+ },
+ "Account": {
+  "mode": "A",
+  "spoken": "Account",
+  "score": 1,
+  "voice": "4Uw730VKF274NsJJmpdv",
+  "date": "2026-12-10"
+ },
+ "Scam Alert": {
+  "mode": "A",
+  "spoken": "Scam Alert",
+  "score": 1,
+  "voice": "4Uw730VKF274NsJJmpdv",
+  "date": "2026-12-10"
  }
 }
