@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro — orange dot motion system (prompt 145)</title>
+<!-- Skill motion-graphy-2026, prompt 145 "Orange dot motion system" (UI), built as its own engine (2026-12-01, REEL-077).
+     Look from the prompt: a 2D motion design film on a warm off-white canvas and near-black grounds, bold typography and
+     ONE vivid orange accent. The orange dot connects every scene: it starts in the UI (a countdown dot / a toggle a cursor
+     clicks), becomes the dot inside a word, traces a spring graph, grows into a circle that fills the frame, a black
+     rounded square rotates inside it and stretches into a pill, words orbit the dot, a halftone field flips to black for
+     the final card, and the dot returns so the end matches the start. Sharp controlled motion, small spring overshoots,
+     no dead time. Banned (from the prompt): stock footage, gradients, glows, particle bursts, random transitions,
+     motion not connected to an element already on screen.
+     Page: 1080x1920 (9:16 instead of 16:9), Persian narration (eleven_v4) with a word-by-word caption, music bed.
+     Data: story.json beats[{id, text, scene{type: od_*, words, extra_hits}}], hook_lines, end_steps, end_text, end_sub.
+     Pure seek(t): every style is computed from t; the dot uses one closed-form spring. -->
+<style>
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-600-normal.woff2); }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --bg: #F4F1EA; --ink: #111111; --acc: #FF5B1F; --red: #E5322D; --green: #1F9D55; --blk: #111111; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  #root { position: absolute; inset: 0; overflow: hidden; background: var(--bg); font-family: V; font-weight: 900; color: var(--ink); }
+  #cam { position: absolute; inset: 0; transform-origin: 540px 900px; }
+  #stage { position: absolute; inset: 0; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; line-height: 1.08; white-space: nowrap; }
+  .card { position: absolute; overflow: hidden; border-radius: 28px; background: #ddd; box-shadow: 0 18px 50px rgba(0,0,0,.18); }
+  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #sub { position: absolute; left: 60px; right: 60px; top: 1470px; height: 140px; display: flex; align-items: center; justify-content: center; }
+  #sub .pill { padding: 10px 34px 18px; border-radius: 20px; font: 900 58px/1.3 V; white-space: nowrap; background: #fff; color: #111; box-shadow: 0 0 0 4px #111; }
+  #sub .w { display: inline-block; margin: 0 .13em; }
+</style>
+</head>
+<body>
+<div id="root"><div id="cam"><div id="stage"></div></div><div id="sub"></div></div>
+<script src="/logo-motion/node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), DIR = Q.get('dir') || '/work/story/';
+const U = s => s.startsWith('/') ? s : DIR + s, $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, pr = (t, a, b) => cl((t - a) / (b - a));
+const ex = k => 1 - Math.pow(2, -10 * cl(k)), io = gsap.parseEase('power3.inOut'), back = gsap.parseEase('back.out(1.4)');
+const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace(/\./g, '٫');
+const ISSUES = [];
+let S, TL, B = [], END = 50;
+const IMG = n => U('raw/' + (n.includes('.') ? n : n + '.png'));
+
+// a photo card: (x, y, w, h), k = entrance 0..1 (grows from 70 % with a clip reveal), z = zoom inside, o = origin
+function card(n, x, y, w, h, k, z = 1, o = '50% 50%', rot = 0) {
+  h = Math.max(h, 1880 - y);
+  const e = ex(k), s = mix(.88, 1, e), clip = (1 - e) * 45;
+  return `<div class="card" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${rot}deg) scale(${s.toFixed(3)});clip-path:inset(${(clip / 2).toFixed(1)}% 0 ${(clip / 2).toFixed(1)}% 0 round 28px)"><img src="${IMG(n)}" style="transform:scale(${z.toFixed(3)});transform-origin:${o}"></div>`;
+}
+// big type that morphs in: each line slides up from a mask; accent words in *stars* get the orange block
+function big(lines, y, size, k, col = 'var(--ink)', ltr = false) {
+  return lines.map((ln, i) => { const kk = ex(cl(k * 1.4 - i * .25)), html = ln.replace(/\*([^*]+)\*/g, '<span style="background:var(--acc);color:#fff;padding:0 .14em .04em;border-radius:.12em">$1</span>');
+    return `<div class="t" ${ltr ? 'dir="ltr"' : ''} style="top:${y + i * size * 1.12}px;height:${size * 1.15}px;overflow:hidden;font-size:${size}px;color:${col}"><div style="transform:translateY(${((1 - kk) * 110).toFixed(1)}%)">${html}</div></div>`; }).join('');
+}
+// painted marks (stroke draws on)
+const svg = inner => `<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="position:absolute;left:0;top:0;overflow:visible">${inner}</svg>`;
+const stroke = (d, k, col = 'var(--acc)', w = 14) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - ex(k)).toFixed(3)}"/>`;
+const ring = (cx, cy, rx, ry, k, col) => stroke(`M ${cx + rx} ${cy} A ${rx} ${ry} 0 1 1 ${cx + rx - 1} ${cy - 8}`, k, col, 12);
+const arrow = (x1, y1, x2, y2, k, col = 'var(--acc)') => stroke(`M ${x1} ${y1} Q ${(x1 + x2) / 2 + 60} ${(y1 + y2) / 2 - 80} ${x2} ${y2}`, k, col, 12) + (k > .7 ? `<path d="M ${x2 - 30} ${y2 - 10} L ${x2} ${y2} L ${x2 - 6} ${y2 - 32}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round"/>` : '');
+// the brand's own mark, animated: spins in, breathes, never redrawn
+function mark(file, x, y, size, k, spin = 0) {
+  const e = back(cl(k));
+  return `<img src="${U('el/' + file)}" style="position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;transform:rotate(${((1 - e) * -120 + spin).toFixed(1)}deg) scale(${e.toFixed(3)});opacity:${cl(k * 3).toFixed(2)}">`;
+}
+const chip = (x, y, html, bg, col, size, k, ltr) => `<div ${ltr ? 'dir="ltr"' : ''} style="position:absolute;left:${x}px;top:${y}px;padding:${size * .18}px ${size * .45}px ${size * .28}px;border-radius:${size * .3}px;background:${bg};color:${col};font:900 ${size}px V;white-space:nowrap;transform:scale(${back(cl(k)).toFixed(3)});opacity:${cl(k * 3)}">${html}</div>`;
+
+window.ready = (async () => {
+  S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json();
+  END = TL.total; if (S.acc) document.documentElement.style.setProperty('--acc', S.acc);
+  const shown = t => t.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').trim().split(/\s+/);
+  for (const bt of S.beats) {
+    const L = TL.lines[bt.id]; if (!L) { ISSUES.push('no timing for ' + bt.id); continue; }
+    const raw = shown(bt.text); let on = false;
+    const words = raw.map(w => { if (w.startsWith('*')) on = true; const k = on || /\*/.test(w); if (/\*[.…،؛!؟?]*$/.test(w)) on = false; return {w: w.replace(/\*/g, ''), k}; });
+    const wt = j => { const i = Math.round(cl(j / Math.max(1, words.length - 1)) * (L.words.length - 1)); return (L.words[i] || [L.start])[0]; };
+    const kis = words.map((w, i) => w.k && (i === 0 || !words[i - 1].k) ? i : -1).filter(i => i >= 0);
+    B.push({bt, sc: bt.scene || {}, L, words, wt, kt: kis.map(wt)});
+  }
+  B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start; });
+  const imgs = [...new Set(S.beats.map(b => (b.scene || {}).img).filter(Boolean))].map(IMG).concat((S.preload || ['claude.png', 'anthropic.png', 'openai.png']).map(f => U('el/' + f)));
+  await Promise.all(imgs.map(src => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = src; })));
+  await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'میلیارد Claude')));
+  window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
+  const SC = [];
+  for (const b of B) {
+    const pts = [b.a, ...b.kt.filter(h => h > b.a + .9 && h < b.b - .9)];
+    (b.sc.extra_hits || []).forEach(j => { const h = b.wt(j); if (h > b.a + .9 && h < b.b - .9) pts.push(h); });
+    const ps = [...new Set(pts.map(x => +x.toFixed(2)))].sort((p, q) => p - q);
+    ps.forEach((p, i) => SC.push({t0: p, t1: i + 1 < ps.length ? ps[i + 1] : b.b, type: b.sc.type, bg: b.bt.id + (i ? '.' + i : ''), sfx: i ? [[p, (S.sfx_hits || ['hit'])[SC.length % (S.sfx_hits || ['hit']).length], .35]] : [[p, (S.sfx_open || ['whoosh'])[b.i % (S.sfx_open || ['whoosh']).length], .3]]}));
+  }
+  SC.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .2, S.sfx_end || 'hit', .5]]});
+  window.SCENES = SC;
+  for (const s of SC) if (s.t1 - s.t0 > 3.2) ISSUES.push(`idea ${s.bg} holds ${(s.t1 - s.t0).toFixed(1)} s (> 3): add a hit`);
+  seek(0);
+})();
+
+function seek(t) {
+  if (!B.length) return;
+  let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
+  const endOn = t >= TL.end_start, b = B[bi];
+  let sc = (window.SCENES || [])[0] || {t0: 0, t1: 1}; (window.SCENES || []).forEach(s => { if (t >= s.t0) sc = s; });
+  // camera: a zoom on every idea (punch in, then a slow push), never still
+  const kick = Math.exp(-8 * (t - sc.t0)) * .06, push = .035 * io(pr(t, sc.t0, sc.t1)), si = (window.SCENES || []).indexOf(sc), alt = S.punch && si % 2 ? S.punch : 0;
+  $('cam').style.transform = `scale(${(1 + push + kick + alt).toFixed(4)})`;
+  const h = endOn ? endCard(t - TL.end_start) : scene(b, t, t - b.a);
+  const st = $('stage'); if (st._h !== h) { st._h = h; st.innerHTML = h; }
+  caption(b, t, endOn);
+}
+
+function caption(b, t, endOn) {
+  const sub = $('sub');
+  if (endOn || t > b.L.end + .3 || (b.i === 0 && (t < 2 || S.hook_nocap))) { if (sub._k) { sub.innerHTML = ''; sub._k = null; } return; }
+  let j = 0; for (let q = 0; q < b.words.length; q++) if (t >= b.wt(q) - .04) j = q;
+  const c0 = Math.floor(j / 4) * 4, ch = b.words.slice(c0, c0 + 4), key = b.bt.id + c0;
+  if (sub._k !== key) { sub._k = key; const lat = w => /^[A-Za-z0-9.\-]+[،,.!?؟…؛]*$/.test(w.w); const gs = [];
+    ch.forEach((w, q) => { const g = gs[gs.length - 1]; if (g && lat(w) && g.l) { g.w += ' ' + w.w; g.k = g.k || w.k; } else gs.push({w: w.w, k: w.k, i: q, l: lat(w)}); });
+    sub.innerHTML = `<span class="pill">${gs.map(g => `<span class="w" data-i="${g.i}" ${g.l ? 'dir="ltr"' : ''} style="${g.k ? 'color:var(--acc)' : ''}">${g.w}</span>`).join(' ')}</span>`; }
+  sub.querySelectorAll('.w').forEach(el => { const tw = b.wt(c0 + +el.dataset.i); el.style.opacity = .3 + .7 * ex(pr(t, tw - .05, tw + .2)); });
+}
+
+
+// ===== REEL-027 (Microsoft voluntary exit offer) =====
+
+const stamp = (txt, x, y, k, col = 'var(--red)', rot = -8, size = 110) => k > 0 ? `<div style="position:absolute;left:${x}px;top:${y}px;padding:12px 44px 26px;border:10px solid ${col};border-radius:24px;color:${col};font:900 ${size}px V;white-space:nowrap;transform:rotate(${rot}deg) scale(${(1 + 1.2 * (1 - ex(k))).toFixed(3)});opacity:${cl(k * 2.5).toFixed(2)};background:rgba(255,255,255,.92)">${txt}</div>` : '';
+// ===== prompt 145: the orange dot system =====
+// one closed-form spring (small overshoot) drives the dot, the toggle, the graph and every settle
+const sp = k => { k = cl(k); return 1 - Math.exp(-6.5 * k) * Math.cos(9.5 * k); };
+const DOT = 46;                                  // the dot's resting diameter
+const dotEl = (x, y, d, op = 1) => { const n = (window.SCENES || []).filter(q => G_T >= q.t0).length % 2, ht = d > 400 ? `background-image:radial-gradient(circle, ${n ? '#C93E0C' : '#E2480F'} 0 8px, transparent 8.5px);background-size:36px 36px;background-position:${((G_T * 14) % 36).toFixed(1)}px 0;` : ''; return `<div style="position:absolute;left:${(x - d / 2).toFixed(1)}px;top:${(y - d / 2).toFixed(1)}px;width:${d.toFixed(1)}px;height:${d.toFixed(1)}px;border-radius:50%;background-color:var(--acc);${ht}opacity:${op}"></div>`; };
+// where the dot rests at the start and the end of each scene type (the hand-over between scenes is one spring hop)
+const ANCH = {od_hook: [[860, 905], [540, 1060]], od_version: [[540, 760], [540, 760]], od_graph: [[540, 1270], [540, 610]], od_shape: [[540, 960], [540, 960]],
+  od_update: [[160, 1000], [920, 1000]], od_delete: [[540, 360], [760, 1040]], od_orbit: [[800, 560], [540, 1150]], od_ask: [[540, 1500], [540, 1500]]};
+function hop(b, t, A) {                         // the dot travelling in from the previous scene (first .45 s of a beat)
+  const prev = B[b.i - 1], from = prev ? (ANCH[prev.sc.type] || [[540, 960], [540, 960]])[1] : null, to = (ANCH[b.sc.type] || [[540, 960]])[0];
+  if (!from) return {x: to[0], y: to[1], k: 1};
+  const k = pr(t, A, A + .45), e = sp(k), arc = Math.sin(Math.PI * cl(k)) * 180;
+  return {x: mix(from[0], to[0], e), y: mix(from[1], to[1], e) - arc, k};
+}
+// the ground: flat canvas + the prompt's halftone dot field (crisp dots, no blur), drifting slowly; its tone flips on every idea (a hard cut)
+let G_T = 0;
+const ground = dark => { const n = (window.SCENES || []).filter(x => G_T >= x.t0).length % 2, P = dark ? (n ? ['#3A3A3A', '#5A5A5A'] : ['#111111', '#333333']) : (n ? ['#FFE0D1', '#FFB48F'] : ['#F4F1EA', '#FFC6AA']), o = (G_T * 14) % 44;
+  return `<div style="position:absolute;inset:0;background-color:${P[0]};background-image:radial-gradient(circle, ${P[1]} 0 9px, transparent 9.5px),radial-gradient(circle, ${P[1]} 0 5px, transparent 5.5px);background-size:44px 44px;background-position:${o.toFixed(1)}px 0,${(o + 22).toFixed(1)}px 22px"></div>`; };
+const cursor = (x, y, press = 0) => `<div style="position:absolute;left:${(x - 45).toFixed(1)}px;top:${(y - 45).toFixed(1)}px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.78);box-shadow:0 0 0 6px rgba(17,17,17,.55);transform:scale(${(1 - .2 * press).toFixed(3)})"></div>` + (press > 0 ? `<div style="position:absolute;left:${(x - 45 - 60 * press).toFixed(1)}px;top:${(y - 45 - 60 * press).toFixed(1)}px;width:${(90 + 120 * press).toFixed(1)}px;height:${(90 + 120 * press).toFixed(1)}px;border-radius:50%;border:6px solid rgba(255,255,255,${(.8 * (1 - press)).toFixed(2)})"></div>` : '');
+const T = (txt, top, size, col, k = 1, extra = '') => `<div class="t" style="top:${top}px;font-size:${size}px;color:${col};opacity:${cl(k * 2.5).toFixed(2)};transform:translateY(${((1 - ex(k)) * 60).toFixed(1)}px);${extra}">${txt.replace(/\*([^*]+)\*/g, '<span style="color:var(--acc)">$1</span>')}</div>`;
+const label = (dark, k) => chip(40, 1690, 'بازسازیِ نمایشی', dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)', dark ? '#ddd' : '#555', 34, k);
+// the rebuilt code card (no real logo): app name, a six-digit code and the countdown dot
+function codeCard(x, y, w, k, t, shake = 0, gone = 0, blank = false) {
+  const e = back(cl(k)) * (1 - ex(gone)), h = w * .5;
+  if (e <= .01) return '';
+  return `<div style="position:absolute;left:${(x + shake).toFixed(1)}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${w * .07}px;background:#fff;transform:scale(${e.toFixed(3)});transform-origin:${w * .78}px ${h * .5}px;direction:ltr;overflow:hidden">
+    <div style="position:absolute;left:${w * .07}px;top:${w * .06}px;font:600 ${w * .05}px V;color:#666">Google Authenticator</div>
+    <div style="position:absolute;left:${w * .07}px;top:${w * .14}px;font:900 ${w * .15}px V;color:#111;letter-spacing:${w * .012}px">${blank ? '— — —  — — —' : '482 913'}</div>
+    <div style="position:absolute;left:${w * .07}px;top:${w * .37}px;font:600 ${w * .04}px V;color:#999">you@gmail.com</div></div>`;
+}
+function scene6(b, t, s, A, k0, K, z) {
+  if (!/^od_/.test(s.type || '')) return null;
+  const w = (s.words || []).map(j => b.wt(j)), W = i => w[i] !== undefined ? w[i] : A + .6 + i * .9, u = t - A, D = hop(b, t, A);
+  let r = '';
+  switch (s.type) {
+    case 'od_hook': {   // frame 0: the stake is on screen (title + the code card); a cursor taps, the card crashes into the dot, delete rises, stamp
+      r += ground(1);
+      r += (S.hook_lines || []).map((ln, i) => T(ln, 210 + i * (S.hook_size || 104) * 1.18, S.hook_size || 104, '#fff', 1)).join('');
+      const tap = pr(t, .15, .35), crash = pr(t, .45, .7), sh = t > .35 && t < .65 ? Math.sin(t * 90) * 14 : 0;
+      r += codeCard(150, 720, 780, 1, t, sh, crash, t > .38);
+      // the countdown dot lives in the card, then is the only thing left
+      const cx = mix(860, 540, ex(pr(t, .55, .85))), cy = mix(905, 1060, ex(pr(t, .55, .85)));
+      if (crash < .35) r += svg(`<circle cx="860" cy="905" r="40" fill="none" stroke="#EEE" stroke-width="10"/><path d="M 860 865 A 40 40 0 ${((t * .8) % 1) > .5 ? 1 : 0} 1 ${(860 + 40 * Math.sin(2 * Math.PI * ((t * .8) % 1))).toFixed(1)} ${(905 - 40 * Math.cos(2 * Math.PI * ((t * .8) % 1))).toFixed(1)}" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" opacity="${1 - crash}"/>`);
+      r += dotEl(cx, cy, DOT * mix(1.4, 1, ex(crash)));
+      if (crash < 1) r += cursor(mix(980, 760, ex(pr(t, 0, .14))), mix(1350, 1050, ex(pr(t, 0, .14))), tap * (1 - crash));
+      // delete pill rises under the dot, ringed, then the stamp
+      const kd = sp(pr(t, .65, .95));
+      if (kd > 0) r += `<div style="position:absolute;left:290px;width:500px;top:${(1260 + (1 - kd) * 200).toFixed(1)}px;height:130px;border-radius:65px;background:#fff;color:#111;font:900 66px/124px V;text-align:center;opacity:${cl(kd * 3)}">حذفِ اپ</div>`;
+      if (t > .7) r += svg(ring(540, 1325, 300 + 8 * Math.sin(t * 7), 95, pr(t, .7, 1.1), 'var(--acc)'));
+      // after the slam: the lost codes float as blanks, the dot bounces on the pill (no dead time)
+      if (t > 1.2) { const bb = Math.abs(Math.sin((t - 1.2) * 4.2)); r += dotEl(540, 1180 - 90 * bb, DOT); }
+      r += stamp('پاکش نکن!', 300, 1450, pr(t, .9, 1.15), 'var(--acc)', -7, 104);
+      return r + label(1, 1);
+    }
+    case 'od_version': {   // type: «5.2.2» huge, its last dot IS the orange dot; the app tile opens and snaps shut; iOS 27 chip
+      r += ground(0);
+      r += big(['دیروز، یه *آپدیت*'], 230, 104, pr(t, A, A + .45));
+      const kv = ex(pr(t, W(0) - .1, W(0) + .35));
+      r += `<div class="t" dir="ltr" style="top:${(640 - (1 - kv) * 80).toFixed(0)}px;font-size:250px;letter-spacing:6px;color:var(--ink);opacity:${cl(kv * 2)}">5.2<span style="color:transparent">.</span>2</div>`;
+      r += dotEl(D.k < 1 ? D.x : 655, D.k < 1 ? D.y : 838, DOT * .9);
+      r += chip(150, 950, 'Google Authenticator', 'var(--ink)', '#fff', 50, pr(t, A + .2, A + .5), 1);
+      // the app tile: opens (grows) then snaps shut on the crash word, twice
+      const ko = pr(t, W(2) - .3, W(2)), kc = pr(t, W(2), W(2) + .18), op = sp(ko) * (1 - ex(kc)), ko2 = pr(t, W(2) + .35, W(2) + .6), kc2 = pr(t, W(2) + .6, W(2) + .75), op2 = sp(ko2) * (1 - ex(kc2));
+      const ph = t > A + .8 ? ((t - A - .8) % 1.5) / 1.5 : -1, op3 = ph < 0 ? 0 : sp(pr(ph, 0, .3)) * (1 - ex(pr(ph, .42, .55))), tile = Math.max(op, op2, op3);
+      r += `<div style="position:absolute;left:390px;top:1090px;width:300px;height:300px;border-radius:72px;background:var(--ink);transform:scale(${mix(.55, 1.28, tile).toFixed(3)});box-shadow:0 0 0 ${(14 * tile).toFixed(1)}px var(--acc);background:${tile > .6 ? '#fff' : 'var(--ink)'}"><div style="position:absolute;left:96px;top:70px;width:108px;height:90px;border:16px solid #fff;border-bottom:none;border-radius:60px 60px 0 0"></div><div style="position:absolute;left:70px;top:150px;width:160px;height:100px;border-radius:22px;background:#fff"></div></div>`;
+      const ki = pr(t, W(1) - .05, W(1) + .3);
+      r += chip(770, 1190, 'iOS 27', 'var(--acc)', '#fff', 62, ki, 1);
+      if (ki > 0) r += svg(ring(880, 1240, 150, 75, ki, 'var(--ink)'));
+      r += chip(200, 1660, 'باز می‌شه ← فوری بسته می‌شه', 'var(--ink)', '#fff', 58, pr(t, W(2) - .05, W(2) + .3));
+      return r;
+    }
+    case 'od_graph': {   // the dot draws a spring graph to «۳۰۰+»; three account chips pop; attribution chip
+      r += ground(1);
+      r += big(['*۳۰۰+* گزارش'], 200, 120, pr(t, A, A + .45), '#fff');
+      r += chip(250, 360, 'فقط تو یه انجمنِ گوگل', 'rgba(255,255,255,.12)', '#fff', 48, pr(t, A + .2, A + .5));
+      const y0 = 1300, y1 = 720, kg = ex(pr(t, A + .15, W(0) + .9)), qx = 540, qy = mix(y0, y1, kg);
+      r += `<div style="position:absolute;left:400px;width:280px;top:${qy.toFixed(1)}px;height:${(y0 - qy).toFixed(1)}px;border-radius:40px 40px 0 0;background:#fff"></div>` + svg(`<line x1="150" y1="${y0}" x2="930" y2="${y0}" stroke="#666" stroke-width="6"/>`);
+      r += `<div style="position:absolute;left:720px;top:${(qy - 20).toFixed(1)}px;font:900 110px V;color:var(--acc)">${fa(Math.round(300 * kg))}+</div>`;
+      r += dotEl(D.k < 1 ? D.x : qx, D.k < 1 ? D.y : qy - 30 - 40 * Math.abs(Math.sin((t - A) * 3.5)), DOT * 1.1);
+      
+      const acc = [['حسابِ کاری', 660, 1650], ['بانک', 470, 1650], ['خدماتِ دولتی', 60, 1650]];
+      acc.forEach(([n, x, y], i) => { r += chip(x, y, n, i === 0 ? 'var(--acc)' : '#fff', i === 0 ? '#fff' : '#111', 54, pr(t, W(i + 1) - .05, W(i + 1) + .3)); });
+      r += chip(300, 1340, 'بعضی از کاربرها می‌گن', 'rgba(255,255,255,.12)', '#ccc', 40, pr(t, W(1), W(1) + .3));
+      return r;
+    }
+    case 'od_shape': {   // the dot grows into a circle that fills the frame; a black rounded square rotates in with «۵۰»; it stretches into a pill
+      r += ground(0);
+      const kgw = ex(pr(t, A + .1, A + .7)), R = mix(DOT / 2, 1250, kgw);
+      r += dotEl(D.k < 1 ? D.x : 540, D.k < 1 ? D.y : 960, R * 2);
+      const ks = sp(pr(t, A + .45, W(0) + .2)), kp = sp(pr(t, W(1) - .1, W(1) + .35)), rot = (mix(-140, 0, ks) + 5 * Math.sin((t - A) * 3)) * (1 - kp);
+      const sw = mix(520, 900, kp), sh = mix(520, 220, kp), rad = mix(110, 110, kp);
+      if (ks > 0) r += `<div style="position:absolute;left:${540 - sw / 2}px;top:${960 - sh / 2}px;width:${sw}px;height:${sh}px;border-radius:${rad}px;background:var(--blk);transform:rotate(${rot.toFixed(1)}deg) scale(${ks.toFixed(3)});display:flex;align-items:center;justify-content:center;color:#fff;font:900 ${mix(260, 96, kp).toFixed(0)}px V;white-space:nowrap">${kp > .5 ? 'همگام نیست' : '۵۰'}</div>`;
+      if (ks > .5 && kp < .5) r += `<div class="t" style="top:1260px;font-size:80px;color:#fff;opacity:${cl((ks - .5) * 3) * (1 - kp * 2)}">کدِ ذخیره‌شده رو گوشی</div>`;
+      r += big(['یکی‌شون می‌گه:', 'حدودِ *۵۰* کد'], 170, 96, pr(t, A, A + .45), '#fff');
+      r += chip(150, 1300, '✕ دیدنشون نمی‌شد', '#fff', 'var(--red)', 62, pr(t, W(2) - .05, W(2) + .3));
+      r += chip(150, 1660, '✕ بیرون‌آوردنشون هم نه', '#fff', 'var(--red)', 62, pr(t, W(2) + .5, W(2) + .8));
+      return r;
+    }
+    case 'od_update': {   // the pill becomes an App Store progress bar; the dot rides the fill; a green tick draws
+      r += ground(0);
+      r += big(['گوگل: *باگ* بود'], 220, 110, pr(t, A, A + .45));
+      r += chip(300, 410, 'تأیید شد', 'var(--ink)', '#fff', 56, pr(t, W(0) - .05, W(0) + .3));
+      const kf = io(pr(t, W(1) - .1, W(2) + .2)), x0 = 160, x1 = 920;
+      r += `<div style="position:absolute;left:110px;right:110px;top:900px;height:200px;border-radius:100px;background:var(--blk)"></div>`;
+      r += `<div style="position:absolute;left:150px;top:960px;width:${(mix(0, 780, kf)).toFixed(1)}px;height:80px;border-radius:40px;background:#fff"></div>`;
+      r += `<div class="t" dir="ltr" style="top:770px;font-size:62px;color:var(--ink);opacity:${cl(pr(t, W(1) - .1, W(1) + .3) * 2)}">App Store · v5.2.3</div>`;
+      r += dotEl(D.k < 1 ? D.x : mix(x0, x1, kf), D.k < 1 ? D.y : 1000, DOT * 1.3);
+      const kt = pr(t, W(2) + .2, W(2) + .55);
+      if (kt > 0) r += svg(stroke('M 470 1290 l 60 66 l 130 -150', kt, 'var(--green)', 30));
+      r += chip(70, 1660, 'گوگل: «با آپدیت، کدها سالم می‌مونن»', 'var(--green)', '#fff', 48, pr(t, W(2) + .3, W(2) + .6));
+      return r;
+    }
+    case 'od_delete': {   // the rebuilt delete dialog; the cursor heads for «حذف»; the dot drops onto it and blocks it
+      r += ground(1);
+      const kd = back(pr(t, A, A + .4)) * (1 + .015 * Math.sin((t - A) * 5));
+      r += `<div style="position:absolute;left:140px;width:800px;top:560px;height:560px;border-radius:56px;background:#fff;transform:scale(${kd.toFixed(3)})">
+        <div class="t" style="top:70px;font-size:70px;color:#111">حذفِ اپ؟</div>
+        <div class="t" style="top:180px;font-size:44px;font-weight:600;color:#555;white-space:normal;padding:0 60px">کدهای همگام‌نشده ممکنه پاک بشن</div>
+        <div style="position:absolute;left:0;right:0;top:380px;height:4px;background:#E6E2DA"></div>
+        <div style="position:absolute;right:0;width:400px;top:384px;height:176px;font:900 64px/176px V;color:#2F6BFF;text-align:center">لغو</div>
+        <div style="position:absolute;left:0;width:400px;top:384px;height:176px;font:900 64px/176px V;color:var(--red);text-align:center">حذف</div></div>`;
+      const kc = ex(pr(t, A + .3, W(0)));
+      r += cursor(mix(900, 360, kc), mix(1500, 1040, kc), pr(t, W(1) - .2, W(1)));
+      const kb = sp(pr(t, W(1) - .1, W(1) + .3)), sh = t > W(1) && t < W(1) + .4 ? Math.sin(t * 80) * 12 : 0;
+      r += dotEl((D.k < 1 ? D.x : 340) + sh, D.k < 1 ? D.y : mix(360, 1035, kb), DOT * mix(1, 2.6, kb));
+      r += stamp('نه!', 560, 1200, pr(t, W(1) + .1, W(1) + .35), 'var(--acc)', -6, 110);
+      r += chip(130, 1660, 'ممکنه از *دست* برن'.replace(/\*([^*]+)\*/g, '<span style="color:var(--acc)">$1</span>'), '#fff', '#111', 62, pr(t, W(2) - .05, W(2) + .3)).replace('top:1420px','top:1660px');
+      return r + label(1, pr(t, A + .2, A + .5));
+    }
+    case 'od_orbit': {   // ours: the cursor clicks the orange toggle «همگام‌سازی»; words orbit the dot; two step lines with ticks
+      r += ground(0);
+      r += chip(380, 200, 'پیشنهادِ ما', 'var(--acc)', '#fff', 60, pr(t, A, A + .3));
+      const kt = sp(pr(t, W(0) + .2, W(0) + .5));
+      r += `<div style="position:absolute;left:110px;right:110px;top:380px;height:180px;border-radius:40px;background:#fff;box-shadow:0 0 0 5px #111">
+        <div style="position:absolute;right:50px;top:50px;font:900 52px V;color:#111">همگام‌سازی با حسابِ گوگل</div>
+        <div style="position:absolute;left:40px;top:40px;width:180px;height:100px;border-radius:50px;background:${kt > .5 ? 'var(--acc)' : '#CFCAC0'}"></div></div>`;
+      const tx = mix(150, 230, kt);
+      r += dotEl(D.k < 1 ? D.x : (kt > 0 ? tx + 40 : 190) + 0, D.k < 1 ? D.y : 470, 84);
+      if (t < W(0) + .7) r += cursor(mix(900, 230, ex(pr(t, A + .1, W(0) + .2))) + 400 * ex(pr(t, W(0) + .35, W(0) + .7)), mix(1100, 600, ex(pr(t, A + .1, W(0) + .2))) + 300 * ex(pr(t, W(0) + .35, W(0) + .7)), pr(t, W(0) + .1, W(0) + .3));
+      // words orbit a second dot in the centre
+      const ko = pr(t, W(1) - .2, W(1) + .4), wd = ['همگام‌سازی', 'کدِ پشتیبان', 'آپدیت', 'پاک نکن'];
+      if (ko > 0) { r += dotEl(540, 960, DOT * 1.4); wd.forEach((x, i) => { const a = t * .9 + i * Math.PI / 2, rr = 300 * ex(ko); r += `<div style="position:absolute;left:${(540 + rr * Math.cos(a) - 170).toFixed(1)}px;width:340px;top:${(960 + rr * .55 * Math.sin(a) - 40).toFixed(1)}px;text-align:center;font:900 54px V;color:${i === 1 ? 'var(--acc)' : '#111'};opacity:${cl(ko * 2)}">${x}</div>`; }); }
+      const steps = ['۱ · کدها رو با حسابِ گوگل همگام کن', '۲ · کدهای پشتیبان رو جای امن بنویس'];
+      r += label(0, pr(t, A, A + .3)).replace('top:1690px', 'top:600px');
+      steps.forEach((x, i) => { const k = pr(t, W(i + 1) - .05, W(i + 1) + .35); r += chip(90, i ? 1660 : 1240, x, i ? 'var(--ink)' : '#fff', i ? '#fff' : '#111', 54, k); });
+      return r;
+    }
+    case 'od_ask': {   // a halftone field of tiny dots expands from the dot and flips to black; the final line
+      const kh = ex(pr(t, A, A + .8)), flip = pr(t, A + .6, A + .9);
+      r += ground(flip > .5);
+      let dots = ''; const R0 = 1400 * kh; for (let gy = 0; gy < 25; gy++) for (let gx = 0; gx < 14; gx++) { const x = 40 + gx * 78, y = 40 + gy * 78, dd = Math.hypot(x - 540, y - 1500); if (dd < R0) { const sz = 30 * (1 - dd / 1500) * (flip > .5 ? .5 : 1); dots += `<circle cx="${x}" cy="${y}" r="${Math.max(2, sz / 2).toFixed(1)}" fill="${flip > .5 ? '#333' : 'var(--acc)'}"/>`; } }
+      r += svg(dots);
+      const k = pr(t, Math.max(W(0), A + .7) - .05, Math.max(W(0), A + .7) + .3);
+      if (k > 0) r += `<div class="t" style="top:560px;font-size:${(104 * back(k)).toFixed(0)}px;line-height:1.2;color:#fff">${'بفرست برای|اونی که همه‌ی کدهاش|فقط روی یه *گوشیه*'.split('|').join('<br>').replace(/\*([^*]+)\*/g, '<span style="color:var(--acc)">$1</span>')}</div>`;
+      r += svg(arrow(300, 1250, 700, 1080, pr(t, W(1) - .05, W(1) + .5), 'var(--acc)'));
+      r += dotEl(D.k < 1 ? D.x : 540, D.k < 1 ? D.y : 1500, DOT);
+      return r;
+    }
+  }
+  return null;
+}
+function odEnd(u) {
+  G_T = TL.end_start + u;   // black, the dot in the centre, the three steps, the line; the dot then returns to the toggle spot (loop)
+  const q = (S.end_text || '').replace(/\*([^*]+)\*/g, '<span style="color:var(--acc)">$1</span>'), steps = S.end_steps || [];
+  const kr = sp(pr(u, 2.6, 3.4));
+  return ground(1) + steps.map((l, i) => `<div class="t" style="top:${420 + i * 150}px">` + chip(0, 0, fa(i + 1) + ' · ' + l, i === steps.length - 1 ? 'var(--acc)' : '#fff', i === steps.length - 1 ? '#fff' : '#111', 62, pr(u, .1 + i * .15, .4 + i * .15)).replace('position:absolute;left:0px;top:0px;', 'position:relative;display:inline-block;') + '</div>').join('') +
+    `<div class="t" style="top:960px;font-size:110px;color:#fff;opacity:${pr(u, .5, .8)}">${q}</div>` +
+    `<div class="t" style="top:1110px;font-size:58px;font-weight:600;color:#ddd;opacity:${pr(u, .6, .9)}">${S.end_sub || ''}</div>` +
+    `<div class="t" dir="ltr" style="top:1220px;font-size:42px;font-weight:600;letter-spacing:4px;color:#aaa;opacity:${pr(u, .7, 1)}">${(S.handle || '').replace('@', '').toUpperCase()}</div>` +
+    dotEl(mix(540, 860, kr), mix(1400, 905, kr), DOT);
+}
+function scene(b, t, u) {
+  G_T = t;
+  const s = b.sc, A = b.a, k0 = b.i === 0 ? 1 : pr(t, A - .3, A + .25), kt = b.kt, K = (i, d = .45) => kt[i] === undefined ? 0 : pr(t, Math.min(kt[i], A + .6) - .05, Math.min(kt[i], A + .6) - .05 + d), z = 1;
+  const r6 = scene6(b, t, s, A, k0, K, z); if (r6 !== null) return r6;
+  ISSUES.push('unknown scene ' + s.type); return '';
+}
+function endCard(u) { return odEnd(u); }
+window.seek = seek;
+</script>
+</body>
+</html>

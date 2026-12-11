@@ -663,5 +663,453 @@
   "score": 0.35,
   "voice": "xKk80LgyXTAl6McCiFke",
   "date": "2026-11-18"
+ },
+ "Starling": {
+  "mode": "B",
+  "spoken": "Starling",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-11-22"
+ },
+ "Google DeepMind": {
+  "mode": "C",
+  "spoken": "گوگِل دیپ‌مایند",
+  "score": 1,
+  "voice": "XzieuK0bwYWT9Kl1LhLs",
+  "date": "2026-11-22"
+ },
+ "AlphaGenome two": {
+  "mode": "B",
+  "spoken": "AlphaGenome two",
+  "score": 0.79,
+  "voice": "XzieuK0bwYWT9Kl1LhLs",
+  "date": "2026-11-22"
+ },
+ "DNA": {
+  "mode": "A",
+  "spoken": "DNA",
+  "score": 1,
+  "voice": "XzieuK0bwYWT9Kl1LhLs",
+  "date": "2026-11-22"
+ },
+ "Harvard": {
+  "mode": "A",
+  "spoken": "Harvard",
+  "score": 1,
+  "voice": "RBEKbcQ62sKk2tsmPsAU",
+  "date": "2026-11-24"
+ },
+ "Goldman Sachs": {
+  "mode": "A",
+  "spoken": "Goldman Sachs",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-11-24"
+ },
+ "Goldman": {
+  "mode": "A",
+  "spoken": "Goldman",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-11-24"
+ },
+ "Xbox": {
+  "mode": "A",
+  "spoken": "Xbox",
+  "score": 1,
+  "voice": "N7wuKHXQQ5fKd75noieq",
+  "date": "2026-11-25"
+ },
+ "GTA six": {
+  "mode": "C",
+  "spoken": "جی‌تی‌اِی سیکْس",
+  "score": 1,
+  "voice": "N7wuKHXQQ5fKd75noieq",
+  "date": "2026-11-25"
+ },
+ "PlayStation five": {
+  "mode": "C",
+  "spoken": "پْلِی‌اِسْتِیشِن فایْو",
+  "score": 1,
+  "voice": "N7wuKHXQQ5fKd75noieq",
+  "date": "2026-11-25"
+ },
+ "Muse": {
+  "mode": "A",
+  "spoken": "Muse",
+  "score": 0,
+  "voice": "Mn0jJ3FC9Ijz7lQe8ELI",
+  "date": "2026-11-25"
+ },
+ "Character AI": {
+  "mode": "A",
+  "spoken": "Character AI",
+  "score": 1,
+  "voice": "WwAjIyMBDBNl1dvId9Xe",
+  "date": "2026-11-26"
+ },
+ "Chat": {
+  "mode": "A",
+  "spoken": "Chat",
+  "score": 1,
+  "voice": "Mn0jJ3FC9Ijz7lQe8ELI",
+  "date": "2026-11-27"
+ },
+ "Work": {
+  "mode": "A",
+  "spoken": "Work",
+  "score": 1,
+  "voice": "Mn0jJ3FC9Ijz7lQe8ELI",
+  "date": "2026-11-27"
+ },
+ "Pro": {
+  "mode": "C",
+  "spoken": "پْرو",
+  "score": 1,
+  "voice": "Mn0jJ3FC9Ijz7lQe8ELI",
+  "date": "2026-11-27"
+ },
+ "Instant": {
+  "mode": "A",
+  "spoken": "Instant",
+  "score": 1,
+  "voice": "Mn0jJ3FC9Ijz7lQe8ELI",
+  "date": "2026-11-27"
+ },
+ "WhatsApp": {
+  "mode": "B",
+  "spoken": "WhatsApp",
+  "score": 1,
+  "voice": "01Hje9fLgarTAqnLKNEK",
+  "date": "2026-11-27"
+ },
+ "mSecure": {
+  "mode": "A",
+  "spoken": "mSecure",
+  "score": 0.71,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-11-28"
+ },
+ "Password": {
+  "mode": "A",
+  "spoken": "Password",
+  "score": 1,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-11-28"
+ },
+ "pCloud Pass": {
+  "mode": "B",
+  "spoken": "pCloud Pass",
+  "score": 1,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-11-28"
+ },
+ "pCloud": {
+  "mode": "B",
+  "spoken": "pCloud",
+  "score": 1,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-11-28"
+ },
+ "LastPass": {
+  "mode": "A",
+  "spoken": "LastPass",
+  "score": 1,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-11-28"
+ },
+ "M-Secure": {
+  "mode": "A",
+  "spoken": "M-Secure",
+  "score": 0.71,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-11-28"
+ },
+ "One Password": {
+  "mode": "A",
+  "spoken": "One Password",
+  "score": 0.73,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-11-28"
+ },
+ "P-Cloud": {
+  "mode": "B",
+  "spoken": "P-Cloud",
+  "score": 1,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-11-28"
+ },
+ "Google Authenticator": {
+  "mode": "A",
+  "spoken": "Google Authenticator",
+  "score": 1,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-12-01"
+ },
+ "iOS": {
+  "mode": "A",
+  "spoken": "iOS",
+  "score": 1,
+  "voice": "4D8rX5FMrycxXbF6iW0I",
+  "date": "2026-12-01"
+ },
+ "Apple": {
+  "mode": "C",
+  "spoken": "اَپِل",
+  "score": 1,
+  "voice": "GSj19hKjOQsPFCZlq1le",
+  "date": "2026-12-01"
+ },
+ "Tang Tan": {
+  "mode": "A",
+  "spoken": "Tang Tan",
+  "score": 0.4,
+  "voice": "GSj19hKjOQsPFCZlq1le",
+  "date": "2026-12-01"
+ },
+ "iCloud": {
+  "mode": "A",
+  "spoken": "iCloud",
+  "score": 1,
+  "voice": "GSj19hKjOQsPFCZlq1le",
+  "date": "2026-12-01"
+ },
+ "Character.AI": {
+  "mode": "A",
+  "spoken": "Character.AI",
+  "score": 1,
+  "voice": "xKk80LgyXTAl6McCiFke",
+  "date": "2026-12-02"
+ },
+ "Jeff Dean": {
+  "mode": "A",
+  "spoken": "Jeff Dean",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "Discovery Loop": {
+  "mode": "A",
+  "spoken": "Discovery Loop",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "Khosla Ventures": {
+  "mode": "B",
+  "spoken": "Khosla Ventures",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "Alphabet": {
+  "mode": "A",
+  "spoken": "Alphabet",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "Dean": {
+  "mode": "A",
+  "spoken": "Dean",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "send": {
+  "mode": "A",
+  "spoken": "send",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "users": {
+  "mode": "A",
+  "spoken": "users",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "Radical Ventures": {
+  "mode": "A",
+  "spoken": "Radical Ventures",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "repeat": {
+  "mode": "A",
+  "spoken": "repeat",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "file-text": {
+  "mode": "B",
+  "spoken": "file-text",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "sparkles": {
+  "mode": "A",
+  "spoken": "sparkles",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "timer": {
+  "mode": "A",
+  "spoken": "timer",
+  "score": 1,
+  "voice": "8Ebkg5uUcbSbeqGucAoR",
+  "date": "2026-12-03"
+ },
+ "IDC": {
+  "mode": "A",
+  "spoken": "IDC",
+  "score": 1,
+  "voice": "XzieuK0bwYWT9Kl1LhLs",
+  "date": "2026-12-04"
+ },
+ "App Store": {
+  "mode": "A",
+  "spoken": "App Store",
+  "score": 1,
+  "voice": "RBEKbcQ62sKk2tsmPsAU",
+  "date": "2026-12-04"
+ },
+ "Meta Platforms": {
+  "mode": "A",
+  "spoken": "Meta Platforms",
+  "score": 1,
+  "voice": "RBEKbcQ62sKk2tsmPsAU",
+  "date": "2026-12-04"
+ },
+ "BleepingComputer": {
+  "mode": "A",
+  "spoken": "BleepingComputer",
+  "score": 1,
+  "voice": "RBEKbcQ62sKk2tsmPsAU",
+  "date": "2026-12-04"
+ },
+ "Meta Ads Manager": {
+  "mode": "A",
+  "spoken": "Meta Ads Manager",
+  "score": 1,
+  "voice": "RBEKbcQ62sKk2tsmPsAU",
+  "date": "2026-12-04"
+ },
+ "Hussein Saleh": {
+  "mode": "A",
+  "spoken": "Hussein Saleh",
+  "score": 1,
+  "voice": "RBEKbcQ62sKk2tsmPsAU",
+  "date": "2026-12-04"
+ },
+ "Ads Manager": {
+  "mode": "A",
+  "spoken": "Ads Manager",
+  "score": 1,
+  "voice": "RBEKbcQ62sKk2tsmPsAU",
+  "date": "2026-12-04"
+ },
+ "Settings": {
+  "mode": "A",
+  "spoken": "Settings",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-05"
+ },
+ "General": {
+  "mode": "A",
+  "spoken": "General",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-05"
+ },
+ "Software Update": {
+  "mode": "A",
+  "spoken": "Software Update",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-05"
+ },
+ "Pavel Durov": {
+  "mode": "A",
+  "spoken": "Pavel Durov",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-05"
+ },
+ "Kunal Shah": {
+  "mode": "A",
+  "spoken": "Kunal Shah",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-05"
+ },
+ "Account": {
+  "mode": "A",
+  "spoken": "Account",
+  "score": 1,
+  "voice": "4Uw730VKF274NsJJmpdv",
+  "date": "2026-12-10"
+ },
+ "Scam Alert": {
+  "mode": "A",
+  "spoken": "Scam Alert",
+  "score": 1,
+  "voice": "4Uw730VKF274NsJJmpdv",
+  "date": "2026-12-10"
+ },
+ "Nano Banana three": {
+  "mode": "B",
+  "spoken": "Nano Banana three",
+  "score": 1,
+  "voice": "GSj19hKjOQsPFCZlq1le",
+  "date": "2026-12-10"
+ },
+ "VPN": {
+  "mode": "A",
+  "spoken": "VPN",
+  "score": 1,
+  "voice": "IsLN9xDFXCtAgmdMDUEQ",
+  "date": "2026-12-11"
+ },
+ "Data controls": {
+  "mode": "A",
+  "spoken": "Data controls",
+  "score": 1,
+  "voice": "IsLN9xDFXCtAgmdMDUEQ",
+  "date": "2026-12-11"
+ },
+ "Export data": {
+  "mode": "A",
+  "spoken": "Export data",
+  "score": 1,
+  "voice": "IsLN9xDFXCtAgmdMDUEQ",
+  "date": "2026-12-11"
+ },
+ "Uber": {
+  "mode": "B",
+  "spoken": "Uber",
+  "score": 1,
+  "voice": "ndcUYGFbbd96WXiZVVaQ",
+  "date": "2026-12-11"
+ },
+ "Rivian": {
+  "mode": "B",
+  "spoken": "Rivian",
+  "score": 1,
+  "voice": "ndcUYGFbbd96WXiZVVaQ",
+  "date": "2026-12-11"
+ },
+ "D2": {
+  "mode": "B",
+  "spoken": "D2",
+  "score": 1,
+  "voice": "ndcUYGFbbd96WXiZVVaQ",
+  "date": "2026-12-11"
  }
 }

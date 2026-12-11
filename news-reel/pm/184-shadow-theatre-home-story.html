@@ -10,7 +10,7 @@
      once in paper cut-out shadow theatre (warm backlight behind a paper sheet, silhouettes, paper that flutters).
      Shots join through motion (torn-paper sweep, drop, slide), never crossfades. Pure seek(t): every style is computed
      from t; no timers, no state carried between frames.
-     Data: story.json {beats[{id, text, ev[[word, op, ...args]], cam?[z0, z1]}], hook_title, end_text, end_sub, handle}
+     Data: story.json {drift? (slow push/slide also during focus holds), tones?[c0, c1] (desk colour flips per beat and mid-beat), no_hand?, phone_html? (own phone screen markup, {dir} = story dir), beats[{id, text, ev[[word, op, ...args]], cam?[z0, z1]}], hook_title, end_text, end_sub, handle}
        ops: obj name {x,y,w,r} · lift name · phone {x,y} · print id {x,y,w,r,slide?} · tag text {x,y,r} · label n text {y}
             check {x,y} · arrow up|down {x,y} · ruler · cards [t1,t2,t3] · stamp text {x,y} · focus {z,x,y} · unfocus
             circle · theatre · tear · clear
@@ -152,6 +152,7 @@ function beatWords(bt, L) {
 
 // ---------- camera ----------
 let FOCUS = [];
+let CUTS = [];
 function cam(t) {
   const b = BEATS.find(b => t >= b.a && t < b.b) || BEATS[BEATS.length - 1];
   const [z0, z1] = b.bt.cam || [1, 1.06], k = E.io(P(t, b.a, b.b));
@@ -159,12 +160,15 @@ function cam(t) {
   let z = lerp(z0, z1, k), cx = 540 + sw * lerp(-34, 34, k), cy = 960 + lerp(20, -20, k);
   for (const f of FOCUS) { const kin = E.p3(P(t, f.t0, f.t0 + .7)), kout = f.t1 ? E.io(P(t, f.t1, f.t1 + .5)) : 0, kk = kin * (1 - kout);
     if (kk > 0) { z = lerp(z, f.z, kk); cx = lerp(cx, f.x, kk); cy = lerp(cy, f.y, kk); } }
+  // S.drift: keep a slow push and slide on top of any focus hold, so a held layout never freezes
+  if (S.drift) { z *= 1 + .04 * k; cx += sw * 16 * (k - .5); }
   const tx = 540 - cx * z, ty = 960 - cy * z;
   $('world').style.transform = `translate(${tx}px,${ty}px) scale(${z})`;
 }
 
 // ---------- build from story ----------
 function ph() {
+  if (S.phone_html) return `<div class="scr">${S.phone_html.replace(/\{dir\}/g, url(''))}</div>`;   // phone_html: the story's own screen (rebuilt UI); {dir} = the story dir
   return `<div class="scr"><div class="top">دیوار</div><div class="pic" style="background:url(${url('raw/o_model.png')}) 50% 70%/auto 92% no-repeat, linear-gradient(#dfe9f2,#eef1ec)"></div>
     <h3>ارزیابی قیمت</h3><p>بازه‌ی تخمینی این آگهی</p><div class="blur"></div><div class="rng"><i></i></div><div class="rows"><div style="width:70%"></div><div style="width:52%"></div><div style="width:61%"></div></div></div>`;
 }
@@ -183,6 +187,9 @@ window.ready = (async () => {
   END = TL.total; buildDesk();
   for (const bt of S.beats) { const L = TL.lines[bt.id]; if (!L) throw new Error('unknown line ' + bt.id); BEATS.push({bt, L, ...beatWords(bt, L)}); }
   BEATS.forEach((b, i) => { b.a = i ? b.L.start - .1 : 0; b.b = i + 1 < BEATS.length ? BEATS[i + 1].L.start - .1 : TL.end_start; });
+  // S.tones: the desk colour flips at every beat and once mid-beat (snapped to a word start): a hard cut on the paper
+  if (S.tones) for (const [i, b] of BEATS.entries()) { if (i) CUTS.push(b.a); if (b.b - b.a > 3.2) { const m = (b.a + b.b) / 2, w = b.words.map(x => x.a).filter(x => x > b.a + 1.2 && x < b.b - 1.2).sort((p, q) => Math.abs(p - m) - Math.abs(q - m))[0]; CUTS.push(w || m); } }
+  for (const c of CUTS) CUES.push([c, 'click', .16]);
   const names = new Set(); for (const b of BEATS) for (const e of (b.bt.ev || [])) if (e[1] === 'obj') names.add(e[2]);
   await Promise.all([...names].map(n => new Promise(res => { const im = new Image(); im.onload = () => { NAT[n] = im.naturalHeight / im.naturalWidth; res(); }; im.onerror = () => { ISSUES.push('missing cut-out ' + n); res(); }; im.src = url(`raw/o_${n}.png`); })));
   const byName = {}; let phone = null; const live = () => ITEMS.filter(i => i.t1 > 1e8);
@@ -194,7 +201,7 @@ window.ready = (async () => {
       else if (op === 'lift') { const it = byName[e[2]] || (e[2] === 'phone' ? phone : null); if (it) it.t1 = t; }
       else if (op === 'clear') { live().forEach((it, i) => it.t1 = t + i * .07); CUES.push([t, 'sweep_soft', .25]); }
       else if (op === 'phone') { phone = add({kind: 'phone', t0: t, x: o.x, y: o.y, w: 430, hh: 860, sc: o.sc || 1, slideUp: true, el: mk('', '<div id="phone">' + ph() + '</div>')});
-        const hand = add({kind: 'hand', t0: t, x: o.x - 40, y: o.y + 430 * (o.sc || 1) + 180, w: 300, hh: 446, hand: true, el: mk('', `<img src="${url('raw/o_hand.png')}">`)}); hand.t1 = t + .75; phone.handT = t;
+        if (!S.no_hand) { const hand = add({kind: 'hand', t0: t, x: o.x - 40, y: o.y + 430 * (o.sc || 1) + 180, w: 300, hh: 446, hand: true, el: mk('', `<img src="${url('raw/o_hand.png')}">`)}); hand.t1 = t + .75; phone.handT = t; }   // no_hand: no hand cut-out for this story
         CUES.push([t + .55, 'glass_ping', .3]); }
       else if (op === 'print') { const it = add({kind: 'print', t0: t, x: o.x, y: o.y, w: o.w, r: o.r || 0, hh: o.w * 1.84, slide: !!o.slide, el: mk('print', `<img src="${url('raw/' + e[2] + '.png')}">`)}); byName[e[2]] = it; CUES.push([t + (o.slide ? .3 : .28), o.slide ? 'sweep_soft' : 'tap', .3]); }
       else if (op === 'tag') { const it = add({kind: 'tag', t0: t, x: o.x, y: o.y, w: o.w || 360, r: o.r || 0, hh: 110, flat: true, el: mk('tag', `<span>${e[2]}</span>`)}); byName['tag:' + e[2]] = it; CUES.push([t + .28, 'click', .32]); }
@@ -228,6 +235,7 @@ window.ready = (async () => {
 
 function seek(t) {
   cam(t);
+  if (S.tones) { const n = CUTS.filter(c => t >= c).length; $('desk').style.background = S.tones[n % S.tones.length]; }
   for (const it of ITEMS) {
     if (it.kind === 'phone') {
       const a = t - it.t0, k = E.p3(P(a, 0, .55)), out = it.t1 < 1e8 ? E.i3(P(t, it.t1, it.t1 + .4)) : 0, el = it.el;
@@ -271,7 +279,7 @@ function seek(t) {
   const sub = $('sub'), b = BEATS.find(b => t >= b.L.start - .05 && t <= b.L.end + .25);
   if (b && b !== BEATS[0] && t < TL.end_start) {
     const ci = b.chunks.findIndex(c => t < b.words[c[c.length - 1]].e + .1), c = b.chunks[ci < 0 ? b.chunks.length - 1 : ci];
-    const key = b.bt.id + ':' + c[0]; if (sub.dataset.k !== key) { sub.dataset.k = key; sub.innerHTML = '<span class="strip">' + c.map(i => `<span class="w${b.words[i].k ? ' k' : ''}">${b.words[i].w.replace(/[،:؛]$/, '')}</span>`).join('') + '</span>'; }
+    const key = b.bt.id + ':' + c[0]; if (sub.dataset.k !== key) { sub.dataset.k = key; sub.innerHTML = '<span class="strip">' + c.map(i => `<span class="w${b.words[i].k ? ' k' : ''}">${b.words[i].w.replace(/[،:؛]$/, '').replace(/یِ/g, 'ی')}</span>`).join('') + '</span>'; }
     const a0 = b.words[c[0]].a, kk = E.b(P(t, a0 - .08, a0 + .2)); sub.style.opacity = 1; sub.style.transform = `translateY(${(1 - kk) * 40}px) scale(${lerp(.9, 1, kk)})`;
     sub.querySelectorAll('.w').forEach((el, j) => { el.style.opacity = t >= b.words[c[j]].a - .05 ? 1 : .35; });
   } else { sub.style.opacity = 0; sub.dataset.k = ''; }

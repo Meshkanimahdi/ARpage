@@ -73,9 +73,10 @@ window.ready = (async () => {
   for (const x of BEATS) {
     const s = x.s, keys = [s.stamp_at, s.big_at, s.n_at, s.meter_at, ...(s.tags || []).map(q => q[1]), ...(s.hits || [])].filter(v => v !== undefined).map(x.at);
     const pts = [...new Set([x.a, ...keys.filter(h => h > x.a + .9 && h < x.z - .9)].map(v => +v.toFixed(2)))].sort((p, q) => p - q);
-    pts.forEach((p, j) => cuts.push({t0: p, t1: j + 1 < pts.length ? pts[j + 1] : x.z, type: s.type, bg: x.b.id + (j ? '.' + j : ''), sfx: [[p, j ? 'hit' : 'whoosh', j ? .4 : .3]]}));
+    const KS = {k_hook: ['typing', 'hit'], k_news: ['click', 'pop'], k_num: ['counter_tick', 'hit'], k_wheel: ['tick', 'tap'], k_bars: ['sweep_soft', 'hit'], k_circles: ['pop', 'hit'], k_tonight: ['typing', 'glass_ping'], k_share: ['tap', 'notify'], w_hook: ['notify', 'hit'], w_ex: ['typing', 'hit'], w_rule: ['pop', 'hit'], w_pause: ['click', 'glass_ping'], w_lang: ['tick', 'pop'], w_howto: ['tap', 'click'], w_share: ['tap', 'notify']}[s.type];
+    pts.forEach((p, j) => cuts.push({t0: p, t1: j + 1 < pts.length ? pts[j + 1] : x.z, type: s.type, bg: x.b.id + (j ? '.' + j : ''), sfx: KS ? [[p + (j ? 0 : .02), KS[j ? 1 : 0], j ? .38 : .3]] : [[p, j ? 'hit' : 'whoosh', j ? .4 : .3]]}));
   }
-  cuts.push({t0: T.end_start, t1: TOTAL, type: 'end', bg: 'end', sfx: [[T.end_start + .15, 'hit', .5]]});
+  cuts.push({t0: T.end_start, t1: TOTAL, type: 'end', bg: 'end', sfx: [[T.end_start + .15, D.set === 'k' || D.set === 'w' ? 'glass_ping' : 'hit', .5]]});
   window.SCENES = cuts; window.START = 0; window.DURATION = TOTAL; window.ISSUES = PROBLEMS;
   for (const c of cuts) if (c.t1 - c.t0 > 3.2) PROBLEMS.push(`idea ${c.bg} holds ${(c.t1 - c.t0).toFixed(1)} s (> 3): add a hit`);
   seek(0);
@@ -109,7 +110,7 @@ function ground(t, i) {
   const g = GLOW[i % GLOW.length], g2 = GLOW[(i + 3) % GLOW.length], a = t * .6 + i;
   const gp = (D.ground_img ? `<div class="ab" style="inset:-60px;background:url('${src('raw/' + D.ground_img[i % D.ground_img.length] + '.png')}') center/cover;opacity:.55;transform:scale(${(1.08 + .04 * Math.sin(t * .5 + i)).toFixed(3)}) translateX(${(Math.sin(t * .3 + i) * 30).toFixed(0)}px)"></div>` : '').replace('opacity:.55','opacity:.42');
   return `<div class="ab" style="inset:0;background:radial-gradient(900px 700px at ${(540 + 300 * Math.sin(a)).toFixed(0)}px ${(520 + 160 * Math.cos(a * .8)).toFixed(0)}px, ${g}66, transparent 70%),radial-gradient(800px 800px at ${(540 - 320 * Math.sin(a * .7)).toFixed(0)}px ${(1500 + 120 * Math.sin(a)).toFixed(0)}px, ${g2}55, transparent 70%),linear-gradient(160deg,#120D26,#07060F 60%,#0E1324)"></div>` +
-    `<svg class="ab" width="1080" height="1920" style="left:0;top:0;opacity:.35"><defs><pattern id="dg${i}" width="54" height="54" patternUnits="userSpaceOnUse" patternTransform="translate(${(t * 24 % 54).toFixed(1)} ${(t * 40 % 54).toFixed(1)})"><circle cx="2" cy="2" r="2.4" fill="#fff"/></pattern></defs><rect width="1080" height="1920" fill="url(#dg${i})"/></svg>` + gp;
+    `<svg class="ab" width="1080" height="1920" style="left:0;top:0;opacity:.35"><defs><pattern id="dg${i}" width="54" height="54" patternUnits="userSpaceOnUse" patternTransform="translate(${(t * 24 % 54).toFixed(1)} ${(t * 40 % 54).toFixed(1)})"><circle cx="2" cy="2" r="2.4" fill="#fff"/></pattern></defs><rect width="1080" height="1920" fill="url(#dg${i})"/></svg>` + (D.set === 'k' || D.set === 'w' ? `<svg class="ab" width="1240" height="2080" style="left:${(-80 + 40 * Math.sin(t * .4 + i)).toFixed(0)}px;top:${(-80 + 40 * Math.cos(t * .3 + i)).toFixed(0)}px;opacity:.28;mix-blend-mode:screen"><filter id="gn${i}"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="${i + 3}"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .75  0 0 0 1.8 -.6"/></filter><rect width="1240" height="2080" filter="url(#gn${i})"/></svg>` : '') + gp;
 }
 function framed(img, x, t, dim = 0) {
   // the photo lives inside a rebuilt ChatGPT app window: dark title bar with the real logo, the photo as the chat
@@ -195,7 +196,7 @@ function seek(t) {
   const since = t - cut.t0, kick = (cut.t0 > 0 ? .085 : 0) * Math.exp(-11 * since), pulse = .012 * Math.exp(-14 * ((t % BEAT + BEAT) % BEAT));
   const push = .03 * ramp(t, cut.t0, cut.t1), sh = shakeAt(x, t), rot = (ci % 2 ? .5 : -.5) * Math.exp(-6 * since);
   el('rig').style.transform = `translate(${sh[0].toFixed(1)}px,${sh[1].toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${(1 + kick + pulse + push).toFixed(4)})`;
-  const html = endOn ? (D.end_kind === 'login' ? ending2(t - T.end_start, t) : D.end_kind === 'logo' ? ending3(t - T.end_start, t) : ending(t - T.end_start, t)) : draw(x, t);
+  const html = endOn ? (D.set === 'w' ? endingW(t - T.end_start, t) : D.set === 'k' ? endingK(t - T.end_start, t) : D.end_kind === 'login' ? ending2(t - T.end_start, t) : D.end_kind === 'logo' ? ending3(t - T.end_start, t) : ending(t - T.end_start, t)) : draw(x, t);
   const lay = el('layer'); if (lay._h !== html) { lay._h = html; lay.innerHTML = html; }
   const caps = endOn ? '' : captions(x, t) + (x.s.type === 'hook' || D.no_meter ? '' : yesMeter(x, t) + ticker(x, t)); const cp = el('caps'); if (cp._h !== caps) { cp._h = caps; cp.innerHTML = caps; }
   const fl = el('flash'), f = cut.t0 > 0 && since < .12 ? .32 * (1 - since / .12) : 0;
@@ -210,7 +211,7 @@ function shakeAt(x, t) {
 // stacked meme captions: the spoken chunk big, the previous chunk stacked above it, smaller and tilted
 function captions(x, t) {
   const ty = x.s.type;
-  if (ty === 'hook' || ty === 'a_hook' || ty === 'a_id' || ty === 'c_hook') { if (D.hook_caps) return hookCaps(x, t); }
+  if (ty === 'hook' || ty === 'a_hook' || ty === 'a_id' || ty === 'c_hook' || ty === 'k_hook' || ty === 'w_hook') { if (D.hook_caps) return hookCaps(x, t); }
   if (ty === 'hook') return `<div style="position:absolute;inset:0;transform:translateY(${(24 * (1 - outQ(ramp(t, 0, .3)))).toFixed(1)}px)">` + memeLine('ChatGPT همیشه', 90, 120, 1, -1) + `<div class="mid" style="top:246px"><span class="meme" style="font-size:120px;vertical-align:middle">می‌گه </span><span style="display:inline-block;vertical-align:middle;padding:0 34px 18px;border-radius:30px;background:var(--y);color:#0D0D0D;font-size:120px;box-shadow:0 12px 0 rgba(0,0,0,.35);transform:rotate(${(-2 + 3 * Math.exp(-8 * Math.max(0, t - .45)) * (t > .45 ? 1 : 0)).toFixed(2)}deg) scale(${(t < .45 ? 1 : 1 + .14 * Math.exp(-9 * (t - .45)) * Math.cos((t - .45) * 18) + .1 * Math.exp(-8 * Math.abs(t - x.at(3))) * (t > x.at(3) - .1 ? 1 : 0)).toFixed(3)})">حق با توئه؟</span></div></div>`;
   if (ty === 'prompt' || ty === 'ask' || ty === 'a_ask' || (D.no_caps || []).includes(ty) || t > x.L.end + .35) return '';
   const W = x.shown, n = W.length; let j = 0; for (let q = 0; q < n; q++) if (t >= W[q].t - .05) j = q;
@@ -219,12 +220,12 @@ function captions(x, t) {
   const line = ws => ws.filter(w => t >= w.t - .05).map(w => w.k ? `<span style="color:var(--y)">${w.w}</span>` : w.w).join(' ');
   const k = ramp(t, W[c0].t - .05, W[c0].t + .15), y = 1440;
   return (prev.length ? `<div class="mid meme" style="top:${y - 112}px;font-size:66px;opacity:.75;transform:rotate(-2.5deg)">${prev.map(w => w.k ? `<span style="color:var(--y)">${w.w}</span>` : w.w).join(' ')}</div>` : '') +
-    `<div class="mid meme" style="top:${y}px;font-size:96px;transform:rotate(1.5deg) scale(${lerp(1.25, 1, outQ(k)).toFixed(3)})">${line(now)}</div>`;
+    `<div class="mid meme" style="top:${y}px;font-size:${Math.min(96, Math.floor(1900 / Math.max(1, now.map(w => w.w).join(' ').length)))}px;transform:rotate(1.5deg) scale(${lerp(1.25, 1, outQ(k)).toFixed(3)})">${line(now)}</div>`;
 }
 
 function draw(x, t) {
   const s = x.s, A = x.a, u = t - A, at = x.at;
-  { const r2 = draw2(x, t); if (r2 !== null) return r2; }
+  { const rw = drawW(x, t); if (rw !== null) return rw; const rk = drawK(x, t); if (rk !== null) return rk; const r2 = draw2(x, t); if (r2 !== null) return r2; }
   switch (s.type) {
     case 'hook': {
       // frame 0: the phone in the photo already shows the chatbot agreeing (chat anchored low, big type); the plain
@@ -330,7 +331,7 @@ function draw(x, t) {
 function hookCaps(x, t) {
   const [l1, l2] = D.hook_caps;
   return `<div style="position:absolute;inset:0;transform:translateY(${(24 * (1 - outQ(ramp(t, 0, .3)))).toFixed(1)}px)">` + memeLine(l1, 110, D.hook_s1 || 118, 1, -1) +
-    `<div class="mid" style="top:260px"><span style="display:inline-block;padding:0 34px 18px;border-radius:30px;background:var(--y);color:#0D0D0D;font-size:118px;box-shadow:0 12px 0 rgba(0,0,0,.35);transform:rotate(-2deg)">${l2}</span></div></div>`;
+    `<div class="mid" style="top:260px"><span style="display:inline-block;padding:0 34px 18px;border-radius:30px;background:var(--y);color:#0D0D0D;font-size:${D.hook_s2 || 118}px;box-shadow:0 12px 0 rgba(0,0,0,.35);transform:rotate(-2deg)">${l2}</span></div></div>`;
 }
 const pwField = (x, y, w, n, k, lab = 'Password') => `<div class="ab" dir="ltr" style="left:${x}px;top:${y}px;width:${w}px;padding:22px 34px 30px;border-radius:26px;background:#fff;color:#0D0D0D;box-shadow:0 24px 60px rgba(0,0,0,.5);transform:scale(${pop(clamp(k)).toFixed(3)})"><div style="font:600 34px V;color:#6E6E80">${lab}</div><div style="font:900 70px V;letter-spacing:8px">${'•'.repeat(n)}<span style="opacity:${Math.floor(Date.now ? 0 : 0) + 1}">|</span></div></div>`;
 const bar = (x, y, w, v, col) => `<div class="ab" style="left:${x}px;top:${y}px;width:${w}px;height:44px;border-radius:22px;background:rgba(255,255,255,.25);overflow:hidden"><div style="width:${(w * clamp(v)).toFixed(0)}px;height:100%;background:${col};box-shadow:0 0 30px ${col}"></div></div>`;
@@ -497,6 +498,229 @@ function ending(u, t) {
     `<div style="position:absolute;inset:0;transform:scale(${(1 + .03 * Math.sin(u * 6)).toFixed(4)});transform-origin:540px 1450px">` + memeLine(D.end_text || '', 1380, 120, ramp(u, .1, .4)) + '</div>' +
     `<div class="mid" style="top:1560px;font-size:60px;opacity:${ramp(u, .3, .6)}">${D.end_sub || ''}</div>` +
     `<div class="mid" dir="ltr" style="top:1660px;font:600 42px V;letter-spacing:6px;color:var(--y);opacity:${ramp(u, .4, .7)}">${(D.handle || '').replace('@', '').toUpperCase()}</div>`;
+}
+
+// ===== REEL-069 set «k» (Harvard GSE «AI Guidance by Age»: kids, homework essays and AI) =====
+const CRIM = '#C8102E';
+function phoneUI(s, t, k0, extra = '') {
+  // rebuilt ChatGPT chat drawn onto the phone screen in the photo (projective quad), big type
+  const W = 480, H = 1000, kb = ramp(t, k0, k0 + .25), n = Math.min(9, Math.max(0, Math.floor((t - k0 - .2) * 7)));
+  let lines = ''; for (let i = 0; i < n; i++) lines += `<div style="height:26px;margin:0 0 22px;border-radius:13px;background:#C9C9D1;width:${[92, 86, 95, 70, 90, 82, 96, 64, 88][i]}%"></div>`;
+  return `<div class="ab" style="left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;transform:${quad(W, H, s.screen)};background:#fff;overflow:hidden">` +
+    `<div style="position:absolute;left:0;right:0;top:34px;display:flex;justify-content:center">${chatTop(34)}</div>` +
+    `<div style="position:absolute;right:20px;top:140px;padding:16px 30px 26px;border-radius:34px;background:#ECECF1;color:#0D0D0D;font:900 70px/1.25 V;white-space:nowrap">انشا بنویس:<br>پاییز 🍂</div>` +
+    `<div style="position:absolute;left:24px;right:24px;top:400px;display:flex;gap:16px;align-items:flex-start">${logoImg(60)}<div style="flex:1;transform:scale(${pop(kb).toFixed(3)});transform-origin:0 0">${extra}${lines}</div></div></div>`;
+}
+function wheel(cx, cy, r, ang, labs, cols, hi) {
+  let g = `<svg class="ab" width="1080" height="1920" style="left:0;top:0"><g transform="translate(${cx} ${cy}) rotate(${ang.toFixed(2)})">`;
+  const n = labs.length;
+  labs.forEach((l, i) => { const a0 = i / n * Math.PI * 2 - Math.PI / 2, a1 = (i + 1) / n * Math.PI * 2 - Math.PI / 2, am = (a0 + a1) / 2;
+    g += `<path d="M0 0 L${(r * Math.cos(a0)).toFixed(1)} ${(r * Math.sin(a0)).toFixed(1)} A${r} ${r} 0 0 1 ${(r * Math.cos(a1)).toFixed(1)} ${(r * Math.sin(a1)).toFixed(1)} Z" fill="${cols[i]}" stroke="#fff" stroke-width="10" opacity="${hi < 0 || hi === i ? 1 : .45}"/>` +
+      `<text x="${(r * .6 * Math.cos(am)).toFixed(1)}" y="${(r * .6 * Math.sin(am) + 22).toFixed(1)}" text-anchor="middle" font-family="V" font-weight="900" font-size="62" fill="#fff" transform="rotate(${(-ang).toFixed(2)} ${(r * .6 * Math.cos(am)).toFixed(1)} ${(r * .6 * Math.sin(am)).toFixed(1)})">${l}</text>`; });
+  return g + `</g><circle cx="${cx}" cy="${cy}" r="70" fill="#fff"/><path d="M${cx - 40} ${cy - r - 70} L${cx + 40} ${cy - r - 70} L${cx} ${cy - r + 20} Z" fill="var(--y)" stroke="#000" stroke-width="6"/></svg>`;
+}
+function drawK(x, t) {
+  const s = x.s, A = x.a, at = x.at, H = (s.hits || []).map(at);
+  switch (s.type) {
+    case 'k_hook': {
+      const ks = ramp(t, 1.6, 1.8);
+      return `<div class="ab" style="inset:0;transform:scale(${(t < .4 ? lerp(1.55, 1.08, outQ(t / .4)) : lerp(1.08, 1.3, outQ(ramp(t, .4, 3.6)))).toFixed(4)}) rotate(${(t < .4 ? lerp(-3, 0, outQ(t / .4)) : 0).toFixed(2)}deg);transform-origin:540px 920px">${photo(s.img, x, t, phoneUI(s, t, .1))}</div>` +
+        `<div class="ab" style="inset:0;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.35) 22%,rgba(0,0,0,0) 34%)"></div>` +
+        stamp('کی نوشت؟', 1420, ks, 'var(--red)', '#fff', -8) +
+        (H[1] ? `<div class="ab" dir="ltr" style="left:640px;top:${lerp(1100, 1180, outQ(ramp(t, H[1] - .05, H[1] + .3))).toFixed(0)}px;padding:14px 34px 22px;border-radius:22px;background:#fff;color:${CRIM};font:700 76px Georgia,'DejaVu Serif',serif;box-shadow:0 18px 40px rgba(0,0,0,.45);transform:rotate(4deg) scale(${pop(ramp(t, H[1] - .05, H[1] + .3)).toFixed(3)});opacity:${clamp(ramp(t, H[1] - .05, H[1] + .1) * 3)}">Harvard</div>` : '');
+    }
+    case 'k_news': {
+      const kc = ramp(t, A, A + .3), kf = H[0] ? ramp(t, at(4) - .05, at(4) + .25) : 0, ka = H[0] ? ramp(t, H[0] - .05, H[0] + 1.1) : 0, age = Math.round(lerp(3, 18, inOut(ka)));
+      return ground(t, x.i) +
+        `<div class="ab" dir="ltr" style="left:110px;right:110px;top:${lerp(1900, 240, outQ(kc)).toFixed(0)}px;padding:40px 40px 50px;border-radius:40px;background:#fff;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.55);transform:rotate(-2deg)">` +
+        `<div style="font:700 150px/1 Georgia,'DejaVu Serif',serif;color:${CRIM};letter-spacing:-2px">Harvard</div><div style="margin-top:18px;font:600 40px V;color:#333">Graduate School of Education</div></div>` +
+        chip('رایگان', 640, 650, 100, 'var(--y)', '#0D0D0D', kf, 6) +
+        `<div class="ab" style="left:120px;right:120px;top:960px;height:30px;border-radius:15px;background:rgba(255,255,255,.3)"><div style="width:${(100 * (age - 0) / 18).toFixed(1)}%;height:100%;border-radius:15px;background:var(--teal);box-shadow:0 0 30px var(--teal)"></div></div>` +
+        `<div class="ab" style="left:${(120 + 840 * (1 - age / 18) - 70).toFixed(0)}px;top:900px;width:140px;height:140px;border-radius:50%;background:#fff;color:#0D0D0D;font:900 64px/140px V;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:${clamp(ka * 5)}">${faNum(age)}</div>` +
+        `<div class="mid" style="top:1080px;font-size:66px;opacity:${clamp(ka * 5)}">سن بچه</div>`;
+    }
+    case 'k_num': {
+      const tn = at(s.n_at), kv = ramp(t, tn - .1, tn + .6), v = Math.round(5000 * outQ(kv));
+      let pp = ''; for (let i = 0; i < 14; i++) { const kk = clamp(kv * 14 * 1.1 - i); if (kk > 0) pp += `<div class="ab" style="left:${300 + ((i * 53) % 90) - 45}px;top:${1180 - i * 34}px;width:480px;height:60px;border-radius:10px;background:${i % 2 ? '#F4F1E8' : '#fff'};border:3px solid #D8D2C0;transform:rotate(${((i * 37) % 9) - 4}deg) translateY(${((1 - outQ(kk)) * -400).toFixed(0)}px)"></div>`; }
+      return ground(t, x.i) + pp +
+        (kv > 0 ? `<div class="mid meme" style="top:230px;font-size:260px;color:var(--y);transform:scale(${lerp(1.5, 1, outQ(kv)).toFixed(3)})">+${faNum(v.toLocaleString('en').replace(/,/g, '٬'))}</div><div class="mid meme" style="top:540px;font-size:96px">پژوهش</div>` : '') +
+        chip('۸۱ حوزه‌ی رشد', 330, 650, 72, 'var(--pink)', '#fff', ramp(t, tn + .5, tn + .75), -3);
+    }
+    case 'k_wheel': {
+      const h = H[0] || x.z - .5, spin = outQ(ramp(t, A, h)), ang = -1440 * spin + 45 * (1 - spin) - 0;
+      const landed = t >= h - .02;
+      return ground(t, x.i) + memeLine('سؤال *۱*', 200, 130, ramp(t, A, A + .25), -2) +
+        wheel(540, 800, 320, landed ? 0 : ang, ['نوشتن', 'خوندن', 'ریاضی', 'دوستی'], ['#FF3D8B', '#4D7CFE', '#FFB020', '#10A37F'], landed ? 0 : -1) +
+        chip('✍️ همین الان داره یاد می‌گیره', 150, 1170, 58, 'var(--y)', '#0D0D0D', ramp(t, h, h + .25), 2);
+    }
+    case 'k_bars': {
+      const h = H[0] || x.z - .6, up = outQ(ramp(t, A + .2, h - .1)), back = outQ(ramp(t, h, h + .6)), ai = lerp(lerp(.3, .9, up), .25, back), me = 1 - ai, MAX = 640, BY = 1120;
+      const bar = (l, v, col, left) => `<div class="ab" style="left:${left}px;top:${(BY - MAX * v).toFixed(0)}px;width:280px;height:${(MAX * v).toFixed(0)}px;border-radius:30px 30px 0 0;background:${col};box-shadow:0 0 50px ${col}"></div>` +
+        `<div class="ab" style="left:${left}px;width:280px;top:${BY + 14}px;text-align:center;font:900 76px V">${l}</div>`;
+      return ground(t, x.i) + memeLine('سؤال *۲*', 200, 130, ramp(t, A, A + .25), -2) +
+        `<div class="ab" style="left:120px;right:120px;top:1120px;height:8px;background:#fff;border-radius:4px"></div>` +
+        bar('خودش', me, back > .5 ? 'var(--teal)' : '#7A7A85', 620) + bar('AI', ai, back > .5 ? '#7A7A85' : 'var(--red)', 180) +
+        stamp('تمرین با خودش', 380, ramp(t, h + .1, h + .45), 'var(--teal)', '#fff', -5);
+    }
+    case 'k_circles': {
+      const h = H[0] || x.z - .6, cover = outQ(ramp(t, A + .5, h - .1)), shrink = outQ(ramp(t, h, h + .6));
+      const P = [[300, 680, 'معلم', '#4D7CFE'], [780, 680, 'دوست', '#FF3D8B']], kid = [540, 1000];
+      let g = `<svg class="ab" width="1080" height="1920" style="left:0;top:0">`;
+      P.forEach(([cx, cy]) => { g += `<line x1="${cx}" y1="${cy}" x2="${kid[0]}" y2="${kid[1]}" stroke="${cover > .6 && shrink < .5 ? 'var(--red)' : '#fff'}" stroke-width="16" stroke-dasharray="${cover > .6 && shrink < .5 ? '30 22' : 'none'}"/>`; });
+      g += `</svg>`;
+      let r = ground(t, x.i) + memeLine('سؤال *۳*', 200, 130, ramp(t, A, A + .25), -2) + g;
+      P.forEach(([cx, cy, l, c], i) => { r += `<div class="ab" style="left:${cx - 130}px;top:${cy - 130}px;width:260px;height:260px;border-radius:50%;background:${c};font:900 70px/260px V;text-align:center;transform:scale(${pop(ramp(t, A + .1 + i * .15, A + .4 + i * .15)).toFixed(3)});box-shadow:0 14px 40px rgba(0,0,0,.4)">${l}</div>`; });
+      r += `<div class="ab" style="left:${kid[0] - 120}px;top:${kid[1] - 120}px;width:240px;height:240px;border-radius:50%;background:#fff;color:#0D0D0D;font:900 66px/240px V;text-align:center">بچه</div>`;
+      const ax = lerp(540, lerp(540, 870, shrink), 1), ay = lerp(lerp(1500, 860, cover), 1150, shrink), as = lerp(lerp(.8, 2.4, cover), .7, shrink), ay2 = ay - 100;
+      r += `<div class="ab" style="left:${(ax - 110).toFixed(0)}px;top:${(ay2 - 110).toFixed(0)}px;width:220px;height:220px;border-radius:50%;background:#202123;border:8px solid ${shrink > .5 ? 'var(--teal)' : 'var(--red)'};display:flex;align-items:center;justify-content:center;transform:scale(${as.toFixed(3)});box-shadow:0 0 60px ${shrink > .5 ? 'var(--teal)' : 'var(--red)'}">${logoImg(130)}</div>`;
+      return r + chip(shrink > .5 ? '✓ کمک‌دست، نه جایگزین' : '✕ جای آدم‌ها؟', shrink > .5 ? 250 : 330, 1170, 66, shrink > .5 ? 'var(--teal)' : 'var(--red)', '#fff', ramp(t, A + .6, A + .85), -2);
+    }
+    case 'k_tonight': {
+      const h = H[0] || x.z - .8, w = ramp(t, A + .1, h - .1), kc = ramp(t, h - .05, h + .3);
+      let ln = ''; for (let i = 0; i < 8; i++) { const kk = clamp(w * 8 - i); ln += `<div style="position:relative;height:84px;border-bottom:3px solid #B8D4F0"><div style="position:absolute;right:0;top:26px;height:30px;border-radius:15px;background:#2B4FA8;width:${(kk * [88, 80, 92, 70, 86, 90, 76, 84, 60][i]).toFixed(1)}%"></div>${kc > 0 && [1, 4, 7].includes(i) ? `<div style="position:absolute;right:${[30, 50, 20][[1, 4, 7].indexOf(i)]}%;top:50px;width:${(160 * outQ(kc)).toFixed(0)}px;height:12px;border-radius:6px;background:var(--red)"></div>` : ''}</div>`; }
+      return ground(t, x.i) + chip('۱. اول خودش ✍️', 520, 220, 70, 'var(--teal)', '#fff', ramp(t, A, A + .25), -3) +
+        `<div class="ab" style="left:130px;right:130px;top:340px;padding:24px 50px;border-radius:24px;background:#FFFDF6;box-shadow:0 30px 80px rgba(0,0,0,.5);transform:rotate(1.5deg)">${ln}</div>` +
+        chip('۲. بعد AI ایرادها رو بگیره', 130, 1110, 64, '#fff', '#0D0D0D', kc, 2) + (kc > 0 ? `<div class="ab" style="left:780px;top:1060px">${logoImg(110, 'box-shadow:0 10px 30px rgba(0,0,0,.4)')}</div>` : '');
+    }
+    case 'k_share': {
+      const h = H[0] || A + .6, tap = ramp(t, h, h + .25), n = Math.min(32, Math.floor(clamp((t - h) / .9) * 32));
+      return ground(t, x.i) +
+        `<div class="ab" style="left:120px;right:120px;top:360px;padding:40px;border-radius:44px;background:#fff;color:#0D0D0D;box-shadow:0 30px 80px rgba(0,0,0,.55)">` +
+        `<div style="display:flex;align-items:center;gap:30px"><div style="width:150px;height:150px;border-radius:50%;background:#FFB020;font:900 80px/150px V;text-align:center">🏫</div><div><div style="font:900 64px V">گروه اولیای کلاس</div><div style="font:600 44px V;color:#666">${faNum(n)} عضو</div></div></div>` +
+        `<div style="margin-top:40px;height:150px;border-radius:75px;background:${tap > .5 ? 'var(--teal)' : '#0D0D0D'};color:#fff;font:900 76px/150px V;text-align:center;transform:scale(${(1 - .08 * Math.sin(Math.PI * tap)).toFixed(3)})">${tap > .5 ? 'فرستاده شد ✓' : 'ارسال'}</div></div>` +
+        `<div class="ab" style="left:${lerp(900, 560, inOut(ramp(t, A, h))).toFixed(0)}px;top:${lerp(1450, 760, inOut(ramp(t, A, h))).toFixed(0)}px;font-size:130px;transform:rotate(-20deg)">👆</div>` +
+        burst(540, 760, ramp(t, h + .1, h + 1.1), 16, 'var(--y)', 'dot');
+    }
+  }
+  return null;
+}
+// the end loops back to the opening phone: now the chat says «اول خودت بنویس»
+function endingK(u, t) {
+  const h = BEATS[0], s = h.s, W = 480, H = 1000;
+  const ui = `<div class="ab" style="left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;transform:${quad(W, H, s.screen)};background:#fff;overflow:hidden">` +
+    `<div style="position:absolute;left:0;right:0;top:34px;display:flex;justify-content:center">${chatTop(34)}</div>` +
+    `<div style="position:absolute;left:24px;right:24px;top:200px;display:flex;gap:16px;align-items:flex-start;transform:scale(${pop(ramp(u, .1, .4)).toFixed(3)});transform-origin:0 0">${logoImg(60)}<div style="font:900 64px/1.35 V;color:#0D0D0D">اول خودت<br>بنویس ✍️<br><span style="color:var(--teal)">بعد با هم<br>ایراداشو<br>می‌گیریم</span></div></div></div>`;
+  return photo(s.img, {a: T.end_start, z: TOTAL, i: 1}, t, ui) + shade(.3, .92) +
+    `<div style="position:absolute;inset:0;transform:scale(${(1 + .03 * Math.sin(u * 6)).toFixed(4)});transform-origin:540px 1450px">` + memeLine(D.end_text || '', 1400, 120, ramp(u, .1, .4)) + '</div>' +
+    `<div class="mid" style="top:1580px;font-size:58px;opacity:${ramp(u, .3, .6)}">${D.end_sub || ''}</div>` +
+    `<div class="mid" dir="ltr" style="top:1680px;font:600 42px V;letter-spacing:6px;color:var(--y);opacity:${ramp(u, .4, .7)}">${(D.handle || '').replace('@', '').toUpperCase()}</div>`;
+}
+// ===== REEL-092 set «w» (WhatsApp Scam Alert, Meta 7 Dec 2026): drawn WhatsApp screens are tagged «نمایشی» =====
+const WG = '#25D366', WD = '#075E54', WBG = '#ECE5DD';
+const demo = (x, y, s = 34) => `<div class="ab" style="left:${x}px;top:${y}px;padding:2px 18px 8px;border-radius:12px;background:rgba(0,0,0,.62);color:#fff;font:600 ${s}px V">نمایشی</div>`;
+function alertCard(x, y, w, k, t, sub = 'فرستنده تو مخاطب‌هات نیست') {
+  if (k <= 0) return '';
+  const pulse = 1 + .025 * Math.sin(t * 9);
+  return `<div class="ab" style="left:${x}px;top:${y}px;width:${w}px;padding:26px 34px 34px;border-radius:34px;background:#fff;color:#0D0D0D;border:8px solid var(--red);box-shadow:0 0 ${(60 + 30 * Math.sin(t * 9)).toFixed(0)}px rgba(255,59,48,.8),0 30px 70px rgba(0,0,0,.55);transform:scale(${(pop(clamp(k)) * pulse).toFixed(3)});transform-origin:50% 0">` +
+    `<div style="display:flex;align-items:center;gap:18px"><span style="display:inline-block;width:86px;height:86px;border-radius:50%;background:var(--red);color:#fff;font:900 62px/86px V;text-align:center">!</span><span style="font:900 64px V">احتمالِ کلاه‌برداری</span></div>` +
+    `<div style="margin-top:12px;font:600 42px V;color:#444">${sub}</div></div>` + demo(x + w - 150, y - 26);
+}
+function waBub(txt, x, y, k, mine = false, size = 54, extra = '') {
+  if (k <= 0) return '';
+  return `<div class="bub" style="${mine ? 'right' : 'left'}:${x}px;top:${y}px;font-size:${size}px;background:${mine ? '#DCF8C6' : '#fff'};color:#0D0D0D;${mine ? 'border-bottom-right-radius:10px' : 'border-bottom-left-radius:10px'};transform:scale(${pop(clamp(k)).toFixed(3)});transform-origin:${mine ? '100%' : '0'} 100%">${txt}${extra}</div>`;
+}
+function typingDots(x, y, t) {
+  return `<div class="bub" style="left:${x}px;top:${y}px;background:#fff">` + [0, 1, 2].map(i => `<span style="display:inline-block;width:22px;height:22px;margin:0 7px;border-radius:50%;background:#8E8EA0;transform:translateY(${(-10 * Math.max(0, Math.sin(t * 14 - i))).toFixed(1)}px)"></span>`).join('') + '</div>';
+}
+function waWindow(t, x, inner, title = '+44 7••• ••• •••', k = 1) {
+  const e = outQ(k), side = x.i % 2 ? 1 : -1;
+  return `<div class="ab" style="left:70px;top:230px;width:940px;height:1060px;border-radius:44px;overflow:hidden;background:${WBG};transform:perspective(1800px) rotateY(${(side * 10 * (1 - e)).toFixed(2)}deg) translateY(${lerp(500, 0, e).toFixed(0)}px) rotate(${(side * 1.2).toFixed(2)}deg);box-shadow:0 0 0 5px rgba(255,255,255,.85),0 50px 120px rgba(0,0,0,.65),0 0 90px ${WG}55">` +
+    `<div class="ab" style="left:0;right:0;top:0;height:120px;background:${WD};display:flex;align-items:center;gap:22px;padding:0 34px;direction:ltr">${logoImg(78)}<span style="font:900 46px V;color:#fff">${title}</span></div>` +
+    `<svg class="ab" width="940" height="940" style="left:0;top:120px;opacity:.3"><defs><pattern id="wp${x.i}" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="translate(0 ${(t * 20 % 70).toFixed(1)})"><circle cx="10" cy="10" r="5" fill="${WD}"/><path d="M40 40 l12 0 l-6 10z" fill="${WD}"/></pattern></defs><rect width="940" height="940" fill="url(#wp${x.i})"/></svg>` +
+    inner + `</div>` + demo(840, 200);
+}
+function drawW(x, t) {
+  const s = x.s, A = x.a, at = x.at, H = (s.hits || []).map(at);
+  if (D.set !== 'w') return null;
+  switch (s.type) {
+    case 'w_hook': {
+      const sc = t < .4 ? lerp(1.5, 1.08, outQ(t / .4)) : lerp(1.08, 1.24, outQ(ramp(t, .4, 4)));
+      const kb = ramp(t, .6, .9), kx = ramp(t, 1.3, 1.5), kl = ramp(t, .6, .85);
+      return `<div class="ab" style="inset:0;transform:scale(${sc.toFixed(4)}) rotate(${(t < .4 ? lerp(-3, 0, outQ(t / .4)) : 0).toFixed(2)}deg);transform-origin:520px 820px">${photo(s.img, x, t)}</div>` +
+        `<div class="ab" style="inset:0;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.3) 22%,rgba(0,0,0,0) 34%,rgba(0,0,0,.15) 48%,rgba(0,0,0,.62) 64%,rgba(0,0,0,.7))"></div>` +
+        `<div class="ab" style="left:0;right:0;top:${(560 + (t * 260) % 900).toFixed(0)}px;height:6px;background:linear-gradient(90deg,transparent,rgba(255,59,48,.9),transparent);box-shadow:0 0 30px var(--red)"></div>` +
+        alertCard(150, 1010, 780, 1, t) +
+        (kb > 0 && t < 1.05 ? typingDots(130, 1380, t) : '') + (t >= 1.05 ? demo(140, 1336) : '') +
+        waBub('بسته‌ت گیر کرده؛ هزینه رو بزن 📦', 120, 1380, ramp(t, 1.05, 1.25), false, 52, `<div style="font:600 38px V;color:#1C7ED6;text-decoration:underline">🔗 لینکِ پرداخت</div>`) +
+        (kx > 0 ? `<div class="ab" style="left:890px;top:1350px;font:900 150px V;color:var(--red);text-shadow:0 0 30px #fff;transform:scale(${lerp(2.2, 1, outQ(kx)).toFixed(3)}) rotate(-10deg)">✕</div>` : '') +
+        `<div class="ab" style="left:${lerp(-200, 60, outQ(kl)).toFixed(0)}px;top:860px">${logoImg(120, `box-shadow:0 0 50px ${WG};transform:rotate(8deg)`)}</div>`;
+    }
+    case 'w_ex': {
+      const k1 = H[0] !== undefined ? ramp(t, H[0] - .05, H[0] + .25) : 0, k2 = H[1] !== undefined ? ramp(t, H[1] - .05, H[1] + .25) : 0;
+      const x1 = H[0] !== undefined ? ramp(t, H[0] + .55, H[0] + .75) : 0, x2 = H[1] !== undefined ? ramp(t, H[1] + .7, H[1] + .9) : 0;
+      const swing = Math.sin((t - A) * 5) * 10, amt = 900;
+      const inner = (k1 <= 0 ? typingDots(40, 180, t) : '') +
+        waBub(`کارِ آسون از خونه 💸<div dir="ltr" style="font:900 64px V;color:#0A8F3C">+$${amt}/day</div>`, 40, 170, k1) +
+        (k2 <= 0 && k1 > 0 ? typingDots(40, 560, t) : '') +
+        waBub(`بسته‌ای که سفارش ندادی گیر کرده 📦`, 40, 560, k2, false, 54, `<div style="display:block;width:fit-content;margin-top:10px;padding:4px 22px 12px;border-radius:14px;background:#FFE14D;font:900 44px V;transform:rotate(${swing.toFixed(1)}deg)">هزینه‌ی تحویل</div>`) +
+        (x1 > 0 ? `<div class="ab" style="left:720px;top:170px;font:900 160px V;color:var(--red);transform:scale(${lerp(2.2, 1, outQ(x1)).toFixed(3)}) rotate(-10deg)">✕</div>` : '') +
+        (x2 > 0 ? `<div class="ab" style="left:800px;top:400px;font:900 130px V;color:var(--red);transform:scale(${lerp(2.2, 1, outQ(x2)).toFixed(3)}) rotate(-10deg)">✕</div>` : '');
+      return ground(t, x.i) + waWindow(t, x, `<div class="ab" style="left:0;right:0;top:120px;bottom:0">${inner}</div>`, '+44 7••• ••• •••', ramp(t, A, A + .45)) +
+        chip('مثال‌های Meta — ۷ دسامبر', 120, 120, 54, '#fff', '#0D0D0D', ramp(t, A + .1, A + .35), -2);
+    }
+    case 'w_rule': {
+      const k1 = ramp(t, A + .15, A + .45), k2 = ramp(t, H[1] - .05, H[1] + .25), k3 = ramp(t, H[2] - .05, H[2] + .3), strike = ramp(t, H[1] + .3, H[1] + .7);
+      const beat = Math.exp(-10 * ((t % BEAT + BEAT) % BEAT));
+      return ground(t, x.i) + chip('پیشنهادِ ما', 380, 210, 64, 'var(--teal)', '#fff', ramp(t, A, A + .25), -3) +
+        `<div class="ab" style="left:90px;right:90px;top:380px;height:820px;border-radius:50px;background:rgba(255,255,255,.08);border:4px solid rgba(255,255,255,.35);box-shadow:0 0 ${(40 + 50 * beat).toFixed(0)}px rgba(37,211,102,.45)"></div>` +
+        (k1 > 0 ? `<div class="mid meme" style="top:430px;font-size:120px;transform:scale(${lerp(1.6, 1, outQ(k1)).toFixed(3)})">📱 ناشناس</div>` : '') +
+        (k2 > 0 ? `<div class="mid meme" style="top:640px;font-size:88px;transform:scale(${lerp(1.6, 1, outQ(k2)).toFixed(3)})">+ <span dir="ltr" style="color:#4DABF7;position:relative">🔗 لینک<span style="position:absolute;left:-10px;right:-10px;bottom:-6px;height:12px;border-radius:6px;background:var(--y);box-shadow:0 0 20px var(--y);transform:scaleX(${outQ(strike).toFixed(3)});transform-origin:0 50%"></span></span> / 💸 پول</div>` : '') +
+        stamp('= جواب نده', 880, k3, 'var(--red)', '#fff', -5);
+    }
+    case 'w_pause': {
+      const kc = ramp(t, H[0] - .05, H[0] + .3), kp = ramp(t, H[1] - .05, H[1] + .3), lockK = ramp(t, H[0] + .2, H[0] + .45);
+      const rows = [['📍', 'از کجا پیام داده'], ['👥', 'گروهِ مشترک']];
+      const inner = waBub('سلام! یه پیشنهادِ کاریِ عالی دارم 💸', 40, 160, ramp(t, A + .1, A + .4)) +
+        (kp > 0 ? `<div class="ab" style="inset:0;background:rgba(10,20,15,${(.72 * outQ(kp)).toFixed(2)})"></div>` +
+          `<div class="ab" style="left:60px;right:60px;top:${lerp(-500, 260, outQ(kp)).toFixed(0)}px;padding:34px;border-radius:36px;background:#fff;color:#0D0D0D">` +
+          `<div style="font:900 60px V;color:var(--red)">⏸ چت متوقف شد</div>` +
+          rows.map(([ic, l], i) => `<div style="margin-top:18px;font:600 46px V;opacity:${clamp((t - H[1] - .3 - i * .25) * 4)}">${ic} ${l}</div>`).join('') +
+          `<div style="display:flex;gap:20px;margin-top:30px"><span style="flex:1;padding:16px 0 26px;border-radius:24px;background:var(--red);color:#fff;font:900 46px V;text-align:center">بلاک و گزارش</span><span style="flex:1;padding:16px 0 26px;border-radius:24px;background:#E9ECEF;font:900 46px V;text-align:center">ادامه</span></div></div>` : '');
+      return ground(t, x.i) + waWindow(t, x, `<div class="ab" style="left:0;right:0;top:120px;bottom:0">${inner}</div>`, '+44 7••• ••• •••', ramp(t, A, A + .4)) +
+        chip('ممکنه اشتباه هم هشدار بده', 200, 120, 48, '#fff', '#0D0D0D', ramp(t, H[1] + .9, H[1] + 1.15), 0) +
+        (kc > 0 ? `<div class="ab" style="left:120px;top:1110px;padding:16px 34px 26px;border-radius:999px;background:${WD};color:#fff;font:900 58px V;box-shadow:0 0 40px ${WG};transform:scale(${pop(kc).toFixed(3)})">${lockK > .5 ? '🔒' : '🔓'} روی خودِ گوشی</div>` : '');
+    }
+    case 'w_lang': {
+      const k0 = ramp(t, A + .05, A + .3), on = outQ(ramp(t, H[1], H[1] + .3)), k2 = ramp(t, H[2] - .05, H[2] + .3), yr = ramp(t, H[2] + .4, H[2] + .9);
+      const sw = `<div class="ab" style="left:340px;top:420px;width:400px;height:200px;border-radius:100px;background:${on > .5 ? WG : '#5C5F66'};box-shadow:0 0 ${(on * 60).toFixed(0)}px ${WG};transform:scale(${pop(k0).toFixed(3)}) rotate(${(on < .01 ? 3 * Math.sin(t * 20) : 0).toFixed(2)}deg)"><div class="ab" style="top:20px;left:${lerp(20, 220, on).toFixed(0)}px;width:160px;height:160px;border-radius:50%;background:#fff"></div></div>`;
+      return ground(t, x.i) + (k0 > 0 ? memeLine('*اختیاریه*', 220, 120, k0, -2) : '') + sw +
+        chip(on > .5 ? '✓ باید خودت روشنش کنی' : 'خاموش', on > .5 ? 210 : 420, 680, 64, '#fff', '#0D0D0D', ramp(t, H[0] + .2, H[0] + .45), 2) +
+        chip('اول: کشورهای انگلیسی‌زبان', 130, 880, 60, WD, '#fff', k2, -3) +
+        chip('زبان‌های بیشتر: سالِ بعد (۲۰۲۷)', 150, 1010, 60, 'var(--y)', '#0D0D0D', k2, 2) +
+        chip('فعلاً به ما نرسیده', 300, 1140, 62, 'var(--red)', '#fff', ramp(t, H[2] + .6, H[2] + .85), -2);
+    }
+    case 'w_howto': {
+      const items = ['Settings', 'Account', 'Scam Alert'], ks = H.map(h => ramp(t, h - .05, h + .2)), cur = ks.filter(k => k > .5).length;
+      const rows = (cur < 2 ? ['Account', 'Chats', 'Notifications', 'Storage'] : ['Privacy', 'Security', 'Scam Alert', 'Two-step verification']);
+      const hit = cur < 2 ? 0 : 2, fy = 470 + hit * 130;
+      const list = rows.map((r, i) => `<div style="height:130px;display:flex;align-items:center;padding:0 40px;border-bottom:2px solid #E5E5E5;font:900 54px V;background:${i === hit && cur >= 1 ? '#DCF8C6' : '#fff'}">${r}<span style="margin-left:auto;color:#999">›</span></div>`).join('');
+      return ground(t, x.i) +
+        `<div class="ab" dir="ltr" style="left:140px;top:250px;width:800px;height:900px;border-radius:50px;overflow:hidden;background:#fff;color:#0D0D0D;box-shadow:0 0 0 12px #111,0 40px 100px rgba(0,0,0,.6);transform:scale(${pop(ramp(t, A, A + .35)).toFixed(3)})">` +
+        `<div style="height:130px;background:${WD};color:#fff;display:flex;align-items:center;padding:0 40px;font:900 56px V">${cur >= 2 ? 'Account' : 'Settings'}</div><div>${list}</div></div>` +
+        demo(800, 220) +
+        `<div class="ab" style="left:${(cur >= 1 ? 640 : 860)}px;top:${(cur >= 1 ? 390 + hit * 130 : 1100).toFixed(0)}px;font-size:120px;transform:rotate(-20deg) scale(${(1 - .12 * Math.sin(Math.PI * clamp(ks[Math.max(0, cur - 1)] || 0))).toFixed(3)})">👆</div>` +
+        items.map((l, i) => chip(l + (i < 2 ? ' ›' : ''), 90 + i * 300, 1190, 50, i === 2 ? WG : '#fff', '#0D0D0D', ks[i], (i - 1) * 3, true)).join('');
+    }
+    case 'w_share': {
+      const h = H[0] || A + .5, tap = ramp(t, h, h + .25), n = Math.min(6, Math.floor(clamp((t - h) / .6) * 6));
+      return ground(t, x.i) +
+        `<div class="ab" style="left:110px;right:110px;top:300px;padding:40px;border-radius:44px;background:#fff;color:#0D0D0D;box-shadow:0 30px 80px rgba(0,0,0,.55)">` +
+        `<div style="display:flex;align-items:center;gap:30px"><div style="width:150px;height:150px;border-radius:50%;background:${WG};font:900 80px/150px V;text-align:center">👨‍👩‍👧</div><div><div style="font:900 64px V">خانواده</div><div style="font:600 44px V;color:#666">${faNum(n)} نفر دیدن</div></div></div>` +
+        `<div style="margin-top:34px;padding:24px 30px 32px;border-radius:26px;background:#FFF5F5;border:4px solid var(--red);font:900 44px V;white-space:nowrap">ناشناس + لینک یا پول = جواب نده<div style="font:600 36px V;color:#666;margin-top:6px">پیشنهادِ ما</div></div>` +
+        `<div style="margin-top:30px;height:140px;border-radius:70px;background:${tap > .5 ? WG : '#0D0D0D'};color:#fff;font:900 72px/140px V;text-align:center;transform:scale(${(1 - .08 * Math.sin(Math.PI * tap)).toFixed(3)})">${tap > .5 ? 'فرستاده شد ✓✓' : 'ارسال'}</div></div>` +
+        `<div class="ab" style="left:${lerp(950, 800, inOut(ramp(t, A, h))).toFixed(0)}px;top:${lerp(1400, 800, inOut(ramp(t, A, h))).toFixed(0)}px;font-size:130px;transform:rotate(-20deg)">👆</div>` +
+        burst(540, 760, ramp(t, h + .1, h + 1.1), 16, WG, 'dot');
+    }
+  }
+  return null;
+}
+function endingW(u, t) {
+  const h = BEATS[0], s = h.s;
+  return `<div class="ab" style="inset:0;transform:scale(${lerp(1, 1.14, outQ(clamp(u / 3.5))).toFixed(4)});transform-origin:540px 700px">${photo(s.img, {a: T.end_start, z: TOTAL, i: 1}, t)}</div>` + shade(.35, .92) +
+    alertCard(150, 330, 780, ramp(u, 0, .3), t, '✓ جواب ندادم، بلاک کردم') +
+    `<div style="position:absolute;inset:0;transform:scale(${(1 + .03 * Math.sin(u * 6)).toFixed(4)});transform-origin:540px 1450px">` + memeLine('ناشناس + لینک یا پول؟', 1250, 84, ramp(u, .1, .4)) + memeLine('*جواب نده*', 1370, 130, ramp(u, .2, .5)) + '</div>' +
+    `<div class="mid" style="top:1560px;opacity:${ramp(u, .3, .6)}"><span style="display:inline-block;padding:8px 36px 18px;border-radius:999px;background:#25D366;color:#0D0D0D;font:900 60px V">${D.end_sub || ''}</span></div>` +
+    `<div class="mid" dir="ltr" style="top:1700px;font:600 42px V;letter-spacing:6px;color:var(--y);opacity:${ramp(u, .4, .7)}">${(D.handle || '').replace('@', '').toUpperCase()}</div>`;
 }
 window.seek = seek;
 </script>

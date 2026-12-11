@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro — broadcast-field explainer (prompt 081)</title>
+<!-- Skill motion-graphy-2026, prompt 081 "First & 10 yellow line explainer" (EXPL), built as its own engine (REEL-085).
+     Structure kept from the prompt: one diagram in one continuous space; the camera zooms into a part to explain it and
+     pulls back to show how it fits; every idea gets a picture before words; labels sit on the thing they name; hook =
+     a question over the first picture; 3-5 steps that each zoom into one part and lock it in place; payoff = a pull back
+     to the whole and a one-line takeaway; one thing moves at a time; ≤ 7 words on screen, ≥ 0.3 s a word.
+     Look from the prompt: broadcast graphics — a dark field in perspective (yard lines converging on a vanishing point)
+     that slides under the camera rig, a fine broadcast raster, the YELLOW LINE drawn as it is explained (one through-line
+     in the world that grows beat by beat), lower-third chips for captions and labels, hard broadcast cuts of the field
+     tint on each camera move. Banned by the prompt and kept out: walls of text, bullet lists, generic gradients, stock
+     icons, glows, crossfades. Architecture: a DOM world (positioned boxes + inline SVG strokes) under one CSS camera;
+     every style is a pure function of t inside window.seek(t).
+     Data: story.json {diagram{items[], accent, paper, ink, mid}, beats[{id, text, cams[[word,x,y,z]], draw[[word,id]],
+     labels[id|id.sub], takeaway?}], field, field_tints, field_line, yline, yline_k, hook_nosub, hook_steady, end_text,
+     end_paths, sfx_map} + timeline.json. -->
+<style>
+  @font-face { font-family: Vz; font-weight: 500; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-500-normal.woff2); }
+  @font-face { font-family: Vz; font-weight: 800; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-800-normal.woff2); }
+  @font-face { font-family: Vz; font-weight: 500; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-500-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: Vz; font-weight: 800; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-800-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --bg: #0B1A2B; --fg: #FFFFFF; --dim: #9FB3C8; --card: #13263B; --hi: #FFD400; --red: #FF3B4E; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+  #rig { position: absolute; inset: 0; overflow: hidden; font-family: Vz; color: var(--fg); }
+  #pitch { position: absolute; inset: 0; }
+  #cam { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; }
+  .ob { position: absolute; box-sizing: border-box; }
+  .tx { position: absolute; white-space: nowrap; transform: translate(-50%, -78%); font-weight: 800; text-shadow: 0 6px 0 rgba(0,0,0,.45); }
+  #lt { position: absolute; left: 50px; right: 50px; top: 1470px; height: 150px; display: flex; align-items: center; justify-content: center; direction: rtl; }
+  #lt .chip { background: rgba(6,16,28,.95); padding: 8px 34px 18px 28px; border-radius: 10px; border-right: 14px solid var(--hi); font: 800 68px Vz; color: #fff; white-space: nowrap; box-shadow: 0 8px 0 rgba(0,0,0,.35); }
+  #take { position: absolute; left: 50%; top: 240px; transform: translateX(-50%); white-space: nowrap; font: 800 72px Vz; direction: rtl; color: #fff;
+          background: rgba(6,16,28,.95); padding: 10px 40px 22px 34px; border-radius: 10px; border-right: 16px solid var(--hi); opacity: 0; }
+  #take b { color: var(--hi); }
+  #outro { position: absolute; inset: 0; opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: #06101C; direction: rtl; font-family: Vz; }
+</style>
+</head>
+<body>
+<div id="rig">
+  <svg id="pitch" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+  <div id="cam"></div>
+  <div id="take"></div>
+  <div id="lt"></div>
+  <div id="outro"></div>
+</div>
+<script>
+const QS = new URLSearchParams(location.search), BASE = QS.get('dir') || '/work/story/';
+const src = f => f.startsWith('/') ? f : BASE + f, el = id => document.getElementById(id);
+const cut = (v, lo = 0, hi = 1) => v < lo ? lo : v > hi ? hi : v;
+const span = (t, a, b) => cut((t - a) / (b - a)), blend = (a, b, k) => a + (b - a) * k;
+const outExpo = k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
+const inOutExpo = k => k <= 0 ? 0 : k >= 1 ? 1 : k < .5 ? Math.pow(2, 20 * k - 10) / 2 : (2 - Math.pow(2, -20 * k + 10)) / 2;
+const outCubic = k => 1 - Math.pow(1 - cut(k), 3);
+const bounce = k => { k = cut(k); return 1 - Math.exp(-6.5 * k) * Math.cos(8.5 * k) * (1 - .22 * k); };   // spring, ~8 % overshoot
+const nWords = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+const PROBLEMS = [];
+let STORY, TIMING, DG, OBJ = {}, STEPS = [], KEYS = [], LINEK = [], TOTAL = 40;
+
+// ---------- the props: each returns {node, kind, text: {key: element}, paint(k, t)} ----------
+const mk = (tag, css, html = '') => { const n = document.createElement(tag); if (css) n.style.cssText = css; n.innerHTML = html; return n; };
+const svgStroke = (w, h, d, col, sw) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;left:0;top:0;overflow:visible"><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;
+const PROPS = {
+  tag(it) { const n = mk('div', `left:${it.x}px;top:${it.y}px;font-size:${it.size || (it.big ? 64 : 42)}px;color:${it.accent ? 'var(--hi)' : 'var(--fg)'}`, it.label); n.className = 'tx';
+    return {node: n, text: {[it.id]: n}, paint() {}}; },
+  doc(it) { const n = mk('div', `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px;border-radius:26px;background:var(--card);border:6px solid var(--hi)`);
+    n.className = 'ob'; let rows = ''; [.82, .64, .9, .55, .78, .7].forEach((f, i) => { if (110 + i * 48 < it.h - 30) rows += `<div style="position:absolute;right:40px;top:${110 + i * 48}px;height:10px;border-radius:5px;background:#2C4560;width:${Math.round((it.w - 80) * f)}px"></div>`; });
+    n.innerHTML = rows; const ttl = mk('div', `position:absolute;left:0;right:0;top:26px;text-align:center;font:800 42px Vz;color:#fff;white-space:nowrap`, it.label); n.appendChild(ttl);
+    return {node: n, text: {[it.id]: ttl}, paint(k) { n.style.clipPath = `inset(${(100 * (1 - outCubic(k))).toFixed(1)}% 0 0 0 round 26px)`; }}; },
+  aphone(it) { const {w, h} = it, n = mk('div', `left:${it.x}px;top:${it.y}px;width:${w}px;height:${h}px;border-radius:64px;background:#06101C;border:14px solid #2C4560`);
+    n.className = 'ob'; n.innerHTML = `<div dir="ltr" style="position:absolute;left:40px;right:40px;top:46px;height:68px;border-radius:34px;background:#16304A;font:500 34px/64px Vz;color:var(--dim);text-align:center">${it.url || 'link.site'}</div>
+      <div style="position:absolute;left:40px;right:40px;top:150px;bottom:70px;border-radius:30px;background:#2A0F14;border:6px solid var(--red)"></div>` +
+      svgStroke(w - 28, h - 28, `M ${w / 2 - 14} ${210} L ${w / 2 + 106} ${420} L ${w / 2 - 134} ${420} Z M ${w / 2 - 14} ${280} V ${350} M ${w / 2 - 14} ${385} V ${388}`, 'var(--red)', 16);
+    const p = n.querySelector('path'); return {node: n, text: {}, paint(k) { n.style.transform = `scale(${blend(.9, 1, bounce(k)).toFixed(3)})`; n.style.opacity = cut(k * 4); p.setAttribute('stroke-dashoffset', (1 - outCubic(span(k, .2, 1))).toFixed(3)); }}; },
+  arrow(it) { const n = mk('div', 'left:0;top:0'); n.className = 'ob'; n.innerHTML = svgStroke(1080, 6000, it.d, 'var(--dim)', 6) + svgStroke(1080, 6000, it.d, 'var(--hi)', 9);
+    const [a, b] = n.querySelectorAll('path'); b.setAttribute('stroke-dasharray', '.04 .08'); return {node: n, text: {}, paint(k, t) { a.setAttribute('stroke-dashoffset', (1 - outCubic(k)).toFixed(3)); b.setAttribute('stroke-dashoffset', (-t * .18).toFixed(3)); b.style.opacity = k >= 1 ? .9 : 0; }}; },
+  stamp(it) { const fs = it.size || 56, n = mk('div', `left:${it.x}px;top:${it.y}px;transform:translate(-50%,-50%) rotate(-8deg);padding:${fs * .18}px ${fs * .55}px ${fs * .34}px;border:${Math.max(6, fs * .1)}px solid var(--hi);border-radius:16px;font:800 ${fs}px Vz;color:var(--hi);white-space:nowrap;background:rgba(6,16,28,.88)`, it.label);
+    n.className = 'ob'; return {node: n, text: {}, stamp: true, paint(k) { const s = blend(1.6, 1, outExpo(span(k, 0, .45))); n.style.transform = `translate(-50%,-50%) rotate(-8deg) scale(${s.toFixed(3)})`; n.style.opacity = cut(k * 5); }}; },
+  check(it) { const n = mk('div', `left:${it.x - 46}px;top:${it.y - 46}px;width:92px;height:92px;border-radius:50%;background:var(--hi)`, svgStroke(92, 92, 'M 26 48 L 41 63 L 68 32', '#0B1A2B', 10));
+    n.className = 'ob'; const p = n.querySelector('path'); return {node: n, text: {}, paint(k) { n.style.transform = `scale(${bounce(k).toFixed(3)})`; p.setAttribute('stroke-dashoffset', (1 - outCubic(span(k, .3, 1))).toFixed(3)); }}; },
+  logo(it) { const pad = it.pad ?? 24, d = Math.max(it.w, it.h) + pad * 2, n = mk('div', `left:${it.x - d / 2}px;top:${it.y - d / 2}px;width:${d}px;height:${d}px;border-radius:50%;background:#fff;box-shadow:0 12px 0 rgba(0,0,0,.35)`,
+    `<img src="${src(it.img)}" style="position:absolute;left:${(d - it.w) / 2}px;top:${(d - it.h) / 2}px;width:${it.w}px;height:${it.h}px;object-fit:contain">`);
+    n.className = 'ob'; return {node: n, text: {}, paint(k) { n.style.transform = `scale(${bounce(k).toFixed(3)})`; }}; },
+  quote(it) { const fs = it.size || 58, n = mk('div', `left:${it.x}px;top:${it.y}px;transform:translate(-50%,-50%);padding:${fs * .35}px ${fs * .7}px ${fs * .5}px;border-radius:24px;background:var(--card);border:7px solid var(--hi);font:800 ${fs}px Vz;color:#fff;white-space:nowrap`);
+    n.className = 'ob'; const q = mk('span', '', `«${it.label}»`); n.appendChild(q); n.appendChild(mk('div', `position:absolute;right:60px;bottom:-46px;width:0;height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-top:46px solid var(--hi)`));
+    return {node: n, text: {[it.id]: q}, quoteBox: true, paint(k) { n.style.transform = `translate(-50%,-50%) scale(${bounce(k).toFixed(3)})`; }}; },
+  ring(it) { const n = mk('div', `left:${it.cx - it.r}px;top:${it.cy - it.r}px;width:${it.r * 2}px;height:${it.r * 2}px`); n.className = 'ob';
+    let h = svgStroke(it.r * 2, it.r * 2, `M ${it.r * 2 - 6} ${it.r} A ${it.r - 6} ${it.r - 6} 0 1 1 ${it.r * 2 - 6} ${it.r - .1}`, 'var(--dim)', 6);
+    for (let i = 0; i < (it.n || 3); i++) { const a = (-90 + i * 360 / (it.n || 3)) * Math.PI / 180, px = it.r + Math.cos(a) * it.r, py = it.r + Math.sin(a) * it.r;
+      h += `<div class="nd" style="position:absolute;left:${px - 74}px;top:${py - 74}px;width:148px;height:148px;border-radius:50%;background:var(--card);border:6px solid var(--hi)"><svg width="136" height="136" viewBox="0 0 136 136"><circle cx="68" cy="52" r="22" fill="none" stroke="#fff" stroke-width="8"/><path d="M 30 112 Q 68 64 106 112" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg></div>`; }
+    n.innerHTML = h; const top = mk('div', `position:absolute;left:50%;top:-150px;transform:translateX(-50%);font:800 ${it.size || 60}px Vz;color:var(--hi);white-space:nowrap`, it.label);
+    const mid = mk('div', `position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 ${it.sub_size || 52}px Vz;color:#fff;white-space:nowrap`, it.sub || ''); n.appendChild(top); n.appendChild(mid);
+    const p = n.querySelector('path'), nodes = [...n.querySelectorAll('.nd')];
+    return {node: n, text: {[it.id]: top, [it.id + '.sub']: mid}, paint(k) { p.setAttribute('stroke-dashoffset', (1 - outCubic(k)).toFixed(3)); nodes.forEach((d, i) => { d.style.transform = `scale(${bounce(span(k, .2 + i * .15, .6 + i * .15)).toFixed(3)})`; }); }}; },
+};
+
+// ---------- build ----------
+window.ready = (async () => {
+  STORY = await (await fetch(src('story.json'))).json(); TIMING = await (await fetch(src('timeline.json'))).json(); DG = STORY.diagram || {items: []};
+  const R = document.documentElement.style; [['bg', DG.paper], ['fg', DG.ink], ['dim', DG.mid], ['hi', DG.accent]].forEach(([k, v]) => { if (v) R.setProperty('--' + k, v); });
+  const cam = el('cam');
+  if (STORY.yline) cam.insertAdjacentHTML('beforeend', `<svg class="ob" style="left:0;top:0;overflow:visible" width="10" height="10"><path id="yl" d="M ${STORY.yline.map(p => p.join(' ')).join(' L ')}" fill="none" stroke="var(--hi)" stroke-width="22" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity=".92"/></svg>`);
+  for (const it of DG.items) { const mkp = PROPS[it.kind]; if (!mkp) { PROBLEMS.push('no prop for kind ' + it.kind); continue; }
+    const o = mkp(it); o.it = it; o.t0 = Infinity; o.node.style.display = 'none'; cam.appendChild(o.node); OBJ[it.id] = o; }
+  // steps: one per narrated beat, with word timing
+  for (const bt of STORY.beats) { const L = TIMING.lines[bt.id]; if (!L) { PROBLEMS.push('no timing for ' + bt.id); continue; }
+    const shown = bt.text.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').replace(/\*/g, '').trim().split(/\s+/);
+    const at = j => { const i = Math.round(cut(j / Math.max(1, shown.length - 1)) * (L.words.length - 1)); return (L.words[i] || [L.start])[0]; };
+    STEPS.push({bt, L, shown, at, labels: bt.labels || [], take: bt.takeaway || ''}); }
+  STEPS.forEach((s, i) => { s.a = i ? s.L.start : 0; s.b = i + 1 < STEPS.length ? STEPS[i + 1].L.start : TIMING.end_start; });
+  STEPS.forEach((s, i) => {
+    for (const [wi, x, y, z] of (s.bt.cams || [])) KEYS.push({t: wi ? s.at(wi) - .4 : s.a - .4, x, y, z});
+    for (const [wi, id] of (s.bt.draw || [])) { const o = OBJ[id]; if (!o) { PROBLEMS.push('draw: no item ' + id); continue; }
+      const t0 = (i === 0 && wi === 0) ? -1 : Math.max(i ? s.a + .5 : 0, s.at(wi)); o.t0 = Math.min(o.t0, t0); }
+    s.lw = s.labels.reduce((n, key) => { const o = OBJ[key.split('.')[0]]; const e = o && o.text[key]; if (!e) { PROBLEMS.push('label: no ' + key); return n; } return n + nWords(e.textContent.replace(/[«»]/g, '')); }, 0) + nWords(s.take);
+    s.chunk = cut(7 - s.lw, 2, 4);
+    if (STORY.hook_nosub && i === 0) { if (s.lw > 7) PROBLEMS.push(`hook: ${s.lw} words on screen > 7`); }
+    else if (s.lw + s.chunk > 7) PROBLEMS.push(`beat ${s.bt.id}: ${s.lw} label words + ${s.chunk} caption words > 7`);
+    s.chunks = []; for (let j = 0; j < s.shown.length; j += s.chunk) s.chunks.push({w: s.shown.slice(j, j + s.chunk).join(' '), t: s.at(j)});
+  });
+  KEYS.sort((p, q) => p.t - q.t);
+  LINEK = (STORY.yline_k || []).map(([id, k]) => { const s = STEPS.find(x => x.bt.id === id); return [s ? s.a + .3 : 0, k]; });
+  TOTAL = TIMING.total;
+  await document.fonts.ready; await Promise.all(['500 40px Vz', '800 40px Vz'].map(f => document.fonts.load(f, 'آپدیت iOS')));
+  await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+  // sound: one effect per prop as it lands, by kind (no whooshes), at least .7 s apart
+  const SND = Object.assign({stamp: 'bass_drop', check: 'tick', logo: 'notify', quote: 'typing', ring: 'riser', doc: 'click', aphone: 'sweep_soft', tag: ''}, STORY.sfx_map || {});
+  const cues = Object.values(OBJ).filter(o => SND[o.it.kind] && o.t0 > .3 && o.t0 < TIMING.end_start).map(o => [+o.t0.toFixed(2), SND[o.it.kind], o.it.kind === 'stamp' ? .42 : .3]).sort((p, q) => p[0] - q[0]);
+  const sfx = []; for (const c of cues) if (!sfx.length || c[0] - sfx[sfx.length - 1][0] >= .7) sfx.push(c);
+  window.SCENES = [{t0: 0, t1: TOTAL, type: 'field', bg: 'dark', sfx}];
+  window.START = 0; window.DURATION = TOTAL; window.ISSUES = PROBLEMS;
+  seek(0);
+})();
+
+// ---------- the camera rig: moves between keys with an expo in-out and a small pull-back dip; holds with a slow push ----------
+function rigAt(t) {
+  let i = 0; KEYS.forEach((k, j) => { if (t >= k.t) i = j; });
+  const c = KEYS[i], nx = KEYS[i + 1], pv = KEYS[i - 1] || c, mv = .9;
+  if (t < KEYS[0].t) return {x: c.x, y: c.y, z: c.z, sp: 0};
+  const k = span(t, c.t, c.t + mv);
+  if (k < 1 && i > 0) { const e = inOutExpo(k), dip = 1 - .14 * Math.sin(Math.PI * k); return {x: blend(pv.x, c.x, e), y: blend(pv.y, c.y, e), z: blend(pv.z, c.z, e) * dip, sp: Math.sin(Math.PI * k)}; }
+  const hold = t - (c.t + mv), len = nx ? nx.t - (c.t + mv) : Math.max(.5, TOTAL - c.t - mv), h = cut(hold / Math.max(.5, len));
+  return nx ? {x: c.x, y: c.y, z: c.z * (1 + .025 * h), sp: 0} : {x: c.x, y: c.y - 180 * outCubic(h), z: c.z * (1 - .1 * outCubic(h)), sp: 0};
+}
+// ---------- the field: yard lines in perspective + raster, sliding under the rig; the tint cuts on each camera move ----------
+function pitch(r, t) {
+  const tints = STORY.field_tints || ['#0B1A2B'], first = STEPS[1] ? STEPS[1].a : 1e9;
+  const n = (STORY.hook_steady && t < first) ? 0 : KEYS.filter(k => t >= k.t + .45).length, base = tints[n % tints.length], ln = STORY.field_line || '#1D3854';
+  const roll = (r.y * r.z * .35 + t * 30) % 140, sx = ((-(r.x * r.z * .5)) % 36 + 36) % 36, sy = ((-(r.y * r.z * .5)) % 36 + 36) % 36;
+  let g = `<rect width="1080" height="1920" fill="${base}"/><defs><pattern id="rs" width="36" height="36" patternUnits="userSpaceOnUse" x="${sx.toFixed(1)}" y="${sy.toFixed(1)}"><circle cx="18" cy="18" r="5.5" fill="#fff" opacity=".16"/></pattern>` +
+    `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06101C" stop-opacity=".6"/><stop offset="1" stop-color="#06101C" stop-opacity="0"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#rs)"/>`;
+  for (let i = 0; i < 16; i++) { const f = i / 15, y = 520 + Math.pow(f, 1.7) * 1500 + roll * Math.pow(f, .7); g += `<line x1="0" y1="${y.toFixed(1)}" x2="1080" y2="${y.toFixed(1)}" stroke="${ln}" stroke-width="${(3 + 9 * f).toFixed(1)}"/>`; }
+  for (let i = -8; i <= 8; i++) { const xb = 540 + i * 190 - ((r.x * r.z * .25) % 190); g += `<line x1="${(540 + (xb - 540) * .12).toFixed(1)}" y1="260" x2="${xb.toFixed(1)}" y2="1920" stroke="${ln}" stroke-width="6"/>`; }
+  return g + `<rect width="1080" height="620" fill="url(#sky)"/>`;
+}
+function seek(t) {
+  if (!STEPS.length) return;
+  const r = rigAt(t); el('pitch').innerHTML = STORY.field === false ? '' : pitch(r, t);
+  el('cam').style.transform = `translate(${(540 - r.x * r.z).toFixed(2)}px,${(960 - r.y * r.z).toFixed(2)}px) scale(${r.z.toFixed(4)})`;
+  el('cam').style.filter = r.sp > .2 ? `blur(${(r.sp * 2).toFixed(2)}px)` : '';
+  let s = STEPS[0]; for (const x of STEPS) if (t >= x.a - .3) s = x;
+  const live = new Set(s.labels), nxt = STEPS[STEPS.indexOf(s) + 1];
+  // the yellow line: grows to this beat's fraction as the beat is explained
+  const yl = el('yl'); if (yl) { let a = 0, b = 0, ta = 0; for (const [ti, k] of LINEK) if (t >= ti) { a = b; b = k; ta = ti; } yl.setAttribute('stroke-dashoffset', (1 - blend(a, b, outCubic(span(t, ta, ta + .9)))).toFixed(4)); }
+  for (const o of Object.values(OBJ)) {
+    const k = span(t, o.t0, o.t0 + .8); o.node.style.display = t >= o.t0 ? 'block' : 'none'; if (t < o.t0) continue;
+    o.paint(k, t);
+    if (o.it.until) { const u = STEPS.find(x => x.bt.id === o.it.until); if (u) { const g = 1 - span(t, u.a - .45, u.a - .15); o.node.style.opacity = (cut(k * 5) * g).toFixed(3); } }   // a prop can leave with its beat (attribution stays next to its words)
+    for (const [key, e] of Object.entries(o.text)) {   // a label shows only in the beat that names it (≤ 7 words on screen)
+      const on = live.has(key), hook = STORY.hook_instant && s === STEPS[0] && o.t0 < 0 && on;
+      const fin = hook ? 1 : on ? span(t, Math.max(s.a, o.t0 + .3), Math.max(s.a, o.t0 + .3) + .3) : 0, fout = nxt && on ? 1 - span(t, nxt.a - .35, nxt.a - .1) : 1;
+      e.style.opacity = (fin * fout).toFixed(3); }
+    if (o.quoteBox) o.node.style.opacity = o.text[o.it.id].style.opacity;   // the quote card leaves with its words
+  }
+  // lower-third caption: chunk by chunk, never in the hook when hook_nosub
+  const lt = el('lt'); let ch = null; for (const c of s.chunks) if (t >= c.t - .05) ch = c;
+  const showCap = ch && !s.take && t <= s.L.end + .35 && t >= s.a - .05 && !(STORY.hook_nosub && s === STEPS[0]);
+  if (showCap) { if (lt._c !== ch) { lt._c = ch; lt.innerHTML = `<span class="chip">${ch.w}</span>`; } const kk = outExpo(span(t, ch.t - .05, ch.t + .2)); lt.firstChild.style.opacity = kk; lt.firstChild.style.transform = `translateY(${((1 - kk) * 16).toFixed(1)}px)`; }
+  else if (lt._c) { lt.innerHTML = ''; lt._c = null; }
+  // takeaway over the pulled-back diagram
+  const tk = el('take'), ts = STEPS.find(x => x.take);
+  if (ts && t >= ts.a + .4) { if (!tk._s) { tk._s = 1; tk.innerHTML = ts.take.replace(/\*([^*]+)\*/g, '<b>$1</b>'); } const kk = outExpo(span(t, ts.a + .4, ts.a + 1)); tk.style.opacity = kk; tk.style.transform = `translateX(-50%) translateY(${((1 - kk) * 24).toFixed(1)}px)`; }
+  else { tk.style.opacity = 0; }
+  // outro: the action line, the menu paths and the handle on a clean card
+  const oc = el('outro'), ok = outExpo(span(t, TIMING.end_start + .05, TIMING.end_start + .55));
+  if (STORY.end_text && t >= TIMING.end_start) { if (!oc._s) { oc._s = 1; oc.innerHTML = `<div style="font:800 124px Vz;color:#fff">${STORY.end_text.replace(/\*([^*]+)\*/g, '<span style="color:var(--hi)">$1</span>')}</div>` +
+      (STORY.end_paths || []).map((q, i) => `<div style="font:800 ${i ? 54 : 58}px Vz;color:${i ? 'var(--dim)' : 'var(--hi)'};direction:${i ? 'rtl' : 'ltr'}">${q}</div>`).join('') +
+      `<div style="font:500 40px Vz;color:var(--dim);direction:ltr;letter-spacing:3px;margin-top:24px">${(STORY.handle || '').replace('@', '').toUpperCase()}</div>`; }
+    oc.style.opacity = ok; oc.style.transform = `scale(${(1.05 - .05 * ok).toFixed(3)})`; }
+  else oc.style.opacity = 0;
+}
+window.seek = seek;
+</script>
+</body>
+</html>
