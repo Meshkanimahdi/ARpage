@@ -392,6 +392,51 @@ routine in Iran — told so that people **send it to someone they care about**.
    - The numbers say motion style alone does not raise watch time (REEL-056, real charts, kept 19 %; REEL-059, a
      photo story, 40 %): the first seconds and the story do (meshkani-pro/AUDIT-2026-11-18.md). So this rule is about
      the brand looking expert and varied, not about reach.
+   - **§00.25 below loosens this rule:** the 35 % photo cap, the «lead photo ≤ a quarter» and the «picture-led looks
+     1 in 4» checks now apply only to reels declared `visual_mode: motion`.
+
+25. **Generated scene images in reels; the editor chooses the look (user rule 2026-12-11, overrides §00.24's
+   photo caps, §4.0 rule 2b's «at most 2 photo-led shots» and §00.14's «one sheet, at most two»).** Mahdi, sending
+   a reel by @aadit.yaai (47 s, 107k plays, a new product-render picture every 1.5–2 s under one or two spoken
+   words): «به نظرم باید سبک ریلزات رو عوض کنی، تصاویر ایجاد کنی برای ریلزات، فقط برای کاور از مدل‌های تصویرساز
+   استفاده نکنی تا بتونه ریلزها خیلی جذاب‌تر بشه… دست تدوینگر ریلزها بیشتر باز بشه و از مدل سیدریم 5.5 استفاده کن
+   برای تولید عکسات که هزینه کمتری داره و تا جایی که امکان داره عکس‌ها رو توی یه قاب بساز… که بعد بتونی کراپش کنی».
+   - **The editor picks the look per reel:** `concept.json` and `story.json` → `visual_mode` = `motion` (code-drawn
+     motion graphics, §00.24 caps apply), `image` (bespoke generated scene images, one per beat, animated) or `mix`
+     (both). Vary it across the week; the gates no longer force motion graphics.
+   - **Images are made for the reel's beats, not only for the cover.** Each spoken beat gets a picture that shows
+     exactly what the voice says (the product, the device with its screen, the object, the place, the number made
+     physical: a price tag, a stack, a map with pins), never a generic mood picture, never a plate of an earlier reel.
+   - **The reference look (aadit.yaai):** premium product renders and clean 3D illustrations, subject large and
+     centred, plain grounds alternating deep charcoal and warm off-white, Apple-like studio light; a new picture or a
+     clear camera change every 1.5–2 s; one to three synced kinetic words in the upper third with the key word
+     highlighted (Persian, RTL, Vazirmatn, ≥ 96 px); a comment-keyword CTA where it fits. Not a template: use it when
+     it fits the story, and other looks (character scenes like «پشت درهای بسته», editorial, 3D) when they fit better.
+   - **Every image shot still moves and carries layers (§4.0 rule 2b keeps its spirit):** a camera move (push, pull,
+     pan, arc, whip), the synced kinetic words, and at least one overlay (a 3D sticker, a UI card, a counting
+     number, a highlight, a flare). A picture that only zooms under a caption strip is still a failure.
+   - **Model: Seedream 5.5** (`bytedance-seed/seedream-5-5` on OpenRouter, `config.json → images.primary_model`):
+     about $0.035 a 4K frame (tested 2026-12-11) against $0.13 for the old model; it renders the reference look well.
+     Transparent cut-outs (`--kind object|sheet`) stay on `images.transparent_model` (Seedream has no transparent
+     background); `gen_image.py` switches by itself.
+   - **As many pictures in one frame as possible, then crop:**
+     - `--kind board` (3840×2160): **12 panels** (6 × 2) ≈ $0.035, each about 600 × 1060 before upscaling — the default
+       for most shots;
+     - `--kind board4` (2160×3840): **4 full-resolution 1080 × 1920 panels** ≈ $0.035 — for the hook, the cover
+       background and close-ups that must stay sharp;
+     - cut with `meshkani-pro/specials/gheybat/cut_board.py <frame> <prefix> <dir>` (finds the gutters, crops 9:16) or
+       `news-reel/storyboard_cut.py`.
+     - Ask for **full-bleed panels** («every panel is full-bleed, no empty bands»); never ask the model for empty
+       space or text: captions are laid in code over a gradient. Same world, light and characters across a frame;
+       `--ref` for a recurring character or product.
+   - **Budget:** at most **3 frames a reel** (for example 2 × board + 1 × board4 = 28 pictures ≈ $0.11); a frame is
+     regenerated at most once. The 8 cover candidates (§00.23) come from the reel's own frames (board4 panels make the
+     best cover backgrounds), not from extra calls.
+   - **Gates:** `concept_gate.py` needs `visual_mode` and, for image/mix, `image_plan` {model, boards: [{kind,
+     panels: [shot ids]}]} (≤ 3 frames; another model needs `model_reason`); an image scene needs 3 layers, a drawn
+     scene 4. `reel_gate.py` needs `story.json → visual_mode` and, for image/mix, `image_boards` (the frame files in
+     the package); it fails a frame already used by an earlier reel (sha in motion_history `boards`). The 35 % photo
+     cap stays for `visual_mode: motion` only.
 
 ## 0. Ground rules (both phases)
 

@@ -45,7 +45,7 @@ def data_url(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kind", choices=["post", "story", "object", "sheet", "board", "postboard", "storyboard3"], required=True)
+    ap.add_argument("--kind", choices=["post", "story", "object", "sheet", "board", "board4", "postboard", "storyboard3"], required=True)
     ap.add_argument("--prompt-file", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--ref", action="append", default=[], help="reference/edit-source image")
@@ -72,6 +72,8 @@ def main():
 
     prompt = Path(args.prompt_file).read_text()
     spec = IMG[args.kind]
+    if spec.get("background") == "transparent" and args.model == IMG["primary_model"] and IMG.get("transparent_model"):
+        args.model = IMG["transparent_model"]   # Seedream has no transparent background (user rule 2026-12-11)
     base = {"model": args.model, "prompt": prompt, "n": 1, "quality": args.quality,
             "output_format": "png"}
     if spec.get("background"):          # reel cut-outs: transparent PNG

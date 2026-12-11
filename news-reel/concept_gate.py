@@ -95,6 +95,17 @@ def lint(d, kind, hist_path):
         if hk.get('overlay') and words(hk['overlay']) > 7: f.append('hook.overlay over 7 words')
         # 2026-11-03 (RUNBOOK §00.20): all cover text in one centred stack; position no longer varies or is checked
         m = c.get('motion') or {}
+        # user rule 2026-12-11 (RUNBOOK §00.25): the editor chooses the look. visual_mode = motion (code-drawn motion
+        # graphics) | image (bespoke generated scene images, one per beat, animated) | mix
+        vm = (c.get('visual_mode') or '').lower()
+        if vm not in ('motion', 'image', 'mix'): f.append('visual_mode missing: motion | image | mix (RUNBOOK §00.25)')
+        if vm in ('image', 'mix'):
+            ip = c.get('image_plan') or {}
+            bds = ip.get('boards') or []
+            if not bds: f.append('image_plan.boards missing: list the frames (kind board = 12 panels, board4 = 4 full-res panels) and the shot each panel serves (RUNBOOK §00.25)')
+            if len(bds) > 3: f.append(f'{len(bds)} image frames planned: put the pictures in as few frames as possible (max 3, RUNBOOK §00.25)')
+            if (ip.get('model') or 'bytedance-seed/seedream-5-5') != 'bytedance-seed/seedream-5-5' and not ip.get('model_reason'):
+                f.append('image_plan.model is not Seedream 5.5: give image_plan.model_reason (RUNBOOK §00.25)')
         pid = (m.get('prompt') or '').split('-')[0]
         if not pid: f.append('motion.prompt missing')
         else:
@@ -105,19 +116,20 @@ def lint(d, kind, hist_path):
             # user rule 2026-11-18 (RUNBOOK §00.24): plate-led looks (hand-made, story, editorial) at most 1 reel in 4;
             # and 1 reel in 4 runs on a newly built engine from an unused catalog prompt, until 40 engines exist
             PLATE = ('HAND', 'STORY', 'EDIT')
-            if (m.get('category') or '').upper() in PLATE and any((x.get('category') or '').upper() in PLATE for x in hist[-3:]):
+            if vm == 'motion' and (m.get('category') or '').upper() in PLATE and any((x.get('category') or '').upper() in PLATE for x in hist[-3:]):
                 f.append(f"motion.category {m.get('category')} is a picture-led look and one was used in the last 3 reels: pick a data/UI/type/3D/explainer prompt")
             built = len([x for x in (HERE / 'pm').glob('[0-9]*.html') if 'cover-bg' not in x.name])
             if built < 40 and len(hist) >= 3 and not m.get('engine_new') and not any(x.get('engine_new') for x in hist[-3:]):
                 f.append(f'only {built} of 85 motion prompts have an engine and the last 3 reels reused old ones: this reel builds a NEW engine from an unused prompt (motion.engine_new: true) — RUNBOOK §00.24')
             leads = [str(sc_.get('lead', '')).lower() for sc_ in (m.get('scenes') or [])]
-            if leads and any(not l for l in leads): f.append('every motion scene needs `lead`: data | chart | ui | type | 3d | diagram | photo')
-            if leads and leads.count('photo') > max(1, len(leads) // 4): f.append(f"{leads.count('photo')} of {len(leads)} scenes are photo-led (max a quarter): redesign them as data, chart, UI or type scenes")
+            if leads and any(not l for l in leads): f.append('every motion scene needs `lead`: data | chart | ui | type | 3d | diagram | image | photo')
+            if vm == 'motion' and leads and leads.count('photo') > max(1, len(leads) // 4): f.append(f"{leads.count('photo')} of {len(leads)} scenes are photo-led (max a quarter in visual_mode motion): redesign them as data, chart, UI or type scenes, or plan the reel as visual_mode image/mix (RUNBOOK §00.25)")
             if hist and (m.get('category') or '') == hist[-1].get('category'): f.append(f"motion.category {m.get('category')} repeats the previous reel")
         sc = m.get('scenes') or []
         if len(sc) < 6: f.append('plan at least 6 scenes')
-        thin = [i + 1 for i, s in enumerate(sc) if len(s.get('layers') or []) < 4]
-        if thin: f.append(f'scenes {thin} have fewer than 4 animated layers (RUNBOOK §4.0 rule 2b)')
+        # a generated-image scene needs 3 layers (the moving picture, the synced kinetic words, one overlay); a drawn scene 4
+        thin = [i + 1 for i, s in enumerate(sc) if len(s.get('layers') or []) < (3 if str(s.get('lead', '')).lower() in ('image', 'photo') and kind == 'reel' and (c.get('visual_mode') or '') in ('image', 'mix') else 4)]
+        if thin: f.append(f'scenes {thin} have too few animated layers (drawn scene 4, generated-image scene 3: RUNBOOK §4.0 rule 2b, §00.25)')
         # character casting (RUNBOOK §00.21, 2026-11-03): who speaks or is shown, with gender and age
         cast = c.get('cast') or {}
         if not cast: f.append('cast missing: list every character who speaks or is shown (gender, age, role, voice) — RUNBOOK §00.21')

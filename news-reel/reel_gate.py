@@ -137,12 +137,27 @@ def main():
 
     # 4a2. photo slideshow check (user rule 2026-11-18, RUNBOOK §00.24): measured on the engine itself by
     # `reel_render.mjs --mode=probe`; a reel whose seconds are mostly photos is not motion graphics, whatever its engine is called
+    # user rule 2026-12-11 (RUNBOOK §00.25): the 35 % cap holds only for visual_mode motion; image / mix reels are built
+    # from bespoke generated scene images, which must come from this reel's own frames (never a plate of an earlier reel)
+    vm = (story.get('visual_mode') or '').lower()
+    if vm not in ('motion', 'image', 'mix'): fails.append('story.json visual_mode missing: motion | image | mix (RUNBOOK §00.25)')
     pp = next((x for x in (d / 'out' / 'photo_probe.json', d / 'photo_probe.json') if x.exists()), None)
-    if not pp: fails.append('no photo_probe.json: run `node news-reel/reel_render.mjs --dir=<dir> --page=<engine> --mode=probe` (RUNBOOK §00.24)')
-    else:
+    if pp:
         pr = json.loads(pp.read_text()); info['photo_probe'] = {k: pr.get(k) for k in ('mean_cover', 'photo_led_share')}
-        if (pr.get('photo_led_share') or 0) > 0.35:
-            fails.append(f"photo-led seconds {pr['photo_led_share']:.0%} of the reel (max 35 %): this is a photo slideshow, rebuild the scenes as motion graphics (charts, numbers, UI, type) — RUNBOOK §00.24")
+    if vm == 'motion':
+        if not pp: fails.append('no photo_probe.json: run `node news-reel/reel_render.mjs --dir=<dir> --page=<engine> --mode=probe` (RUNBOOK §00.24)')
+        elif (pr.get('photo_led_share') or 0) > 0.35:
+            fails.append(f"photo-led seconds {pr['photo_led_share']:.0%} of a visual_mode motion reel (max 35 %): rebuild the scenes as motion graphics, or declare visual_mode image/mix and build it from this reel's own generated frames — RUNBOOK §00.24/§00.25")
+    boards_sha = []
+    if vm in ('image', 'mix'):
+        bl = story.get('image_boards') or []
+        if not bl: fails.append('story.json image_boards missing: the frames generated for THIS reel (RUNBOOK §00.25)')
+        old_sha = {b for h in hist for b in (h.get('boards') or [])}
+        for b in bl:
+            bp = Path(b) if Path(b).is_absolute() else d / b
+            if not bp.exists(): fails.append(f'image board {b} not found in the package'); continue
+            sha = hashlib.sha256(bp.read_bytes()).hexdigest()[:16]; boards_sha.append(sha)
+            if sha in old_sha: fails.append(f'image board {b} was already used by an earlier reel: generate new frames for this reel (RUNBOOK §00.25)')
 
     # 4b. topic cooldown (user rule 2026-10-26: robots/workers two days running): the field must differ from the
     # last 4 reels (≈ 36 h), and from the posts of the last 2 days when the run passes them in story.json → recent_fields
@@ -210,7 +225,7 @@ def main():
     out = {'pass': not fails, 'fails': fails, 'hard_fails': hard_fails, 'score_fails': score_fails,
            'low_score_publish_allowed': not hard_fails, 'info': info,
            'history_entry': {'reel': story.get('content_id', ''), 'date': story.get('date', ''), 'prompt': pid, 'engine': eng,
-                             'category': cat, 'field': story.get('field', ''), 'voice': story.get('voice', ''), 'voice_gender': vg, 'engine_new': bool(story.get('engine_new')), 'photo_led': (info.get('photo_probe') or {}).get('photo_led_share'), 'mix': (story.get('mix') or (story.get('story') or {}).get('mix', '')), 'ai_anchor': (story.get('ai_anchor') or {}).get('url', ''), 'series': (story.get('series') or {}).get('name', ''), 'series_part': (story.get('series') or {}).get('part'), 'sfx': sorted(sx_now), 'life': story.get('life'), 'cover_pos': (json.loads(rep_p.read_text()).get('pos') if rep_p.exists() else ''),
+                             'category': cat, 'field': story.get('field', ''), 'voice': story.get('voice', ''), 'voice_gender': vg, 'engine_new': bool(story.get('engine_new')), 'photo_led': (info.get('photo_probe') or {}).get('photo_led_share'), 'visual_mode': vm, 'boards': boards_sha, 'mix': (story.get('mix') or (story.get('story') or {}).get('mix', '')), 'ai_anchor': (story.get('ai_anchor') or {}).get('url', ''), 'series': (story.get('series') or {}).get('name', ''), 'series_part': (story.get('series') or {}).get('part'), 'sfx': sorted(sx_now), 'life': story.get('life'), 'cover_pos': (json.loads(rep_p.read_text()).get('pos') if rep_p.exists() else ''),
                              **({f'cover_{k}': json.loads(rep_p.read_text()).get(k, '') for k in ('kicker', 'sub', 'twist', 'style', 'accent')} if rep_p.exists() else {})}}
     (d / 'gate.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(json.dumps(out, ensure_ascii=False))

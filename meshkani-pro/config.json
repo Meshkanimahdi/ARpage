@@ -61,7 +61,7 @@
   "images": {
     "provider": "openrouter",
     "endpoint": "https://openrouter.ai/api/v1/images",
-    "primary_model": "openai/gpt-image-2.5-sunburst",
+    "primary_model": "bytedance-seed/seedream-5-5",
     "fallback_model": "openai/gpt-image-2.5-flare",
     "quality": "high",
     "post": {
@@ -127,7 +127,19 @@
         2048
       ],
       "note": "3 stories: 3x1 grid of 9:16 panels"
-    }
+    },
+    "board4": {
+      "request_size": "2160x3840",
+      "fallback_aspect_ratio": "9:16",
+      "final": [
+        2160,
+        3840
+      ],
+      "note": "hero frame: 2x2 grid of full-resolution 1080x1920 panels (hook, cover backgrounds, close-ups)"
+    },
+    "previous_primary_model": "openai/gpt-image-2.5-sunburst",
+    "transparent_model": "openai/gpt-image-2.5-sunburst",
+    "model_note": "User rule 2026-12-11: Seedream 5.5 for every image (about $0.035 a 4K frame vs $0.13). Transparent cut-outs (kinds object/sheet) stay on transparent_model: Seedream has no transparent background."
   },
   "sectors": [
     "medicine and health",
