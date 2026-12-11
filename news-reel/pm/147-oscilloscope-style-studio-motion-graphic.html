@@ -205,6 +205,7 @@ function caption(x, t) {
   const ch = []; let c = []; W.forEach((w, q) => { c.push(q); if (c.length === 4 || (c.length >= 2 && /[،؛.!؟?…:»]$/.test(w.w))) { ch.push(c); c = []; } }); if (c.length) ch.push(c);
   const now = ch.find(g => g.includes(j)), k = lin(t, W[now[0]].t - .05, W[now[0]].t + .2);
   const line = now.filter(q => t >= W[q].t - .05).map(q => W[q].h ? `<span style="color:var(--ph)">${W[q].w}</span>` : W[q].w).join(' ');
+  if (!line) return '';
   return `<div class="a" style="left:0;right:0;top:1590px;text-align:center"><span style="display:inline-block;max-width:960px;padding:12px 42px 24px;border-radius:24px;background:rgba(2,10,6,.92);border:3px solid var(--ph);color:#fff;font-size:68px;line-height:1.25;direction:rtl;unicode-bidi:isolate;transform:translateY(${((1 - eo(k)) * 26).toFixed(1)}px)">${line}</span></div>`;
 }
 
@@ -434,9 +435,9 @@ function rxScene(x, t, TR) {
     case 'rx_reveal': {  // Rivian chip, «D2» typed, the car re-drawn with the Uber logo on the glass; «only Uber's network» chip
       const tD = at('D2'), tB = at('بدونِ'), tU = at('Uber', 1);
       let r = grat() + brandChip('rivian', 'Rivian', 360, 200, 84, t, A + .05) + chip('۹ دسامبر ۲۰۲۶', 390, 330, 46, 'rgba(61,255,142,.14)', 'var(--ph)', t, A + .3);
-      const kd = lin(t, tD - .1, tD + .3);
+      const kd = lin(t, A + .05, A + .35);
       r += `<div class="a" style="left:0;right:0;top:420px;text-align:center;font:900 230px/1 V;color:var(--ph);text-shadow:0 0 40px rgba(61,255,142,.6)" dir="ltr">${'D2'.slice(0, Math.round(2 * kd))}</div>`;
-      r += car(140, 720, 1, lin(t, A + .2, tB + .2), t, t > tB, 0) + rxLbl(lin(t, A + .3, A + .6), 690);
+      r += car(140, 720, 1, .4 + .6 * lin(t, A, A + .4), t, t > tB, 0) + rxLbl(lin(t, A + .3, A + .6), 690);
       r += chip('بدونِ راننده', 130, 1070, 60, 'var(--red)', '#fff', t, tB) + brandChip('uber', 'فقط شبکه‌ی Uber', 520, 1070, 70, t, tU - .1);
       return r + TR;
     }
@@ -471,13 +472,13 @@ function rxScene(x, t, TR) {
         `<path d="M540 760 L${(540 + 300 * Math.cos(ang * Math.PI / 180)).toFixed(1)} ${(760 + 300 * Math.sin(ang * Math.PI / 180)).toFixed(1)}" stroke="#fff" stroke-width="8" stroke-linecap="round"/>` +
         `<path d="M540 760 L${(540 + 300 * Math.cos((ang - 40) * Math.PI / 180)).toFixed(1)} ${(760 + 300 * Math.sin((ang - 40) * Math.PI / 180)).toFixed(1)} A300 300 0 0 1 ${(540 + 300 * Math.cos(ang * Math.PI / 180)).toFixed(1)} ${(760 + 300 * Math.sin(ang * Math.PI / 180)).toFixed(1)} Z" fill="rgba(61,255,142,.18)"/>` +
         `<line x1="140" y1="1200" x2="940" y2="1200" stroke="var(--ph)" stroke-width="8" stroke-dasharray="${(800 * eo(lin(t, A + .2, A + 1))).toFixed(0)} 999" style="filter:drop-shadow(0 0 10px var(--ph))"/></svg>`;
-      r += stampR('ایران: اعلام نشده', 230, 700, lin(t, ta - .05, ta + .3), -5, 80) + chip('بدونِ تاریخ', 410, 1240, 50, 'rgba(61,255,142,.14)', 'var(--ph)', t, A + .5);
+      r += stampR('ایران: اعلام نشده', 210, 700, lin(t, A + .2, A + .5), -5, 80) + chip('بدونِ تاریخ', 410, 1240, 50, 'rgba(61,255,142,.14)', 'var(--ph)', t, A + .5);
       return r + TR;
     }
     case 'rx_do': {      // ours: «پیشنهادِ ما», two skill cards, the trace becomes a rising line
       const td = at('درآمدِ'), tm = at('مهارتِ');
       let r = grat() + chip('پیشنهادِ ما', 380, 190, 64, 'var(--ph)', '#04100A', t, A + .05);
-      r += `<div class="a" style="left:0;right:0;top:330px;text-align:center">${rise('رانندگی درآمدِ <span style="color:var(--ph)">اصلیته</span>؟', lin(t, A + .05, A + .45), 84)}</div>`;
+      r += `<div class="a" style="left:0;right:0;top:330px;text-align:center">${rise('رانندگی درآمدِ <span style="color:var(--ph)">اصلیته</span>؟', lin(t, A - .15, A + .15), 84)}</div>`;
       const card = (ic, txt, y0, k, dir) => k <= 0 ? '' : `<div class="a" style="left:130px;right:130px;top:${y0}px;height:200px;border-radius:34px;background:#0A2416;border:6px solid var(--ph);display:flex;align-items:center;gap:30px;padding:0 40px;transform:translateX(${((1 - eo(k)) * dir * 900).toFixed(1)}px)"><div style="flex:none;width:120px;height:120px;border-radius:28px;background:var(--ph);color:#04100A;font:900 76px/120px V;text-align:center">${ic}</div><div style="font:900 60px/1.3 V">${txt}</div></div>`;
       r += chip('مثلاً', 460, 470, 48, 'rgba(61,255,142,.14)', 'var(--ph)', t, A + .6) + card('۱', 'تعمیرِ موبایل', 570, lin(t, A + .8, A + 1.3), 1) + card('۲', 'فروشِ آنلاین', 800, lin(t, A + 1.3, A + 1.8), -1);
       r += ecg(330, 1080, 620, 40, lin(t, A + .3, A + 2.2), 'var(--ph)', 6, 3) + `<div class="a" style="left:110px;top:1050px;font:900 42px V;color:var(--ph)">درآمدِ اصلی</div>`;
