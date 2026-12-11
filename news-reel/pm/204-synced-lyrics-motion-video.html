@@ -120,7 +120,7 @@ const SCN = {
   why(b, t, u) { const P = TH(0); let h = '';
     const ko = qo(pr(u, .02, .4));
     h += A(`left:290px;top:${(190 + 30 * (1 - ko)).toFixed(1)}px;width:500px;height:136px;border-radius:30px;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.12);opacity:${cl(ko * 3)};transform:scale(${mix(.8, 1, ko).toFixed(3)})`, `<img src="${U('el/openai.png')}" style="position:absolute;left:60px;top:24px;width:380px;height:103px">`);
-    h += txt('فهرستِ کشورهای پشتیبانی‌شده', 360, 46, P.mu, wipe(qo(pr(u, .2, .5)))) + A('left:0;right:0;top:1140px;text-align:center', RECON(P.fg, P.bg));
+    h += txt('فهرستِ کشورهای پشتیبانی‌شده', 360, 46, P.mu, wipe(qo(pr(u, .2, .5))));
     const scroll = 120 * pr(u, 0, 3.4), tN = W(b, 'نیست') - .08;
     let rows = '';
     for (let i = 0; i < 9; i++) { const y = 470 + i * 92 - scroll, k = qo(pr(u, .1 + i * .05, .4 + i * .05)), gap = i === 4;
@@ -130,7 +130,7 @@ const SCN = {
         : A(`left:170px;top:${y.toFixed(1)}px;width:740px;height:74px;border-radius:20px;background:${P.card};opacity:${k}`,
           A(`right:24px;top:17px;width:40px;height:40px;border-radius:50%;background:#10A37F`, `<svg width="40" height="40"><path d="M11 21 L18 28 L30 13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`) +
           A(`right:90px;top:27px;height:20px;border-radius:10px;background:${P.line};width:${[300, 380, 260, 340, 0, 310, 280, 360, 300][i]}px`)); }
-    h += rows; if (t > tN) h += xmark(240, 470 + 4 * 92 - scroll + 37, .9, pr(t, tN + .1, tN + .3));
+    h += rows + A('left:0;right:0;top:1150px;text-align:center;z-index:10', RECON(P.fg, P.bg)); if (t > tN) h += xmark(240, 470 + 4 * 92 - scroll + 37, .9, pr(t, tN + .1, tN + .3));
     const kp = qo(pr(u, .35, .65));
     h += A(`left:70px;top:1050px;transform:rotate(4deg) scale(${kp.toFixed(3)});opacity:${cl(kp * 3)}`, chip('احتمالاً', 50, P.fg, P.bg));
     return h; },
@@ -139,15 +139,14 @@ const SCN = {
     const kd = qo(pr(u, .02, .4)), tT = W(b, 'تعلیقِ') - .05, tG = W(b, 'گزارش') - .1;
     h += A(`left:120px;top:190px;width:840px;height:520px;border-radius:40px;background:#fff;transform-origin:50% 0;transform:scaleY(${kd.toFixed(3)}) rotate(${(-1.5 + .6 * Math.sin(t)).toFixed(2)}deg)`,
       `<img src="${U('el/openai.png')}" style="position:absolute;right:50px;top:40px;width:230px;height:62px">` + A('left:50px;top:46px', RECON('#141414', '#fff')) + A('left:50px;top:110px', TAG('نقلِ مضمون از اسنادِ OpenAI', '#86817A')) +
-      [0, 1].map(i => A(`right:50px;top:${150 + i * 50}px;height:20px;border-radius:10px;background:#E4DFD6;width:${[620, 520][i]}px;${wipe(qo(pr(u, .15 + i * .1, .45 + i * .1)))}`)).join('') +
-      A(`right:50px;top:280px;left:50px;text-align:right;font-size:58px;line-height:1.45;color:#141414;${wipe(qo(pr(u, .4, .9)))}`,
+      [0, 1].map(i => A(`right:50px;top:${178 + i * 40}px;height:18px;border-radius:9px;background:#E4DFD6;width:${[620, 520][i]}px;${wipe(qo(pr(u, .15 + i * .1, .45 + i * .1)))}`)).join('') +
+      A(`right:50px;top:290px;left:50px;text-align:right;font-size:58px;line-height:1.45;color:#141414;${wipe(qo(pr(u, .4, .9)))}`,
         `کشورِ پشتیبانی‌نشده ←<br><span style="position:relative;display:inline-block"><span style="position:absolute;right:-8px;top:12px;bottom:4px;border-radius:10px;background:#FFE14D;width:${(qo(pr(t, tT, tT + .35)) * 430).toFixed(0)}px;z-index:-1"></span>ممکنه تعلیق بشه</span>`));
     const ks = qo(pr(t, tG - .4, tG));
 
     h += A(`left:160px;top:790px;width:760px;height:300px;border-radius:40px;background:${P.card};box-shadow:inset 0 0 0 5px ${P.line};transform:translateY(${((1 - ks) * 120).toFixed(0)}px);opacity:${cl(ks * 3)}`,
       A('left:0;right:0;top:30px;text-align:center', TAG('OpenAI، تا زمانِ گزارش:', P.mu)) +
-      A(`left:0;right:0;top:112px;text-align:center;font-size:88px;color:${P.fg}`, 'بدونِ اطلاعیه') +
-      [0, 1, 2].map(i => A(`left:${470 + i * 50}px;top:240px;width:26px;height:26px;border-radius:50%;background:var(--acc);opacity:${(.3 + .7 * Math.max(0, Math.sin(t * 5 - i * .8))).toFixed(2)}`)).join(''));
+      A(`left:0;right:0;top:112px;text-align:center;font-size:88px;color:${P.fg}`, 'بدونِ اطلاعیه'));
     return h; },
   // 5 — export (chorus opens up): the settings path builds word by word; cursor clicks Export; the email with the download link; chats flow into the zip
   export(b, t, u) { const P = TH(0); let h = '';
@@ -160,7 +159,7 @@ const SCN = {
     steps.forEach(([s, ts], i) => { const k = qo(pr(t, ts, ts + .3)), on = i === 2 && t > tE + .5;
       h += A(`left:${110 + i * 40}px;top:${380 + i * 130}px;transform:translateX(${((1 - k) * -80).toFixed(1)}px);opacity:${cl(k * 3)}`,
         `<span dir="ltr" style="display:inline-block;padding:14px 34px 22px;border-radius:30px;background:${on ? 'var(--acc)' : P.card};color:${on ? '#fff' : P.fg};font-size:60px;box-shadow:0 10px 30px rgba(0,0,0,.1)">${i ? '› ' : ''}${s}</span>`); });
-    const [cx, cy] = glide(t, [[b.a, 900, 1150], [tE + .1, 420, 690], [tE + .9, 420, 690], [tM + .6, 920, 1110]]); h += cursor(cx, cy, t, tE + .45);
+    const [cx, cy] = glide(t, [[b.a, 900, 1150], [tE + .1, 640, 700], [tE + .9, 640, 700], [tM + .6, 920, 1110]]); h += cursor(cx, cy, t, tE + .45);
     const km = qo(pr(t, tM, tM + .4));
     h += A(`left:470px;top:${(760 + (1 - km) * 200).toFixed(0)}px;width:520px;height:330px;border-radius:40px;background:${P.card};box-shadow:0 20px 50px rgba(0,0,0,.15);opacity:${cl(km * 3)}`,
       `<svg class="a" style="right:36px;top:34px" width="90" height="66" viewBox="0 0 90 66"><rect x="3" y="3" width="84" height="60" rx="10" fill="none" stroke="#141414" stroke-width="6"/><path d="M6 8 L45 38 L84 8" fill="none" stroke="#141414" stroke-width="6"/></svg>` +
@@ -171,7 +170,7 @@ const SCN = {
     h += A(`left:110px;top:800px;width:220px;height:260px;border-radius:30px;background:${P.card};box-shadow:0 14px 40px rgba(0,0,0,.12);transform:scale(${kz.toFixed(3)})`,
       A('left:95px;top:0;width:30px;height:150px;background:repeating-linear-gradient(#141414 0 14px, transparent 14px 28px)') + A('left:0;right:0;top:170px;text-align:center;font-size:52px;color:' + P.fg, ltr('zip')));
     [0, 1, 2, 3].forEach(i => { const k = io(pr(t, tE + .7 + i * .18, tE + 1.2 + i * .18)); if (k <= 0 || k >= 1) return;
-      h += bubble(mix(560, 160, k), mix(640, 860, k) - 90 * Math.sin(Math.PI * k), 140, ['#10A37F', '#141414', '#5B5B5B', '#10A37F'][i], 1 - .6 * k, i % 2); });
+      h += bubble(mix(620, 200, k), mix(800, 880, k) - 90 * Math.sin(Math.PI * k), 140, ['#10A37F', '#141414', '#5B5B5B', '#10A37F'][i], 1 - .6 * k, i % 2); });
     return h; },
   // 6 — dont (chorus): the shared card with the seller's access chip; sensitive doc crossed on «نذار»; a stack of months collapses to one on «یک‌جا»
   dont(b, t, u) { const P = TH(1); let h = '';
@@ -212,13 +211,13 @@ const SCN = {
 };
 function endCard(u) { const P = TH(1), r = 34 + 40 * qo(pr(u, 0, .35)) + 6 * Math.sin(u * 5);
   return A(`left:${540 - r}px;top:${700 - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:var(--acc)`) +
-    txt(ltr('MESHKANI.PRO'), 830, 92, P.fg, `letter-spacing:${(4 + 8 * (1 - qo(pr(u, .1, .6)))).toFixed(1)}px;${wipe(qo(pr(u, .1, .5)))}`) +
+    txt(ltr('MESHKANI.PRO'), 830, 92, P.fg, `letter-spacing:4px;transform:scale(${mix(.86, 1, qo(pr(u, .1, .5))).toFixed(3)});opacity:${cl(pr(u, .1, .25) * 3).toFixed(2)}`) +
     txt('هر روز، داغ‌ترین خبرِ هوشِ مصنوعی', 980, 54, P.mu, wipe(qo(pr(u, .35, .8)))) +
     A(`left:0;right:0;top:1100px;text-align:center;transform:translateY(${((1 - qo(pr(u, .6, 1))) * 80).toFixed(0)}px);opacity:${cl(pr(u, .6, .8) * 3)}`, chip('فالو کن', 60, 'var(--acc)', '#fff')); }
 // cover background (?cover): the big ChatGPT account card with the padlock on it; the headline is set below by the cover tool
 function coverArt() {
-  return card(500, 560, 1.75, -8) + lock(500, 620, 1.2, 1) + A('left:120px;top:278px;transform:rotate(-8deg);z-index:7', chip('غیرفعال', 66, 'var(--acc)', '#fff')) +
-    [0, 1, 2].map(i => bubble(760 + i * 40, 330 + i * 90, 170, ['#10A37F', '#141414', '#5B5B5B'][i], 1, i % 2)).join(''); }
+  return card(500, 1230, 1.6, -8) + lock(500, 1290, 1.1, 1) + A('left:520px;top:1400px;transform:rotate(-8deg);z-index:7', chip('غیرفعال', 70, 'var(--acc)', '#fff')) +
+    [0, 1, 2].map(i => bubble(760 + i * 40, 1000 + i * 90, 170, ['#10A37F', '#141414', '#5B5B5B'][i], 1, i % 2)).join(''); }
 
 // lyric line: the narration is the song; every word lands on its spoken moment and acts out its meaning
 function lyric(b, t, d) {
@@ -238,10 +237,10 @@ function lyric(b, t, d) {
     if (/بسته|غیرفعال/.test(w.w)) st += `letter-spacing:${mix(40, 0, k).toFixed(1)}px;transform:scaleX(${mix(1.25, 1, k).toFixed(3)});`;        // closes shut
     else if (key) st += `transform:scale(${mix(1.5, 1, k).toFixed(3)}) translateY(${((1 - k) * -30).toFixed(1)}px);`;                         // slams in
     else st += `transform:translateY(${((1 - k) * 55).toFixed(1)}px);`;                                                                    // rises
-    if (/نیست/.test(w.w)) deco = `<span style="position:absolute;right:-6px;top:52%;height:12px;border-radius:6px;background:${P.fg};width:${(110 * qo(pr(t, tw + .15, tw + .4))).toFixed(0)}%"></span>`;
+    if (/نیست/.test(w.w)) deco = `<span style="position:absolute;right:-14px;left:-14px;top:12%;bottom:0;border-radius:18px;box-shadow:inset 0 0 0 8px var(--acc);opacity:${qo(pr(t, tw + .1, tw + .3)).toFixed(2)};transform:scale(${mix(1.4, 1, qo(pr(t, tw + .1, tw + .3))).toFixed(3)})"></span>`;
     if (/تعلیق/.test(w.w)) deco = `<span style="position:absolute;right:-8px;top:18%;bottom:6%;border-radius:12px;background:#FFE14D;z-index:-1;width:${(112 * qo(pr(t, tw, tw + .35))).toFixed(0)}%"></span>`;
-    if (/نذار|نخر/.test(w.w)) deco = `<svg style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(${mix(2, 1, qo(pr(t, tw + .1, tw + .3))).toFixed(2)});opacity:${cl(pr(t, tw + .1, tw + .2) * 3)}" width="120" height="120" viewBox="0 0 120 120"><path d="M22 22 L98 98 M98 22 L22 98" stroke="${P.fg}" stroke-width="12" stroke-linecap="round" opacity=".85"/></svg>`;
-    if (/بک‌آپ|بگیر|Export|خریده/.test(w.w)) deco = `<span style="position:absolute;right:0;bottom:-6px;height:12px;border-radius:6px;background:var(--acc);width:${(100 * qo(pr(t, tw + .1, tw + .45))).toFixed(0)}%"></span>`;
+    if (false) deco = `<svg style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(${mix(2, 1, qo(pr(t, tw + .1, tw + .3))).toFixed(2)});opacity:${cl(pr(t, tw + .1, tw + .2) * 3)}" width="120" height="120" viewBox="0 0 120 120"><path d="M22 22 L98 98 M98 22 L22 98" stroke="${P.fg}" stroke-width="12" stroke-linecap="round" opacity=".85"/></svg>`;
+    if (/بک‌آپ|بگیر|Export|خریده|نذار|نخر/.test(w.w)) deco = `<span style="position:absolute;right:0;bottom:-6px;height:12px;border-radius:6px;background:var(--acc);width:${(100 * qo(pr(t, tw + .1, tw + .45))).toFixed(0)}%"></span>`;
     h += `<span ${lat(w.w) ? 'dir="ltr" ' : ''}style="${st}">${w.w}${deco}</span>`; }
   h += '</div>';
   if (el._h !== h) { el._h = h; el.innerHTML = h; el._k = 1; }
@@ -249,12 +248,12 @@ function lyric(b, t, d) {
 
 // motion-matched sound cues (no whoosh on cuts): pop when chats land, a hit for the lock, ticks for list rows, typing for the caret, click for the cursor, notify for the email
 const SFX = {
-  hook: b => [[.5, 'tap', .3], [.9, 'tick', .28], [1.2, 'hit', .5], [1.45, 'tick', .3]],
-  news: b => [[b.a + .1, 'tap', .3], [W(b, 'گزارش') + .1, 'tick', .3], [W(b, 'فروشنده') - .05, 'click', .3]],
-  why: b => [[b.a + .1, 'click', .3], [b.a + .5, 'tick', .25], [W(b, 'نیست') + .2, 'hit', .4]],
-  doc: b => [[b.a + .1, 'sweep_soft', .3], [W(b, 'تعلیقِ'), 'tick', .3], [W(b, 'گزارش') - .4, 'click', .25]],
+  hook: b => [[.5, 'tap', .3], [.9, 'counter_tick', .28], [1.2, 'hit', .5], [1.45, 'counter_tick', .3]],
+  news: b => [[b.a + .1, 'tap', .3], [W(b, 'گزارش') + .1, 'counter_tick', .3], [W(b, 'فروشنده') - .05, 'click', .3]],
+  why: b => [[b.a + .1, 'click', .3], [b.a + .5, 'counter_tick', .25], [W(b, 'نیست') + .2, 'hit', .4]],
+  doc: b => [[b.a + .1, 'sweep_soft', .3], [W(b, 'تعلیقِ'), 'counter_tick', .3], [W(b, 'گزارش') - .4, 'click', .25]],
   export: b => [[W(b, 'controls') - .1, 'tap', .3], [W(b, 'Export') + .35, 'click', .38], [W(b, 'ایمیل') - .25, 'notify', .38]],
-  dont: b => [[W(b, 'نذار') + .1, 'hit', .4], [W(b, 'یک‌جا'), 'tick', .3], [W(b, 'نخر') + .1, 'hit', .4]],
+  dont: b => [[W(b, 'نذار') + .1, 'hit', .4], [W(b, 'یک‌جا'), 'counter_tick', .3], [W(b, 'نخر') + .1, 'hit', .4]],
   share: b => [[W(b, 'بفرست') + .4, 'click', .35], [W(b, 'بفرست') + .55, 'sweep_soft', .3]],
 };
 window.ready = (async () => {
@@ -276,7 +275,7 @@ window.ready = (async () => {
   await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'اکانت ChatGPT')));
   window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
   window.SCENES = B.map(b => ({t0: b.a, t1: b.b, type: b.sc.type, bg: b.bt.id, sfx: SFX[b.sc.type](b).filter(x => x[0] >= b.a - .05 && x[0] < b.b + .3)}));
-  window.SCENES.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .15, 'tick', .3]]});
+  window.SCENES.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .15, 'counter_tick', .3]]});
   seek(0);
 })();
 // ground: flat colour + slow low-frequency paper/ink texture + a drifting dot grid (keeps plain areas alive, no gradients)
