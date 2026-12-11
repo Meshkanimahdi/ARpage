@@ -1090,5 +1090,26 @@
   "score": 1,
   "voice": "IsLN9xDFXCtAgmdMDUEQ",
   "date": "2026-12-11"
+ },
+ "Uber": {
+  "mode": "B",
+  "spoken": "Uber",
+  "score": 1,
+  "voice": "ndcUYGFbbd96WXiZVVaQ",
+  "date": "2026-12-11"
+ },
+ "Rivian": {
+  "mode": "B",
+  "spoken": "Rivian",
+  "score": 1,
+  "voice": "ndcUYGFbbd96WXiZVVaQ",
+  "date": "2026-12-11"
+ },
+ "D2": {
+  "mode": "B",
+  "spoken": "D2",
+  "score": 1,
+  "voice": "ndcUYGFbbd96WXiZVVaQ",
+  "date": "2026-12-11"
  }
 }
