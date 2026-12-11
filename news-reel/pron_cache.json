@@ -1069,5 +1069,26 @@
   "score": 1,
   "voice": "GSj19hKjOQsPFCZlq1le",
   "date": "2026-12-10"
+ },
+ "VPN": {
+  "mode": "A",
+  "spoken": "VPN",
+  "score": 1,
+  "voice": "IsLN9xDFXCtAgmdMDUEQ",
+  "date": "2026-12-11"
+ },
+ "Data controls": {
+  "mode": "A",
+  "spoken": "Data controls",
+  "score": 1,
+  "voice": "IsLN9xDFXCtAgmdMDUEQ",
+  "date": "2026-12-11"
+ },
+ "Export data": {
+  "mode": "A",
+  "spoken": "Export data",
+  "score": 1,
+  "voice": "IsLN9xDFXCtAgmdMDUEQ",
+  "date": "2026-12-11"
  }
 }

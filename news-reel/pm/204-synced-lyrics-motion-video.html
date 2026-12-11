@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro — synced kinetic-type film (prompt 204)</title>
+<!-- Skill motion-graphy-2026, prompt 204 "Synced lyrics motion video" (TYPE), built as its own engine (REEL-094, 2026-12-11).
+     Structure kept from the prompt: a lyric video where every word is timed to its spoken moment (the narration is the
+     "song": word timestamps from timeline.json, checked by STT); kinetic type that ACTS OUT each line (a closing word
+     squeezes shut, «نیست» is struck through, a suspended word gets a highlighter, a forbidden word gets an ✕ stamp, the
+     advice words underline themselves); ONE visual idea that grows with the piece: the account card (official ChatGPT
+     logo tile) changes role in every section (card, grid, missing row, document, zip, shared card, sent bubble); verses
+     simple, the "chorus" (the two advice beats) opens up bigger; the biggest moment on the biggest beat (the lock).
+     Banned by the prompt and not used: particle bursts, glows, lens flares, camera shake, RGB split, crossfades,
+     generic gradients, bouncy easing (only exponential / quint ease-outs, no overshoot), holds longer than half a
+     second (every layer keeps a slow drift and the camera keeps pushing).
+     Page standards: 1080x1920 portrait (the prompt's 1920x1080 turned for Reels), Persian narration (eleven_v4), library
+     music, motion-matched SFX per scene. Data: story.json beats[{id, text, scene{type}}] with types hook, news, why, doc,
+     export, dont, share; el/chatgpt.png, el/openai.png (official marks). ?cover draws the cover background.
+     Pure seek(t): every style is computed from t; no CSS animations, timers or Math.random. -->
+<style>
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-600-normal.woff2); }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --acc: #E8352B; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #F3EFE6; }
+  #root { position: absolute; inset: 0; overflow: hidden; font-family: V; font-weight: 900; }
+  #cam { position: absolute; inset: 0; transform-origin: 540px 700px; }
+  #stage { position: absolute; inset: 0; }
+  .a { position: absolute; }
+  .c { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; line-height: 1.2; }
+  .w6 { font-weight: 600; }
+  .tex { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+  #lyr { position: absolute; left: 30px; right: 30px; top: 1300px; height: 260px; z-index: 12; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="cam"><div id="stage"></div></div>
+  <div id="lyr"></div>
+  <svg class="tex" id="tex" width="1080" height="1920"><filter id="tf"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 -.05"/></filter><rect id="texr" width="1180" height="2020" filter="url(#tf)"/></svg>
+</div>
+<script>
+const Q = new URLSearchParams(location.search), COVER = location.search.startsWith('?cover'), DIR = Q.get('dir') || '/work/story/';
+const U = s => s.startsWith('/') ? s : DIR + s, $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, pr = (t, a, b) => cl((t - a) / (b - a));
+const ex = k => 1 - Math.pow(2, -10 * cl(k));                     // exponential ease-out (no overshoot: the prompt bans bouncy easing)
+const qo = k => 1 - Math.pow(1 - cl(k), 5);                       // quint ease-out
+const io = k => { k = cl(k); return k < .5 ? 16 * k ** 5 : 1 - Math.pow(-2 * k + 2, 5) / 2; };
+const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const ISSUES = [];
+let S, TL, B = [], END = 40;
+const DARK = {hook: 0, news: 1, why: 0, doc: 1, export: 0, dont: 1, share: 0, end: 1};
+const TH = d => d ? {bg: '#141414', fg: '#F3EFE6', mu: '#9C978E', card: '#232323', line: '#3A3A3A'}
+                  : {bg: '#F3EFE6', fg: '#141414', mu: '#86817A', card: '#FFFFFF', line: '#DCD6CB'};
+const A = (css, inner = '') => `<div class="a" style="${css}">${inner}</div>`;
+const txt = (s, y, size, col, extra = '') => `<div class="c" style="top:${y}px;font-size:${size}px;color:${col};${extra}">${s}</div>`;
+const acc = s => `<span style="color:var(--acc)">${s}</span>`, ltr = s => `<span dir="ltr" style="display:inline-block">${s}</span>`;
+const wipe = k => `clip-path:inset(-12% 0 -12% ${((1 - cl(k)) * 100).toFixed(1)}%);`;           // RTL reveal from the right
+const rise = k => `transform:translateY(${((1 - cl(k)) * 70).toFixed(1)}px);opacity:${cl(k * 3).toFixed(3)};`;
+const chip = (s, size, bg, fg, extra = '') => `<span style="display:inline-block;padding:${size * .18}px ${size * .5}px ${size * .32}px;border-radius:${size * .45}px;background:${bg};color:${fg};font-size:${size}px;white-space:nowrap;${extra}">${s}</span>`;
+const TAG = (s, col) => `<span class="w6" style="font-size:34px;color:${col}">${s}</span>`;
+const W = (b, s) => { const i = b.words.findIndex(w => w.w.includes(s)); return b.wt(i < 0 ? 0 : i); };
+// the through-line: the account card with the official ChatGPT tile
+const card = (x, y, s, rot = 0, extra = '', inner = '') => A(`left:${(x - 150 * s).toFixed(1)}px;top:${(y - 150 * s).toFixed(1)}px;width:${(300 * s).toFixed(1)}px;height:${(300 * s).toFixed(1)}px;border-radius:${(64 * s).toFixed(1)}px;background:#fff;box-shadow:0 ${(24 * s).toFixed(0)}px ${(60 * s).toFixed(0)}px rgba(0,0,0,.22);transform:perspective(1400px) rotateY(${rot.toFixed(2)}deg);${extra}`,
+  `<img src="${U('el/chatgpt.png')}" style="position:absolute;left:${(40 * s).toFixed(1)}px;top:${(40 * s).toFixed(1)}px;width:${(220 * s).toFixed(1)}px;height:${(220 * s).toFixed(1)}px;border-radius:${(40 * s).toFixed(1)}px">` + inner);
+const bubble = (x, y, w, col, k, flip = 0) => A(`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w}px;height:74px;border-radius:${flip ? '37px 37px 37px 8px' : '37px 37px 8px 37px'};background:${col};transform:scale(${cl(k).toFixed(3)});transform-origin:50% 100%`,
+  A(`left:26px;right:26px;top:22px;height:12px;border-radius:6px;background:rgba(255,255,255,.75)`) + A(`left:26px;right:${(w * .4).toFixed(0)}px;top:44px;height:10px;border-radius:5px;background:rgba(255,255,255,.5)`));
+const lock = (x, y, s, drop) => `<svg class="a" style="left:${(x - 110 * s).toFixed(1)}px;top:${(y - 130 * s).toFixed(1)}px;z-index:5" width="${220 * s}" height="${280 * s}" viewBox="0 0 220 280">
+  <path d="M50 ${(140 - 60 * (1 - drop)).toFixed(1)} V90 a60 60 0 0 1 120 0 V${(140 - 60 * (1 - drop)).toFixed(1)}" fill="none" stroke="#141414" stroke-width="26" stroke-linecap="round"/>
+  <rect x="18" y="128" width="184" height="148" rx="34" fill="#141414"/><circle cx="110" cy="190" r="20" fill="#E8352B"/><rect x="101" y="196" width="18" height="44" rx="9" fill="#E8352B"/></svg>`;
+const xmark = (x, y, s, k, col = '#E8352B') => `<svg class="a" style="left:${x - 60 * s}px;top:${y - 60 * s}px;z-index:6;transform:scale(${mix(2.2, 1, qo(k)).toFixed(3)});opacity:${cl(k * 4).toFixed(2)}" width="${120 * s}" height="${120 * s}" viewBox="0 0 120 120"><path d="M20 20 L100 100 M100 20 L20 100" stroke="${col}" stroke-width="20" stroke-linecap="round"/></svg>`;
+function cursor(x, y, t, tc) {
+  const press = tc !== undefined && t >= tc ? Math.exp(-8 * (t - tc)) : 0, ring = tc !== undefined && t >= tc ? pr(t, tc, tc + .45) : 1;
+  return `<svg class="a" style="left:0;top:0;z-index:9" width="1080" height="1920">${ring < 1 ? `<circle cx="${x}" cy="${y}" r="${22 + ring * 76}" fill="none" stroke="#E8352B" stroke-width="${7 * (1 - ring)}"/>` : ''}
+    <g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1 - .18 * press).toFixed(3)})"><path d="M0 0 L0 74 L18 58 L32 90 L46 84 L32 52 L56 52 Z" fill="#fff" stroke="#141414" stroke-width="6" stroke-linejoin="round"/></g></svg>`;
+}
+const glide = (t, pts) => { let p = [pts[0][1], pts[0][2]]; for (let i = 1; i < pts.length; i++) if (t >= pts[i - 1][0]) { const k = io(pr(t, pts[i - 1][0], pts[i][0])); p = [mix(pts[i - 1][1], pts[i][1], k), mix(pts[i - 1][2], pts[i][2], k)]; } return p; };
+
+const SCN = {
+  // 1 — hook: headline printed by 0.4 s; the big ChatGPT account card; chats escape into a backup box first, then the lock drops (the biggest beat)
+  hook(b, t, u) { const P = TH(0); let h = '';
+    const hs = k => `transform:scale(${mix(1.04, 1, qo(k)).toFixed(3)});`;
+    h += txt(`اکانتِ پولیِ ${ltr('ChatGPT')}`, 110, 100, P.fg, hs(pr(u, 0, .3))) + txt('بعضی ایرانی‌ها', 250, 122, P.fg, hs(pr(u, .05, .35))) + txt(acc('بسته شد'), 395, 160, P.fg, hs(pr(u, .1, .4)));
+    const tl = 1.2, drop = qo(pr(u, tl - .25, tl)), rot = 8 * Math.sin(u * 1.3) * (1 - pr(u, tl, tl + .4)) + 3 * Math.sin(u * .7);
+    const sc = mix(.92, 1, qo(pr(u, 0, .35))) + .03 * u / 5 - (u > tl ? .04 * Math.exp(-7 * (u - tl)) : 0);
+    const gray = pr(u, tl, tl + .3);
+    h += card(450, 830, 1.45 * sc, rot, `filter:grayscale(${gray.toFixed(2)})`, A(`left:22px;top:22px;padding:6px 22px 12px;border-radius:24px;background:#141414;color:#fff;font-size:40px`, ltr('Plus')));
+    // three chat bubbles leave the card along the export arrow into the backup box (0.4 – 1.0 s)
+    const bx = 880, by = 1080;
+    h += A(`left:${bx - 130}px;top:${by - 90}px;width:260px;height:180px;border-radius:30px;background:var(--acc);transform:scale(${qo(pr(u, .3, .55)).toFixed(3)})`, A('left:0;right:0;top:20px;text-align:center;font-size:44px;color:#fff;line-height:1.35', 'بک‌آپ<br>بگیر ↓'));
+    const kar = qo(pr(u, .25, .6)); if (kar > .02) h += `<svg class="a" style="left:0;top:0" width="1080" height="1920"><path d="M600 760 C740 750 850 840 870 970" fill="none" stroke="${P.fg}" stroke-width="10" stroke-dasharray="${(420 * kar).toFixed(0)} 999" stroke-linecap="round"/></svg>`;
+    [0, 1, 2].forEach(i => { const k = io(pr(u, .4 + i * .15, .85 + i * .15)); if (k <= 0 || k >= 1) return;
+      const x = mix(540, 800, k), y = mix(700 + i * 60, 910, k) - 120 * Math.sin(Math.PI * k);
+      h += bubble(x, y, 190 - i * 20, ['#10A37F', '#141414', '#5B5B5B'][i], 1 - .4 * k, i % 2); });
+    if (u > tl - .25) h += lock(450, 900 - 380 * (1 - drop), 1.25 * (1 + .12 * Math.exp(-8 * Math.max(0, u - tl))), drop);
+    const ks = qo(pr(u, tl + .15, tl + .4));
+    if (ks > 0) h += A(`left:150px;top:1050px;transform:rotate(-6deg) scale(${mix(2, 1, ks).toFixed(3)});opacity:${cl(ks * 3)};z-index:7`, chip('غیرفعال شد', 64, 'var(--acc)', '#fff'));
+    const kb = qo(pr(u, .6, .9)); h += A(`left:0;right:0;top:1520px;text-align:center;opacity:${cl(kb * 3)};transform:translateY(${((1 - kb) * 60).toFixed(0)}px)`, chip('همین امروز بک‌آپ بگیر ↓', 52, P.fg, P.bg));
+    return h; },
+  // 2 — news: the source chip; a grid of account cards where a few (no count) turn grey; the shared-account card wobbles on «اشتراکی»
+  news(b, t, u) { const P = TH(1); let h = '';
+    const kc = qo(pr(u, .02, .35));
+    h += A(`left:0;right:0;top:170px;text-align:center;${wipe(kc)}`, chip(`گجت‌نیوز، ${fa(17)} آذر ${fa(1405)}`, 56, P.fg, P.bg));
+    const tS = W(b, 'اشتراکی') - .1, tM = W(b, 'مشکل') - .1, GREY = [1, 6, 8, 13];
+    for (let i = 0; i < 15; i++) { const r = Math.floor(i / 5), c = i % 5, k = qo(pr(u, .05 + i * .03, .4 + i * .03)), g = GREY.includes(i) ? pr(t, W(b, 'گزارش') + i * .04, W(b, 'گزارش') + .3 + i * .04) : 0;
+      const x = 150 + c * 195, y = 400 + r * 200 + 8 * Math.sin(t * 1.6 + i);
+      h += A(`left:${(x - 75).toFixed(1)}px;top:${(y - 75).toFixed(1)}px;width:150px;height:150px;border-radius:34px;background:#fff;transform:scale(${k.toFixed(3)}) rotateY(${(180 * g).toFixed(1)}deg);opacity:${(1 - .65 * g).toFixed(2)};filter:grayscale(${g.toFixed(2)})`,
+        g < .5 ? `<img src="${U('el/chatgpt.png')}" style="position:absolute;left:22px;top:22px;width:106px;height:106px;border-radius:22px">` : A('left:0;right:0;top:44px;text-align:center;font-size:52px;color:#141414', '✕')); }
+    const kt = qo(pr(u, .5, .8));
+    h += A(`left:60px;top:1000px;transform:rotate(-3deg);opacity:${cl(kt * 3)}`, chip('بعضی اکانت‌ها، نه همه', 46, 'var(--acc)', '#fff'));
+    const ks = qo(pr(t, tS - .2, tS + .2)), wob = 5 * Math.sin((t - tS) * 9) * Math.exp(-2.5 * Math.max(0, t - tS)) * (t > tS ? 1 : 0);
+    h += A(`left:560px;top:960px;width:440px;height:170px;border-radius:40px;background:${P.card};box-shadow:inset 0 0 0 5px ${P.line};transform:rotate(${wob.toFixed(2)}deg) scale(${ks.toFixed(3)});opacity:${cl(ks * 3)}`,
+      [0, 1, 2, 3].map(i => A(`left:${24 + i * 56}px;top:46px;width:78px;height:78px;border-radius:50%;background:${['#7FB2FF', '#FFC56B', '#C9A8FF', '#8FE0B9'][i]};box-shadow:0 0 0 6px ${P.card}`)).join('') +
+      A('right:30px;top:52px;font-size:46px;color:' + P.fg, 'اشتراکی') + (t > tM ? A(`right:30px;top:112px`, TAG('دسترسی دستِ فروشنده‌ست', P.mu)) : ''));
+    return h; },
+  // 3 — why: the OpenAI wordmark heads a list of supported countries (drawn rows, no names); the row where Iran would be is missing
+  why(b, t, u) { const P = TH(0); let h = '';
+    const ko = qo(pr(u, .02, .4));
+    h += A(`left:290px;top:${(190 + 30 * (1 - ko)).toFixed(1)}px;width:500px;height:136px;border-radius:30px;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.12);opacity:${cl(ko * 3)};transform:scale(${mix(.8, 1, ko).toFixed(3)})`, `<img src="${U('el/openai.png')}" style="position:absolute;left:60px;top:24px;width:380px;height:103px">`);
+    h += txt('فهرستِ کشورهای پشتیبانی‌شده', 360, 46, P.mu, wipe(qo(pr(u, .2, .5))));
+    const scroll = 120 * pr(u, 0, 3.4), tN = W(b, 'نیست') - .08;
+    let rows = '';
+    for (let i = 0; i < 9; i++) { const y = 470 + i * 92 - scroll, k = qo(pr(u, .1 + i * .05, .4 + i * .05)), gap = i === 4;
+      if (y < 430 || y > 1120) continue;
+      rows += gap ? A(`left:170px;top:${y.toFixed(1)}px;width:740px;height:74px;border-radius:20px;box-shadow:inset 0 0 0 5px var(--acc);border:0;opacity:${k}`,
+          A('right:30px;top:4px;font-size:50px;color:' + P.mu, 'ایران') + (t > tN ? A(`right:20px;top:34px;height:10px;border-radius:5px;background:var(--acc);width:${(170 * qo(pr(t, tN, tN + .25))).toFixed(0)}px`) : ''))
+        : A(`left:170px;top:${y.toFixed(1)}px;width:740px;height:74px;border-radius:20px;background:${P.card};opacity:${k}`,
+          A(`right:24px;top:17px;width:40px;height:40px;border-radius:50%;background:#10A37F`, `<svg width="40" height="40"><path d="M11 21 L18 28 L30 13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`) +
+          A(`right:90px;top:27px;height:20px;border-radius:10px;background:${P.line};width:${[300, 380, 260, 340, 0, 310, 280, 360, 300][i]}px`)); }
+    h += rows; if (t > tN) h += xmark(240, 470 + 4 * 92 - scroll + 37, .9, pr(t, tN + .1, tN + .3));
+    const kp = qo(pr(u, .35, .65));
+    h += A(`left:70px;top:1050px;transform:rotate(4deg) scale(${kp.toFixed(3)});opacity:${cl(kp * 3)}`, chip('احتمالاً', 50, P.fg, P.bg));
+    return h; },
+  // 4 — doc: OpenAI's own line as a document card, highlighter on «تعلیق»; then an empty statement card whose caret erases «توضیح»
+  doc(b, t, u) { const P = TH(1); let h = '';
+    const kd = qo(pr(u, .02, .4)), tT = W(b, 'تعلیقِ') - .05, tG = W(b, 'گزارش') - .1;
+    h += A(`left:120px;top:190px;width:840px;height:520px;border-radius:40px;background:#fff;transform-origin:50% 0;transform:scaleY(${kd.toFixed(3)}) rotate(${(-1.5 + .6 * Math.sin(t)).toFixed(2)}deg)`,
+      `<img src="${U('el/openai.png')}" style="position:absolute;right:50px;top:40px;width:230px;height:62px">` + A('left:50px;top:52px', TAG('اسنادِ خودِ OpenAI', '#86817A')) +
+      [0, 1].map(i => A(`right:50px;top:${150 + i * 50}px;height:20px;border-radius:10px;background:#E4DFD6;width:${[620, 520][i]}px;${wipe(qo(pr(u, .15 + i * .1, .45 + i * .1)))}`)).join('') +
+      A(`right:50px;top:280px;left:50px;text-align:right;font-size:58px;line-height:1.45;color:#141414;${wipe(qo(pr(u, .4, .9)))}`,
+        `کشورِ پشتیبانی‌نشده ←<br><span style="position:relative;display:inline-block"><span style="position:absolute;right:-8px;top:12px;bottom:4px;border-radius:10px;background:#FFE14D;width:${(qo(pr(t, tT, tT + .35)) * 430).toFixed(0)}px;z-index:-1"></span>ممکنه تعلیق بشه</span>`));
+    const ks = qo(pr(t, tG - .4, tG));
+    const word = 'توضیح', n = t < tG ? Math.round(word.length * pr(t, tG - .4, tG)) : Math.round(word.length * (1 - pr(t, tG + .3, tG + .9)));
+    h += A(`left:160px;top:790px;width:760px;height:300px;border-radius:40px;background:${P.card};box-shadow:inset 0 0 0 5px ${P.line};transform:translateY(${((1 - ks) * 120).toFixed(0)}px);opacity:${cl(ks * 3)}`,
+      A('left:0;right:0;top:30px;text-align:center', TAG('بیانیه‌ی OpenAI، تا زمانِ گزارش', P.mu)) +
+      A(`right:60px;top:120px;font-size:84px;color:${P.fg}`, word.slice(0, n) + `<span style="display:inline-block;width:9px;height:86px;margin-right:10px;vertical-align:-14px;background:${Math.floor(t * 3) % 2 ? 'var(--acc)' : 'transparent'}"></span>`));
+    return h; },
+  // 5 — export (chorus opens up): the settings path builds word by word; cursor clicks Export; the email with the download link; chats flow into the zip
+  export(b, t, u) { const P = TH(0); let h = '';
+    const tD = W(b, 'controls') - .15, tE = W(b, 'Export') - .1, tM = Math.min(W(b, 'ایمیل') - .3, tE + .9);
+    h += A('right:96px;top:160px', chip('پیشنهادِ ما', 40, P.fg, P.bg)) + txt('اول', 190, 130, P.fg, rise(qo(pr(u, 0, .3))));
+    h += A('left:60px;top:1140px', TAG('بازسازیِ نمایشی', P.mu));
+    const steps = [['Settings', b.a + .1], ['Data controls', tD], ['Export data', tE]];
+    steps.forEach(([s, ts], i) => { const k = qo(pr(t, ts, ts + .3)), on = i === 2 && t > tE + .5;
+      h += A(`left:${110 + i * 40}px;top:${380 + i * 130}px;transform:translateX(${((1 - k) * -80).toFixed(1)}px);opacity:${cl(k * 3)}`,
+        `<span dir="ltr" style="display:inline-block;padding:14px 34px 22px;border-radius:30px;background:${on ? 'var(--acc)' : P.card};color:${on ? '#fff' : P.fg};font-size:60px;box-shadow:0 10px 30px rgba(0,0,0,.1)">${i ? '› ' : ''}${s}</span>`); });
+    const [cx, cy] = glide(t, [[b.a, 900, 1150], [tE + .1, 420, 690], [tE + .9, 420, 690], [tM + .6, 1000, 1110]]); h += cursor(cx, cy, t, tE + .45);
+    const km = qo(pr(t, tM, tM + .4));
+    h += A(`left:470px;top:${(760 + (1 - km) * 200).toFixed(0)}px;width:520px;height:330px;border-radius:40px;background:${P.card};box-shadow:0 20px 50px rgba(0,0,0,.15);opacity:${cl(km * 3)}`,
+      `<svg class="a" style="right:36px;top:34px" width="90" height="66" viewBox="0 0 90 66"><rect x="3" y="3" width="84" height="60" rx="10" fill="none" stroke="#141414" stroke-width="6"/><path d="M6 8 L45 38 L84 8" fill="none" stroke="#141414" stroke-width="6"/></svg>` +
+      A(`right:150px;top:36px;font-size:46px;color:${P.fg}`, 'ایمیلِ ChatGPT'.replace('ChatGPT', ltr('ChatGPT'))) +
+      A(`left:40px;right:40px;top:150px;height:110px;border-radius:30px;background:#10A37F;color:#fff;text-align:center;font-size:52px;line-height:100px`, ltr('Download') + ' ↓') +
+      A(`left:40px;top:278px`, TAG('لینکِ دانلودِ فایلِ zip', P.mu)));
+    const kz = qo(pr(t, tE + .5, tE + .8));
+    h += A(`left:110px;top:800px;width:220px;height:260px;border-radius:30px;background:${P.card};box-shadow:0 14px 40px rgba(0,0,0,.12);transform:scale(${kz.toFixed(3)})`,
+      A('left:95px;top:0;width:30px;height:150px;background:repeating-linear-gradient(#141414 0 14px, transparent 14px 28px)') + A('left:0;right:0;top:170px;text-align:center;font-size:52px;color:' + P.fg, ltr('zip')));
+    [0, 1, 2, 3].forEach(i => { const k = io(pr(t, tE + .7 + i * .18, tE + 1.2 + i * .18)); if (k <= 0 || k >= 1) return;
+      h += bubble(mix(560, 160, k), mix(640, 860, k) - 90 * Math.sin(Math.PI * k), 140, ['#10A37F', '#141414', '#5B5B5B', '#10A37F'][i], 1 - .6 * k, i % 2); });
+    return h; },
+  // 6 — dont (chorus): the shared card with the seller's access chip; sensitive doc crossed on «نذار»; a stack of months collapses to one on «یک‌جا»
+  dont(b, t, u) { const P = TH(1); let h = '';
+    const tN = W(b, 'نذار') - .05, tY = W(b, 'یک‌جا') - .1, tX = W(b, 'نخر') - .05;
+    h += A('right:96px;top:160px', chip('پیشنهادِ ما', 40, P.fg, P.bg)) + txt('دوم', 190, 130, P.fg, rise(qo(pr(u, 0, .3))));
+    const ks = qo(pr(u, .1, .45));
+    h += A(`left:60px;top:420px;width:540px;height:300px;border-radius:44px;background:${P.card};box-shadow:inset 0 0 0 5px ${P.line};transform:scale(${ks.toFixed(3)}) rotate(${(2 * Math.sin(t * 2)).toFixed(2)}deg)`,
+      [0, 1, 2, 3].map(i => A(`left:${30 + i * 62}px;top:40px;width:84px;height:84px;border-radius:50%;background:${['#7FB2FF', '#FFC56B', '#C9A8FF', '#8FE0B9'][i]};box-shadow:0 0 0 6px ${P.card}`)).join('') +
+      A('right:30px;top:52px;font-size:48px;color:' + P.fg, 'اشتراکی') + A('left:30px;right:30px;top:170px;text-align:center', chip('دسترسی دستِ فروشنده‌ست', 36, P.fg, P.bg)));
+    const kd = qo(pr(u, .4, .8));
+    h += A(`left:660px;top:430px;width:300px;height:370px;border-radius:30px;background:#fff;transform:translateY(${((1 - kd) * 100).toFixed(0)}px) rotate(${(-3 + Math.sin(t * 1.7)).toFixed(2)}deg);opacity:${cl(kd * 3)}`,
+      A('right:30px;top:30px;font-size:46px;color:#141414;line-height:1.3', 'اطلاعاتِ<br>حساس') + [0, 1, 2].map(i => A(`right:30px;top:${170 + i * 50}px;height:18px;border-radius:9px;background:#E4DFD6;width:${[220, 180, 200][i]}px`)).join(''));
+    h += xmark(810, 700, 1.6, pr(t, tN, tN + .2));
+    const N = 6; for (let i = 0; i < N; i++) { const k = qo(pr(u, .2 + i * .06, .5 + i * .06)), col = qo(pr(t, tY, tY + .45)) * (i ? 1 : 0);
+      const y = mix(1060 - i * 34, 1060, col), x = 280 + 10 * Math.sin(t * 2 + i);
+      h += A(`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:520px;height:90px;border-radius:24px;background:${i ? '#3A3A3A' : P.fg};box-shadow:0 -4px 0 ${P.bg};opacity:${(k * (1 - col)).toFixed(3)};transform:scale(${k.toFixed(3)});z-index:${10 - i}`,
+        A(`right:28px;top:14px;font-size:46px;color:${i ? '#BDB7AD' : P.bg}`, `ماهِ ${fa(i + 1)}`)); }
+    h += A(`left:280px;top:1060px;width:520px;height:90px;border-radius:24px;background:${P.fg};z-index:11;opacity:${cl(pr(u, .2, .3) * 3)}`, A(`right:28px;top:14px;font-size:46px;color:${P.bg}`, 'ماهِ ۱'));
+    h += xmark(860, 1105, 1.2, pr(t, tX, tX + .2)) + txt('پیش‌خریدِ چندماهه', 790, 50, P.mu, wipe(qo(pr(u, .3, .6))));
+    return h; },
+  // 7 — share: the card shrinks into a sent chat bubble; the send button; a paper plane; one recipient chip
+  share(b, t, u) { const P = TH(0); let h = '';
+    const tB = W(b, 'بفرست') - .05, kc = qo(pr(u, .05, .6));
+    h += A(`left:110px;top:200px;width:860px;height:880px;border-radius:56px;background:${P.card};box-shadow:0 30px 70px rgba(0,0,0,.12);transform:scale(${mix(.9, 1, qo(pr(u, 0, .3))).toFixed(3)})`,
+      A(`left:0;right:0;top:0;height:120px;border-bottom:4px solid ${P.line}`, A('right:40px;top:30px;width:60px;height:60px;border-radius:50%;background:#FFC56B') + A('right:120px;top:28px;font-size:48px;color:' + P.fg, 'گروهِ دوستان')) +
+      A(`right:40px;top:150px;width:420px;height:90px;border-radius:30px 30px 8px 30px;background:#E9E4DA`, A('right:24px;top:18px;font-size:40px;color:#141414', 'کسی ChatGPT داره؟'.replace('ChatGPT', ltr('ChatGPT')))) +
+      A(`right:40px;top:256px;width:300px;height:90px;border-radius:30px 30px 8px 30px;background:#E9E4DA`, A('right:24px;top:18px;font-size:40px;color:#141414', 'من خریدم!')) +
+      A(`left:40px;bottom:40px;right:40px;height:110px;border-radius:55px;box-shadow:inset 0 0 0 5px ${P.line}`, A(`left:12px;top:12px;width:86px;height:86px;border-radius:50%;background:${t > tB + .4 ? 'var(--acc)' : P.fg};transform:scale(${(1 - .15 * (t > tB + .4 ? Math.exp(-8 * (t - tB - .4)) : 0)).toFixed(3)})`, `<svg width="86" height="86"><path d="M43 64 V26 M27 41 L43 25 L59 41" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`)));
+    const s = mix(1.5, .62, kc), x = mix(540, 300, kc), y = mix(560, 560, kc);
+    h += card(x, y, s, 6 * Math.sin(t * 1.4) * (1 - kc));
+    const kr = qo(pr(t, tB + .5, tB + .8));
+    h += A(`left:150px;top:690px;transform:scale(${kr.toFixed(3)});opacity:${cl(kr * 3)}`, chip('۱ نفر که ChatGPT خریده'.replace('ChatGPT', ltr('ChatGPT')), 44, 'var(--acc)', '#fff'));
+    const fl = io(pr(t, tB + .4, tB + 1.3));
+    if (fl > 0 && fl < 1) h += `<svg class="a" style="left:${mix(160, 980, fl).toFixed(0)}px;top:${(mix(1000, 150, fl) - 80 * Math.sin(Math.PI * fl)).toFixed(0)}px;z-index:8" width="130" height="110" viewBox="0 0 130 110"><path d="M6 58 L124 6 L86 104 L66 66 Z" fill="#fff" stroke="#141414" stroke-width="7" stroke-linejoin="round"/><path d="M66 66 L124 6" stroke="#141414" stroke-width="7"/></svg>`;
+    h += A('left:130px;top:1100px', TAG('بازسازیِ نمایشی', P.mu));
+    h += txt(ltr('MESHKANI.PRO'), 1150, 40, P.mu, `letter-spacing:5px;opacity:${qo(pr(u, .8, 1.2))}`);
+    return h; },
+};
+function endCard(u) { const P = TH(1), r = 34 + 40 * qo(pr(u, 0, .35)) + 6 * Math.sin(u * 5);
+  return A(`left:${540 - r}px;top:${700 - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:var(--acc)`) +
+    txt(ltr('MESHKANI.PRO'), 830, 92, P.fg, `letter-spacing:${(4 + 8 * (1 - qo(pr(u, .1, .6)))).toFixed(1)}px;${wipe(qo(pr(u, .1, .5)))}`) +
+    txt('هر روز، داغ‌ترین خبرِ هوشِ مصنوعی', 980, 54, P.mu, wipe(qo(pr(u, .35, .8)))) +
+    A(`left:0;right:0;top:1100px;text-align:center;transform:translateY(${((1 - qo(pr(u, .6, 1))) * 80).toFixed(0)}px);opacity:${cl(pr(u, .6, .8) * 3)}`, chip('فالو کن', 60, 'var(--acc)', '#fff')); }
+// cover background (?cover): the big ChatGPT account card with the padlock on it; the headline is set below by the cover tool
+function coverArt() {
+  return card(500, 560, 1.75, -8) + lock(500, 620, 1.2, 1) + A('left:120px;top:278px;transform:rotate(-8deg);z-index:7', chip('غیرفعال', 66, 'var(--acc)', '#fff')) +
+    [0, 1, 2].map(i => bubble(760 + i * 40, 330 + i * 90, 170, ['#10A37F', '#141414', '#5B5B5B'][i], 1, i % 2)).join(''); }
+
+// lyric line: the narration is the song; every word lands on its spoken moment and acts out its meaning
+function lyric(b, t, d) {
+  const el = $('lyr');
+  if (!b || t > b.L.end + .35 || t < b.a) { if (el._k) { el.innerHTML = ''; el._k = null; } return; }
+  let ci = 0; for (let q = 0; q < b.chunks.length; q++) if (t >= b.wt(b.chunks[q][0]) - .06) ci = q;
+  const ch = b.chunks[ci], P = TH(d), lat = w => /[A-Za-z]/.test(w);
+  const size = ch.length > 3 ? 84 : 100;
+  let h = `<div style="position:absolute;left:0;right:0;top:40px;text-align:center;white-space:nowrap;direction:rtl">`;
+  const grp = []; for (const q of ch) { const g = grp[grp.length - 1]; if (g && lat(b.words[q].w) && lat(b.words[g[g.length - 1]].w)) g.push(q); else grp.push([q]); }   // Latin runs stay left-to-right
+  for (const g of grp) { if (g.length > 1) { const k = qo(pr(t, b.wt(g[0]) - .06, b.wt(g[0]) + .2)), key = b.words[g[0]].k, tw = b.wt(g[g.length - 1]);
+      const deco = g.some(q => /Export/.test(b.words[q].w)) ? `<span style="position:absolute;left:0;bottom:-6px;height:12px;border-radius:6px;background:var(--acc);width:${(100 * qo(pr(t, tw + .1, tw + .45))).toFixed(0)}%"></span>` : '';
+      h += `<span dir="ltr" style="display:inline-block;margin:0 .16em;position:relative;font-size:${size}px;color:${key ? 'var(--acc)' : P.fg};opacity:${cl(k * 3).toFixed(3)};transform:translateY(${((1 - k) * 55).toFixed(1)}px)">${g.map(q => b.words[q].w).join(' ')}${deco}</span>`; continue; }
+    const q = g[0], w = {...b.words[q], w: b.words[q].w.replace(/[.]$/, '')}, tw = b.wt(q), k = qo(pr(t, tw - .06, tw + .2)), key = w.k;
+    let st = `display:inline-block;margin:0 .16em;position:relative;font-size:${size}px;color:${key ? 'var(--acc)' : P.fg};opacity:${cl(k * 3).toFixed(3)};`;
+    let deco = '';
+    if (/بسته|غیرفعال/.test(w.w)) st += `letter-spacing:${mix(40, 0, k).toFixed(1)}px;transform:scaleX(${mix(1.25, 1, k).toFixed(3)});`;        // closes shut
+    else if (key) st += `transform:scale(${mix(1.5, 1, k).toFixed(3)}) translateY(${((1 - k) * -30).toFixed(1)}px);`;                         // slams in
+    else st += `transform:translateY(${((1 - k) * 55).toFixed(1)}px);`;                                                                    // rises
+    if (/نیست/.test(w.w)) deco = `<span style="position:absolute;right:-6px;top:52%;height:12px;border-radius:6px;background:${P.fg};width:${(110 * qo(pr(t, tw + .15, tw + .4))).toFixed(0)}%"></span>`;
+    if (/تعلیق/.test(w.w)) deco = `<span style="position:absolute;right:-8px;top:18%;bottom:6%;border-radius:12px;background:#FFE14D;z-index:-1;width:${(112 * qo(pr(t, tw, tw + .35))).toFixed(0)}%"></span>`;
+    if (/نذار|نخر/.test(w.w)) deco = `<svg style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(${mix(2, 1, qo(pr(t, tw + .1, tw + .3))).toFixed(2)});opacity:${cl(pr(t, tw + .1, tw + .2) * 3)}" width="120" height="120" viewBox="0 0 120 120"><path d="M22 22 L98 98 M98 22 L22 98" stroke="${P.fg}" stroke-width="12" stroke-linecap="round" opacity=".85"/></svg>`;
+    if (/بک‌آپ|بگیر|Export|خریده/.test(w.w)) deco = `<span style="position:absolute;right:0;bottom:-6px;height:12px;border-radius:6px;background:var(--acc);width:${(100 * qo(pr(t, tw + .1, tw + .45))).toFixed(0)}%"></span>`;
+    h += `<span ${lat(w.w) ? 'dir="ltr" ' : ''}style="${st}">${w.w}${deco}</span>`; }
+  h += '</div>';
+  if (el._h !== h) { el._h = h; el.innerHTML = h; el._k = 1; }
+}
+
+// motion-matched sound cues (no whoosh on cuts): pop when chats land, a hit for the lock, ticks for list rows, typing for the caret, click for the cursor, notify for the email
+const SFX = {
+  hook: b => [[.5, 'tap', .3], [.9, 'tick', .28], [1.2, 'hit', .5], [1.45, 'tick', .3]],
+  news: b => [[b.a + .1, 'tap', .3], [W(b, 'گزارش') + .1, 'tick', .3], [W(b, 'اشتراکی') - .05, 'click', .3]],
+  why: b => [[b.a + .1, 'click', .3], [b.a + .5, 'tick', .25], [W(b, 'نیست') + .2, 'hit', .4]],
+  doc: b => [[b.a + .1, 'sweep_soft', .3], [W(b, 'تعلیقِ'), 'tick', .3], [W(b, 'گزارش') - .4, 'click', .25]],
+  export: b => [[W(b, 'controls') - .1, 'tap', .3], [W(b, 'Export') + .35, 'click', .38], [W(b, 'ایمیل') - .25, 'notify', .38]],
+  dont: b => [[W(b, 'نذار') + .1, 'hit', .4], [W(b, 'یک‌جا'), 'tick', .3], [W(b, 'نخر') + .1, 'hit', .4]],
+  share: b => [[W(b, 'بفرست') + .4, 'click', .35], [W(b, 'بفرست') + .55, 'sweep_soft', .3]],
+};
+window.ready = (async () => {
+  S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json(); END = TL.total;
+  const shown = t => t.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').trim().split(/\s+/);
+  for (const bt of S.beats) {
+    const L = TL.lines[bt.id]; if (!L) { ISSUES.push('no timing for ' + bt.id); continue; }
+    if (!SCN[(bt.scene || {}).type]) { ISSUES.push('no scene type for ' + bt.id); continue; }
+    let on = false; const words = shown(bt.text).map(w => { const st = w.startsWith('*') || w.startsWith('«*'); if (st) on = true; const k = on || /\*/.test(w); if (/\*[.…،؛!؟?»]*$/.test(w)) on = false; return {w: w.replace(/\*/g, ''), k}; });
+    const wt = j => { const i = Math.round(cl(j / Math.max(1, words.length - 1)) * (L.words.length - 1)); return (L.words[i] || [L.start])[0]; };
+    // lyric lines: at most 3 words, broken after punctuation
+    const chunks = []; let cur = [];
+    words.forEach((w, i) => { cur.push(i); if (cur.length >= 3 || /[،؛.:؟!]$/.test(w.w)) { chunks.push(cur); cur = []; } }); if (cur.length) chunks.push(cur);
+    B.push({bt, sc: bt.scene, L, words, wt, chunks});
+  }
+  B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start; });
+  await Promise.all(['chatgpt.png', 'openai.png'].map(f => new Promise(r => { const im = new Image(); im.onload = () => im.decode().then(r, r); im.onerror = () => { ISSUES.push('missing el/' + f); r(); }; im.src = U('el/' + f); })));
+  await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'اکانت ChatGPT')));
+  window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
+  window.SCENES = B.map(b => ({t0: b.a, t1: b.b, type: b.sc.type, bg: b.bt.id, sfx: SFX[b.sc.type](b).filter(x => x[0] >= b.a - .05 && x[0] < b.b + .3)}));
+  window.SCENES.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .15, 'tick', .3]]});
+  seek(0);
+})();
+function seek(t) {
+  if (!B.length) return;
+  const st = $('stage');
+  $('texr').setAttribute('transform', `translate(${-((t * 37) % 50).toFixed(0)} ${-((t * 23) % 50).toFixed(0)})`);
+  if (COVER) { st.innerHTML = `<div class="a" style="inset:0;background:#141414">${coverArt()}</div>`; $('lyr').innerHTML = ''; return; }
+  let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
+  const endOn = t >= TL.end_start, b = B[bi], a0 = endOn ? TL.end_start : b.a, b0 = endOn ? END : b.b, type = endOn ? 'end' : b.sc.type, d = DARK[type], P = TH(d);
+  // the camera never holds: a slow push per section, plus a short ease-out settle where it starts
+  $('cam').style.transform = `scale(${(1.02 + .045 * io(pr(t, a0, b0)) + .05 * (1 - qo(pr(t, a0, a0 + .35)))).toFixed(4)}) rotate(${(.4 * Math.sin(t * .6)).toFixed(3)}deg)`;
+  const inner = endOn ? endCard(t - a0) : SCN[type](b, t, t - b.a), u = t - a0;
+  // section change: the new ground wipes in from the right edge as a hard mask (no crossfade)
+  let h = `<div class="a" style="left:-80px;top:-80px;right:-80px;bottom:-80px;background:${P.bg}"></div>` + inner;
+  if (bi > 0 || endOn) { const prev = endOn ? B[B.length - 1] : B[bi - 1]; if (u < .28) { const pt = a0 - .002;
+    h = `<div class="a" style="inset:0">${`<div class="a" style="left:-80px;top:-80px;right:-80px;bottom:-80px;background:${TH(DARK[prev.sc.type]).bg}"></div>`}${SCN[prev.sc.type](prev, pt, pt - prev.a)}</div><div class="a" style="inset:0;${wipe(qo(u / .28))}">${h}</div>`; } }
+  if (st._h !== h) { st._h = h; st.innerHTML = h; }
+  $('tex').style.opacity = d ? .16 : .22; $('tex').style.mixBlendMode = d ? 'screen' : 'multiply';
+  lyric(endOn ? null : b, t, d);
+}
+window.seek = seek;
+</script>
+</body>
+</html>
