@@ -223,7 +223,7 @@ const SCN = {
 // Same prompt structure: one user's journey through WhatsApp's chat list; ONE through-line object (the green unread dot)
 // that changes role in every scene (Meta's badge → magnifier → pin → check → verified tick → send dot → end-card dot).
 const WA_DARK = {hook: 0, left: 1, cma: 1, muse: 0, interim: 1, share: 0, end: 1};
-const WA_REST = {hook: [980, 1372], left: [905, 760], cma: [880, 640], muse: [905, 885], interim: [540, 790], share: [150, 1240]};
+const WA_REST = {hook: [230, 1378], left: [905, 760], cma: [880, 640], muse: [905, 885], interim: [540, 790], share: [150, 1240]};
 const waHead = P => `<img src="${U('el/whatsapp.png')}" style="position:absolute;right:44px;top:30px;width:80px;height:80px">` + A('right:146px;top:30px;font-size:56px;color:' + P.fg, 'چت‌ها') + A('left:44px;top:46px', TAG(P.mu)) + A(`left:0;right:0;top:140px;height:4px;background:${P.line}`);
 const ava = (kind, P) => kind === 'chatgpt' ? `<img src="${U('el/chatgpt.png')}" style="width:100px;height:100px;border-radius:50%;background:#fff;display:block">`
   : kind === 'meta' ? `<div style="width:100px;height:100px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px ${P.line};position:relative"><img src="${U('el/meta.png')}" style="position:absolute;left:12px;top:40px;width:76px;height:15px"></div>`
@@ -248,10 +248,10 @@ const SCN_WA = {
     [0, 1, 2].forEach(i => rows += waRow(P, 160 + (i + 1) * 150 * Math.min(1.03, kin), '', '', '', {}));
     h += panel(P, 60, 560, 960, 640, waHead(P) + rows);
     const ch = (s, k, ok) => chipH(`${s} <span style="color:${ok ? 'var(--acc)' : '#FF4D4D'}">${ok ? '✓' : '✕'}</span>`, 56, ok ? P.fg : P.card, ok ? P.bg : P.fg, k, `margin:0 10px;${ok ? '' : `box-shadow:inset 0 0 0 5px ${P.fg}`}`);
-    h += A('left:20px;right:20px;top:1250px;text-align:center;direction:rtl', ch('حوزه‌ی اقتصادیِ اروپا', sp(t, tE, .45), 1) + ch('ترکیه', sp(t, tT, .45), 1));
-    h += A('left:20px;right:20px;top:1375px;text-align:center;direction:rtl', ch(`ایران ${ltr('+98')} و بیشترِ کشورها`, sp(t, tI, .45), 0));
+    h += A('left:20px;right:20px;top:1225px;text-align:center;direction:rtl', ch('حوزه‌ی اقتصادیِ اروپا', sp(t, tE, .45), 1) + ch('ترکیه', sp(t, tT, .45), 1));
+    h += A('left:20px;right:20px;top:1340px;text-align:center;direction:rtl', ch(`ایران ${ltr('+98')} و بیشترِ کشورها`, sp(t, tI, .45), 0));
     const kd = pr(u, .05, .5), land = io(pr(t, tI, tI + .45));   // the dot falls onto the gap first, then hops onto the +98 chip
-    h += dot(mix(200, 980, land), mix(mix(-80, 790, Math.min(1, kd * kd)), 1372, land) - 90 * Math.sin(Math.PI * land), 28);
+    h += dot(mix(200, 230, land), mix(mix(-80, 790, Math.min(1, kd * kd)), 1378, land) - 90 * Math.sin(Math.PI * land), 28);
     return h; },
   // 2 — left: per OpenAI, the ChatGPT row is struck and slides out of WhatsApp in January after a rules change
   left(b, t, u) { const P = TH(1); let h = '';
@@ -280,7 +280,7 @@ const SCN_WA = {
       h += A(`left:${110 + i * 300}px;top:1010px;width:260px;height:300px;border-radius:44px;background:${P.card};transform:scale(${cl(k, 0, 1.06).toFixed(3)});opacity:${cl(k * 4)}`,
         A('left:80px;top:46px;width:100px;height:100px;border-radius:50%;background:' + P.grid) + A('left:0;right:0;top:170px;text-align:center', `<span class="w6" style="font-size:38px;color:${P.mu}">دستیارِ رقیب</span>`) +
         A(`left:180px;top:-20px;transform:scale(${cl(kl, 0, 1.1).toFixed(3)})`, `<svg width="80" height="86" viewBox="0 0 60 64"><rect x="6" y="28" width="48" height="34" rx="9" fill="${P.fg}"/><path d="M16 28 V20 a14 14 0 0 1 28 0 V28" fill="none" stroke="${P.fg}" stroke-width="8"/></svg>`)); });
-    const tN = Math.min(W(b, 'حکمی') - .25, b.a + 3.4), kt = sp(t, tN, .45); h += A(`left:0;right:0;top:1370px;text-align:center;transform:rotate(-3deg);opacity:${cl(kt * 4)}`, chipH(acc('هنوز حکمی نیست'), 62, P.fg, P.bg, kt));
+    const tN = Math.min(W(b, 'حکمی') - .25, b.a + 3.4), kt = sp(t, tN, .45); h += A(`left:0;right:0;top:1320px;text-align:center;transform:rotate(-3deg);opacity:${cl(kt * 4)}`, chipH(acc('هنوز حکمی نیست'), 62, P.fg, P.bg, kt));
     return h; },
   // 3 — muse: per the regulator, Meta's own agent is pinned right inside the chat list; rival rows are greyed and locked; the dot is the pin
   muse(b, t, u) { const P = TH(0); let h = '';
@@ -332,7 +332,7 @@ function coverArtWA() { const P = TH(0);
     A('left:50px;top:300px;width:980px;height:540px;border-radius:80px;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.45)',
       A(`left:50px;right:50px;top:90px;height:220px;border-radius:50px;box-shadow:inset 0 0 0 8px #CFCAC1;`, A('right:250px;top:50px;font-size:110px;color:#15131A;opacity:.85', ltr('ChatGPT'))) +
       [0].map(i => A(`left:50px;right:50px;top:${370 + i * 140}px;height:110px`, A('right:20px;top:5px;width:100px;height:100px;border-radius:50%;background:#E4E0D9') + A('right:150px;top:20px;width:360px;height:28px;border-radius:14px;background:#D8D3CA') + A('right:150px;top:66px;width:520px;height:22px;border-radius:11px;background:#E7E2DA'))).join('') +
-      A('left:170px;top:440px', TAG(P.mu))) +
+      A('left:60px;top:28px', TAG(P.mu))) +
     dot(860, 500, 120, `<div style="position:absolute;left:0;right:0;top:36px;text-align:center;font-size:160px;line-height:1;color:#0B2414">؟</div>`, 'box-shadow:0 0 0 16px #fff');
 }
 const SFX_WA = {
