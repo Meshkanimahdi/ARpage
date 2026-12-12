@@ -393,7 +393,13 @@ function seek(t) {
   let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
   const endOn = t >= TL.end_start, b = B[bi], a0 = endOn ? TL.end_start : b.a, b0 = endOn ? END : b.b, type = endOn ? 'end' : b.sc.type, d = DARK[type];
   // screen-studio camera: every scene pushes 1.0 → 1.04, with a short exponential kick where it starts
-  $('cam').style.transform = `scale(${(1 + .04 * io(pr(t, a0, b0)) + .03 * Math.exp(-9 * (t - a0))).toFixed(4)})`;
+  // set wa: hard re-framing cuts inside long scenes (every ~3 s the camera snaps between two framings; the hook keeps its first 2.4 s)
+  let zs = 1, zo = '540px 900px', zt = a0;
+  if (S.set === 'wa') { const dur = b0 - a0, k = Math.max(1, Math.round(dur / 2.4)), uu = t - a0, si = Math.min(k - 1, Math.floor(uu / (dur / k)));
+    if (si % 2 === 1 && !(type === 'hook' && uu < 2.4)) { zs = 1.16; zo = ['540px 640px', '540px 1150px'][(bi + si) % 2]; }
+    zt = a0 + si * dur / k; }
+  $('cam').style.transformOrigin = zo;
+  $('cam').style.transform = `scale(${(zs * (1 + .04 * io(pr(t, a0, b0))) + .03 * Math.exp(-9 * (t - zt))).toFixed(4)})`;
   let h; const cur = endOn ? endCard(t - a0, t) : SCN[type](b, t, t - b.a), prev = endOn ? B[B.length - 1] : B[bi - 1], u = t - a0;
   if (prev && u < .42) { const pt = a0 - .002, R = REST[prev.sc.type]; h = wrap(SCN[prev.sc.type](prev, pt, pt - prev.a), DARK[prev.sc.type], pt) + wrap(cur, d, t, [R[0], R[1], 30 + 2300 * ex(pr(u, 0, .42) * .8) * pr(u, 0, .42)]); }
   else h = wrap(cur, d, t);
