@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro — high-end minimal image film (prompt 218)</title>
+<!-- Skill motion-graphy-2026, prompt 218 "UGC ad generator promo" (UI), built as its own engine (REEL-096, 2026-12-11/12), the first
+     visual_mode "image" engine (RUNBOOK §00.25). Structure kept from the prompt: high-end minimal, one idea per shot, lots of empty
+     space, one accent colour, one clean sans with tight tracking; masked type reveals; one smooth camera language (every shot moves:
+     push, pull, arc or pan, never still); hard match cuts on the beat; big stats on push cuts; a short word ticker; ends on the
+     handle. "Real footage only" is served by this reel's own generated studio renders (Seedream frames cut into 9:16 panels).
+     Banned by the prompt and not used: shockwave rings, particle bursts, RGB split, camera shake, lens flares, neon glows, grid
+     floors, flashing backgrounds, bouncy easing (expo/quint ease-outs only). No full stops in on-screen text.
+     Data: story.json beats[{id, text, scene{type}}]; shots per type below; el/h1..h4.jpg (board4 panels), el/p01..p12.jpg (board
+     panels), el/openai.png. Kinetic words: the spoken words in the upper third, 1–3 per line, key word on an accent pill.
+     ?cover draws the cover background (panel h2). Pure seek(t). -->
+<style>
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-600-normal.woff2); }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --acc: #2F80FF; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #111; }
+  #root { position: absolute; inset: 0; overflow: hidden; font-family: V; font-weight: 900; }
+  .a { position: absolute; }
+  .c { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; line-height: 1.2; }
+  #shot, #over, #words { position: absolute; inset: 0; }
+  #words { z-index: 8; } #over { z-index: 6; }
+</style>
+</head>
+<body>
+<div id="root"><div id="shot"></div><div id="over"></div><div id="words"></div></div>
+<script>
+const Q = new URLSearchParams(location.search), COVER = location.search.includes('cover'), DIR = Q.get('dir') || '/work/story/';
+const U = s => s.startsWith('/') ? s : DIR + s, $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, pr = (t, a, b) => cl((t - a) / (b - a));
+const qo = k => 1 - Math.pow(1 - cl(k), 5), io = k => { k = cl(k); return k < .5 ? 16 * k ** 5 : 1 - Math.pow(-2 * k + 2, 5) / 2; };
+const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace(/\./g, '٫');
+const ISSUES = [];
+let S, TL, B = [], END = 40;
+// shots per scene type (each one a generated panel that shows what the voice says) and its camera move
+const SHOTS = {hook: ['h1', 'p01', 'h2'], power: ['p02', 'p03'], drop: ['h3', 'p05'], avg: ['p06', 'p07', 'p08'], limits: ['p10', 'p09'], share: ['h4', 'p11', 'p12']};
+const MOVES = ['push', 'arc', 'pull', 'panL', 'push', 'panR'];
+const A = (css, inner = '') => `<div class="a" style="${css}">${inner}</div>`;
+const chip = (s, size, bg, fg, extra = '') => `<span style="display:inline-block;padding:${size * .16}px ${size * .5}px ${size * .3}px;border-radius:${size * .45}px;background:${bg};color:${fg};font-size:${size}px;white-space:nowrap;${extra}">${s}</span>`;
+const ltr = s => `<span dir="ltr" style="display:inline-block">${s}</span>`;
+const W = (b, s) => { const i = b.words.findIndex(w => w.w.includes(s)); return b.wt(i < 0 ? 0 : i); };
+
+function shotHTML(id, u, dur, mv) {
+  const k = cl(u / Math.max(dur, .5)), e = io(k);
+  let sc = 1.06, x = 0, y = 0, r = 0;
+  if (mv === 'push') sc = mix(1.0, 1.2, e);
+  else if (mv === 'pull') sc = mix(1.18, 1.05, e);
+  else if (mv === 'arc') { sc = mix(1.08, 1.14, e); r = mix(-1.4, 1.2, e); x = mix(-30, 30, e); }
+  else if (mv === 'panL') { sc = 1.14; x = mix(50, -50, e); }
+  else if (mv === 'panR') { sc = 1.14; x = mix(-50, 50, e); }
+  return `<img src="${U('el/' + id + '.jpg')}" style="position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(4)}) rotate(${r.toFixed(2)}deg);transform-origin:50% 55%">` +
+    // readable top band for the kinetic words (gradient, laid in code) + the generated-image tag
+    A('left:0;right:0;top:0;height:760px;background:linear-gradient(rgba(10,12,16,.72),rgba(10,12,16,0))') +
+    A('left:0;right:0;bottom:0;height:900px;background:linear-gradient(rgba(10,12,16,0),rgba(10,12,16,.78))') +
+    A('left:40px;bottom:60px', chip('تصویرِ ساخته‌شده با AI', 30, 'rgba(0,0,0,.45)', '#fff', 'font-weight:600'));
+}
+// the overlay layer of each scene (stats, chips, bars); u = time inside the beat
+const OVER = {
+  hook(b, t, u) { const hl = (S.headline || '').split('|').map(l => l.trim().replace(/\*([^*]+)\*/g, '<span style="color:#8FC1FF">$1</span>'));
+    let h = '';
+    const tHead = 2.3;   // full headline from frame 0, then the kinetic words take over
+    if (t < tHead) h += A(`left:30px;right:30px;top:110px;text-align:center;color:#fff;line-height:1.2;opacity:${(1 - pr(t, tHead - .25, tHead)).toFixed(2)}`, hl.map((l, i) => `<div style="font-size:${i ? 104 : 76}px">${i ? `<span style="padding:0 20px 8px;border-radius:24px;background:var(--acc)">${l.replace(/<[^>]+>/g, '')}</span>` : l}</div>`).join(''));
+    const tc = Math.min(1.2, W(b, 'OpenAI') - .1), kc = qo(pr(t, tc, tc + .25));
+    if (kc > 0) h += A(`left:0;right:0;top:1250px;text-align:center;transform:scale(${mix(1.4, 1, kc).toFixed(3)});opacity:${cl(kc * 3).toFixed(2)}`, chip(`عددِ خودِ <img src="${U('el/openai.png')}" style="height:46px;vertical-align:-6px;filter:invert(1)">`, 60, 'var(--acc)', '#fff'));
+    return h; },
+  power(b, t, u) { const tn = W(b, 'سی‌وسه') - .1, k = qo(pr(t, tn, tn + .8));
+    return A(`left:0;right:0;top:1180px;text-align:center;color:#fff;opacity:${cl(pr(t, tn - .1, tn + .1) * 3).toFixed(2)}`, `<div style="font-size:220px;line-height:1;letter-spacing:-4px">${fa((0.33 * k).toFixed(2))}</div><div style="font-size:64px">وات‌ساعت برق، یه سؤالِ معمولی</div>`) +
+      A(`left:0;right:0;top:1560px;text-align:center;opacity:${qo(pr(u, .2, .6)).toFixed(2)}`, chip(`<img src="${U('el/openai.png')}" style="height:40px;vertical-align:-6px">  ۱۸ آذر`, 46, '#fff', '#111')); },
+  drop(b, t, u) { const k = qo(pr(u, .3, 1.1)), tick = qo(pr(t, W(b, 'هزارم') - .1, W(b, 'هزارم') + .35));
+    return A(`left:90px;right:90px;top:1300px;height:26px;border-radius:13px;background:rgba(255,255,255,.25)`, A(`left:0;top:0;height:26px;border-radius:13px;background:#fff;width:${(100 * k).toFixed(1)}%`)) +
+      A(`left:90px;right:90px;top:1350px;color:#fff;font-size:44px;display:flex;justify-content:space-between;opacity:${k.toFixed(2)}`, `<span>۱ قطره ≈ ۰٫۰۵ میلی‌لیتر</span><span>۰</span>`) +
+      A(`left:${(90 + 900 * (.002 / .05) - 6).toFixed(0)}px;top:1270px;width:12px;height:86px;border-radius:6px;background:var(--acc);opacity:${tick.toFixed(2)}`) +
+      A(`left:0;right:0;top:1440px;text-align:center;opacity:${tick.toFixed(2)};transform:translateY(${((1 - tick) * 40).toFixed(0)}px)`, chip('حدودِ ۰٫۰۰۲ میلی‌لیتر آبِ دیتاسنتر', 54, 'var(--acc)', '#fff')); },
+  avg(b, t, u) { const tm = W(b, 'میانگین') - .1, k1 = qo(pr(u, .2, .9)), k2 = qo(pr(t, tm, tm + .9));
+    const bar = (x, lab, med, avg, unit, r) => A(`left:${x}px;top:1080px;width:400px;height:560px`,
+      A(`left:30px;bottom:110px;width:140px;border-radius:12px 12px 4px 4px;background:rgba(255,255,255,.9);height:${(Math.max(6, 390 * r) * k1).toFixed(0)}px`) +
+      A(`left:230px;bottom:110px;width:140px;border-radius:20px 20px 6px 6px;background:var(--acc);height:${(390 * k2).toFixed(0)}px`) +
+      A(`left:10px;width:180px;bottom:${(110 + Math.max(6, 390 * r) + 14).toFixed(0)}px;text-align:center;color:#fff;font-size:44px;opacity:${k1.toFixed(2)}`, med) +
+      A(`left:200px;width:200px;bottom:${(110 + 390 * k2 + 14).toFixed(0)}px;text-align:center;color:#fff;font-size:52px;opacity:${k2.toFixed(2)}`, avg) +
+      A('left:0;right:0;bottom:30px;text-align:center;color:#fff;font-size:44px', lab + ` <span style="font-size:34px;color:#cfd8e3">${unit}</span>`));
+    return bar(580, 'برق', '۰٫۳۳', '۲٫۹', 'وات‌ساعت', .33 / 2.9) + bar(100, 'آب', '۰٫۰۰۲', 'حدودِ ۱', 'میلی‌لیتر', .002 / .97) +
+      A(`left:0;right:0;top:1670px;text-align:center;color:#fff;font-size:40px;opacity:${k2.toFixed(2)}`, '<span style="display:inline-block;width:34px;height:34px;border-radius:8px;background:#fff;vertical-align:middle"></span> سؤالِ معمولی (میانه)     <span style="display:inline-block;width:34px;height:34px;border-radius:8px;background:var(--acc);vertical-align:middle"></span> میانگین'); },
+  limits(b, t, u) { const t1 = W(b, 'آموزشِ') - .1, t2 = W(b, 'نیروگاه') - .15, k1 = qo(pr(t, t1, t1 + .35)), k2 = qo(pr(t, t2, t2 + .35));
+    return A(`left:0;right:0;top:1250px;text-align:center;transform:scale(${mix(1.6, 1, k1).toFixed(3)}) rotate(-3deg);opacity:${cl(k1 * 3).toFixed(2)}`, chip('آموزشِ مدل: حساب نشده', 62, '#fff', '#111', 'box-shadow:inset 0 0 0 8px #E5484D')) +
+      A(`left:0;right:0;top:1440px;text-align:center;transform:translateX(${((1 - k2) * -300).toFixed(0)}px);opacity:${cl(k2 * 3).toFixed(2)}`, chip('آبِ نیروگاه: جدا حساب شده', 58, 'var(--acc)', '#fff')); },
+  share(b, t, u) { const ts = W(b, 'بفرست') - .1, k = qo(pr(t, ts, ts + .3)), press = t > ts + .4 ? Math.exp(-8 * (t - ts - .4)) : 0;
+    return A(`left:0;right:0;top:1350px;text-align:center;transform:scale(${(cl(k, 0, 1) * (1 - .1 * press)).toFixed(3)});opacity:${cl(k * 3).toFixed(2)}`, chip('↗ بفرست برای اونی که عددِ قدیمی رو فرستاد', 50, 'var(--acc)', '#fff')) +
+      A(`left:0;right:0;top:1520px;text-align:center;color:#fff;font-size:40px;letter-spacing:5px;opacity:${qo(pr(u, .4, .9)).toFixed(2)}`, ltr('MESHKANI.PRO')); },
+};
+// kinetic words: 1–3 spoken words per line in the upper third, landing on their times; the key word sits on an accent pill
+function words(b, t) {
+  const el = $('words');
+  if (!b || t > b.L.end + .3) { if (el._h) { el.innerHTML = ''; el._h = ''; } return; }
+  let ci = 0; for (let q = 0; q < b.chunks.length; q++) if (t >= b.wt(b.chunks[q][0]) - .06) ci = q;
+  const lat = w => /[A-Za-z]/.test(w), top = b.sc.type === 'hook' && t < 2.3 ? 470 : 300;
+  const totalLen = b.chunks[ci].map(q => b.words[q].w.length).reduce((x, y) => x + y + 1, 0), fs = totalLen > 18 ? 80 : totalLen > 13 ? 92 : 112;
+  let h = `<div class="a" style="left:40px;right:40px;top:${top}px;text-align:center;direction:rtl;line-height:1.35">`;
+  const grp = []; for (const q of b.chunks[ci]) { const g = grp[grp.length - 1]; if (g && lat(b.words[q].w) && lat(b.words[g[g.length - 1]].w)) g.push(q); else grp.push([q]); }
+  for (const g of grp) { const tw = b.wt(g[0]), k = qo(pr(t, tw - .05, tw + .22)), key = g.some(q => b.words[q].k), txt = g.map(q => b.words[q].w.replace(/[.،؛]$/, '')).join(' ');
+    const st = `display:inline-block;margin:0 .14em;font-size:${fs}px;letter-spacing:-1px;color:#fff;clip-path:inset(-20% 0 ${((1 - k) * 100).toFixed(1)}% 0);transform:translateY(${((1 - k) * 60).toFixed(1)}px);`;
+    h += key ? `<span ${grp.length && lat(txt) ? 'dir="ltr" ' : ''}style="${st}padding:0 22px 10px;border-radius:26px;background:var(--acc)">${txt}</span>` : `<span ${lat(txt) ? 'dir="ltr" ' : ''}style="${st}text-shadow:0 4px 30px rgba(0,0,0,.45)">${txt}</span>`; }
+  h += '</div>'; if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
+function endCard(u) {
+  return shotHTML('h2', u, 3, 'pull') + A('inset:0;background:rgba(10,12,16,.55)') +
+    A(`left:0;right:0;top:760px;text-align:center;color:#fff;font-size:96px;letter-spacing:3px;opacity:${qo(pr(u, .1, .5)).toFixed(2)};transform:scale(${mix(.9, 1, qo(pr(u, .1, .5))).toFixed(3)})`, ltr('MESHKANI.PRO')) +
+    A(`left:0;right:0;top:900px;text-align:center;color:#ddd;font-size:52px;opacity:${qo(pr(u, .4, .8)).toFixed(2)}`, 'هر روز، داغ‌ترین خبرِ هوشِ مصنوعی') +
+    A(`left:0;right:0;top:1030px;text-align:center;opacity:${qo(pr(u, .7, 1)).toFixed(2)}`, chip('فالو کن', 60, 'var(--acc)', '#fff'));
+}
+const SFX = {
+  hook: b => [[.1, 'riser', .2], [W(b, 'OpenAI'), 'hit', .4]],
+  power: b => [[b.a + .1, 'click', .3], [W(b, 'سی‌وسه'), 'counter_tick', .3]],
+  drop: b => [[b.a + .1, 'tap', .3], [W(b, 'قطره'), 'click', .3]],
+  avg: b => [[b.a + .1, 'tap', .28], [W(b, 'میانگین'), 'counter_tick', .3]],
+  limits: b => [[W(b, 'آموزشِ'), 'hit', .4], [W(b, 'نیروگاه'), 'tap', .3]],
+  share: b => [[W(b, 'بفرست') + .4, 'click', .35], [W(b, 'بفرست') + .5, 'notify', .3]],
+};
+window.ready = (async () => {
+  S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json(); END = TL.total;
+  const shown = t => t.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').trim().split(/\s+/);
+  for (const bt of S.beats) {
+    const L = TL.lines[bt.id]; if (!L) { ISSUES.push('no timing for ' + bt.id); continue; }
+    if (!SHOTS[(bt.scene || {}).type]) { ISSUES.push('no scene type for ' + bt.id); continue; }
+    let on = false; const words = shown(bt.text).map(w => { const st = w.startsWith('*') || w.startsWith('«*'); if (st) on = true; const k = on || /\*/.test(w); if (/\*[.…،؛!؟?»]*$/.test(w)) on = false; return {w: w.replace(/\*/g, ''), k}; });
+    const wt = j => { const i = Math.round(cl(j / Math.max(1, words.length - 1)) * (L.words.length - 1)); return (L.words[i] || [L.start])[0]; };
+    const chunks = []; let cur = [];
+    words.forEach((w, i) => { cur.push(i); const nx = words[i + 1], hold = cur.length === 3 && nx && /[،؛.:؟!]$/.test(nx.w); if ((cur.length >= 3 && !hold) || /[،؛.:؟!]$/.test(w.w)) { chunks.push(cur); cur = []; } }); if (cur.length) chunks.push(cur);
+    B.push({bt, sc: bt.scene, L, words, wt, chunks});
+  }
+  B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start;
+    const ids = SHOTS[b.sc.type], n = ids.length, d = (b.b - b.a) / n; b.shots = ids.map((id, j) => ({id, a: b.a + j * d, b: b.a + (j + 1) * d, mv: MOVES[(i + j) % MOVES.length]})); });
+  const imgs = [...new Set(Object.values(SHOTS).flat())].map(f => 'el/' + f + '.jpg').concat(['el/openai.png']);
+  await Promise.all(imgs.map(f => new Promise(r => { const im = new Image(); im.onload = () => im.decode().then(r, r); im.onerror = () => { ISSUES.push('missing ' + f); r(); }; im.src = U(f); })));
+  await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'شایعه OpenAI')));
+  window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
+  const sc = [];
+  for (const b of B) { const cues = SFX[b.sc.type](b); b.shots.forEach((s, j) => sc.push({t0: +s.a.toFixed(2), t1: +s.b.toFixed(2), type: b.sc.type, bg: b.bt.id + '.' + j, sfx: cues.filter(c => c[0] >= s.a - .05 && c[0] < s.b).map(c => [+c[0].toFixed(2), c[1], c[2]])})); }
+  sc.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .1, 'tap', .3]]});
+  window.SCENES = sc;
+  seek(0);
+})();
+function seek(t) {
+  if (!B.length) return;
+  if (COVER) { $('shot').innerHTML = `<div class="a" style="inset:0;background:#E8E1D6"></div><img src="${U('el/h2.jpg')}" style="position:absolute;left:0;top:520px;width:1080px;height:1920px;object-fit:cover;-webkit-mask-image:linear-gradient(transparent 0,#000 160px)">`; $('over').innerHTML = ''; $('words').innerHTML = ''; return; }
+  let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
+  const endOn = t >= TL.end_start, b = B[bi];
+  let sh, ov = '';
+  if (endOn) sh = endCard(t - TL.end_start);
+  else { let s = b.shots[0]; for (const q of b.shots) if (t >= q.a) s = q;
+    sh = shotHTML(s.id, t - s.a, s.b - s.a, s.mv);
+    // the first 0.18 s of a new shot: the previous shot is wiped away by a hard mask from the right (match cut, no crossfade)
+    const all = B.flatMap(x => x.shots), si = all.indexOf(s);
+    if (si > 0 && t - s.a < .18) { const p = all[si - 1]; sh = `<div class="a" style="inset:0">${shotHTML(p.id, p.b - p.a, p.b - p.a, p.mv)}</div><div class="a" style="inset:0;clip-path:inset(0 0 0 ${((1 - qo((t - s.a) / .18)) * 100).toFixed(1)}%)">${sh}</div>`; }
+    ov = OVER[b.sc.type](b, t, t - b.a); }
+  if ($('shot')._h !== sh) { $('shot')._h = sh; $('shot').innerHTML = sh; }
+  if ($('over')._h !== ov) { $('over')._h = ov; $('over').innerHTML = ov; }
+  words(endOn ? null : b, t);
+}
+window.seek = seek;
+</script>
+</body>
+</html>
