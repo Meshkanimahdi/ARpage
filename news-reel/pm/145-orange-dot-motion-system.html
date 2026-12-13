@@ -333,7 +333,7 @@ function sceneVN(b, t, s, A) {
     }
     case 'vn_upload': {   // rebuilt chat input (official ChatGPT mark); «صدا» and «ویدیو» file chips fly in; the dot is the send button; an answer bubble types
       r += ground(1);
-      r += chip(300, 200, 'به گفته‌ی OpenAI · ۱۱ دسامبر', '#fff', '#111', 52, sp(pr(t, A, A + .4)));
+      r += chip(300, 200, '۱۱ دسامبر · به گفته‌ی <bdi>OpenAI</bdi>', '#fff', '#111', 52, sp(pr(t, A, A + .4)));
       r += `<div style="position:absolute;left:80px;top:1230px;width:920px;height:120px;border-radius:60px;background:#2A2A2A"></div>` + mark('chatgpt.png', 150, 1290, 84, pr(t, A, A + .4));
       const k1 = pr(t, W(0) - .1, W(0) + .5), k2 = pr(t, W(2) - .1, W(2) + .5);
       const fch = (txt, k, x0) => { const e = io(cl(k)); return chip(mix(x0, 260 + (x0 > 500 ? 260 : 0), e), mix(560, 1255, e), txt, 'var(--acc)', '#fff', 56, sp(cl(k * 2)) * (1 - .3 * e)); };
@@ -371,7 +371,7 @@ function sceneVN(b, t, s, A) {
       r += chip(390, 190, 'پیشنهادِ ما', 'var(--acc)', '#fff', 60, sp(pr(t, A, A + .4)));
       r += `<div style="position:absolute;left:110px;top:400px;width:860px;height:520px;border-radius:48px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.1)">
         <div style="position:absolute;right:56px;top:46px;font:900 50px V;color:#111">خلاصه‌ی ویس</div>
-        <div style="position:absolute;right:56px;top:150px;font:600 48px/1.6 V;color:#444;text-align:right">قرار با <b style="color:#111">«علی»</b> ساعتِ <b style="color:#111">«۱۸»</b><br>مبلغ: <b style="color:#111">«۱۲۰»</b> هزار</div></div>`;
+        <div style="position:absolute;right:56px;top:150px;font:600 48px/1.6 V;color:#444;text-align:right">قرار با <b style="color:#111">«علی»</b> ساعتِ <b style="color:#111">«۱۸»</b><br>اتاقِ <b style="color:#111">«۱۲۰»</b></div></div>`;
       const t1 = W(0), t2 = W(1), mx = t < t2 - .1 ? mix(300, 640, ex(pr(t, t1 - .2, t1 + .3))) : mix(640, 460, ex(pr(t, t2 - .2, t2 + .3))), my = t < t2 - .1 ? mix(760, 595, ex(pr(t, t1 - .2, t1 + .3))) : mix(595, 680, ex(pr(t, t2 - .2, t2 + .3)));
       if (t > t1 - .2) r += svg(`<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="70" fill="none" stroke="var(--acc)" stroke-width="12"/><line x1="${(mx + 50).toFixed(1)}" y1="${(my + 50).toFixed(1)}" x2="${(mx + 110).toFixed(1)}" y2="${(my + 110).toFixed(1)}" stroke="var(--acc)" stroke-width="16" stroke-linecap="round"/>`);
       r += T('اسم و عدد رو با خودِ ویس *چک کن*', 990, 66, 'var(--ink)', pr(t, W(2) - .1, W(2) + .4));
