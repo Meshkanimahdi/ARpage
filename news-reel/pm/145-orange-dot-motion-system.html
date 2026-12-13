@@ -12,6 +12,7 @@
      no dead time. Banned (from the prompt): stock footage, gradients, glows, particle bursts, random transitions,
      motion not connected to an element already on screen.
      Page: 1080x1920 (9:16 instead of 16:9), Persian narration (eleven_v4) with a word-by-word caption, music bed.
+     Set vn (REEL-098, voice notes → ChatGPT): scene types vn_hook, vn_upload, vn_plans, vn_3x, vn_tip, vn_ask; story.ask_lines; ?cover draws vnCover().
      Data: story.json beats[{id, text, scene{type: od_*, words, extra_hits}}], hook_lines, end_steps, end_text, end_sub.
      Pure seek(t): every style is computed from t; the dot uses one closed-form spring. -->
 <style>
@@ -100,6 +101,7 @@ window.ready = (async () => {
 
 function seek(t) {
   if (!B.length) return;
+  if (location.search.includes('cover')) { const st = $('stage'); st.innerHTML = vnCover(); $('sub').innerHTML = ''; return; }
   let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
   const endOn = t >= TL.end_start, b = B[bi];
   let sc = (window.SCENES || [])[0] || {t0: 0, t1: 1}; (window.SCENES || []).forEach(s => { if (t >= s.t0) sc = s; });
@@ -297,9 +299,109 @@ function odEnd(u) {
     `<div class="t" dir="ltr" style="top:1220px;font-size:42px;font-weight:600;letter-spacing:4px;color:#aaa;opacity:${pr(u, .7, 1)}">${(S.handle || '').replace('@', '').toUpperCase()}</div>` +
     dotEl(mix(540, 860, kr), mix(1400, 905, kr), DOT);
 }
+// ===== set vn (REEL-098, 2026-12-13): long voice note → ChatGPT listens (GPT-6.3 Astra audio/video understanding) =====
+// The orange dot carries through: play button → send button → plan ticks → «×۳» seed → magnifier → halftone field → end card.
+Object.assign(ANCH, {vn_hook: [[250, 645], [900, 1290]], vn_upload: [[900, 1290], [900, 1290]], vn_plans: [[140, 640], [140, 1150]], vn_3x: [[540, 900], [540, 900]],
+  vn_tip: [[300, 760], [760, 1240]], vn_ask: [[540, 1500], [540, 1500]]});
+const wave = (x, y, w, h, n, t, col, ph = 0, amp = 1) => { let r = ''; for (let i = 0; i < n; i++) { const v = (.35 + .65 * Math.abs(Math.sin(i * 1.7 + ph) * Math.cos(i * .53))) * amp; const bh = Math.max(6, h * v * (1 + .12 * Math.sin(t * 6 + i))); r += `<rect x="${(x + i * w / n).toFixed(1)}" y="${(y + (h - bh) / 2).toFixed(1)}" width="${(w / n * .55).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${col}"/>`; } return r; };
+// one rebuilt voice-note bubble (generic messenger, no logo): duration, waveform, the play spot on the left
+const vbubble = (x, y, w, t, dur, k = 1, collapse = 0) => { const e = back(cl(k)); if (e <= .01) return '';
+  return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:170px;border-radius:44px 44px 44px 12px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.12);transform:scale(${e.toFixed(3)});transform-origin:0 100%;direction:ltr">
+    <svg width="${w}" height="170" style="position:absolute;left:0;top:0">${wave(150, 45, w - 200, 80, 40, t, '#B9B4AA', x * .01, 1 - collapse)}</svg>
+    ${dur ? `<div style="position:absolute;right:36px;top:58px;font:900 46px V;color:#888">${fa(dur)}</div>` : ''}</div>`; };
+const tag = (dark, k) => label(dark, k);
+function sceneVN(b, t, s, A) {
+  if (!/^vn_/.test(s.type || '')) return null;
+  const w = (s.words || []).map(j => b.wt(j)), W = i => w[i] !== undefined ? w[i] : A + .6 + i * .9, u = t - A, D = hop(b, t, A);
+  let r = '';
+  switch (s.type) {
+    case 'vn_hook': {   // frame 0: title + two long voice notes; the dot is the play button; the first note drops into the input and collapses into a 3-line summary
+      r += ground(0);
+      r += (S.hook_lines || []).map((ln, i) => T(ln, 150 + i * 112, 90, 'var(--ink)', 1)).join('');
+      r += vbubble(110, 780, 820, t, '', sp(pr(t, .1, .5)));
+      const tD = Math.min(W(0), A + 1.1), drop = io(pr(t, tD, tD + .55)), col = pr(t, tD + .3, tD + .9);
+      if (drop < 1) r += `<div style="position:absolute;left:0;top:${(mix(0, 600, drop)).toFixed(1)}px;width:1080px;height:400px;opacity:${(1 - drop * .2).toFixed(2)}">${vbubble(110, 560, 860, t, '', 1, col)}</div>`;
+      // the input bar the note drops into
+      r += `<div style="position:absolute;left:80px;top:1230px;width:920px;height:120px;border-radius:60px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.1)"><div style="position:absolute;right:60px;top:30px;font:600 46px V;color:#999">بپرس…</div></div>`;
+      // the summary card rising out of the collapse
+      const ks = sp(pr(t, tD + .6, tD + 1.1));
+      if (ks > 0) r += `<div style="position:absolute;left:110px;top:${(560 + (1 - ks) * 120).toFixed(0)}px;width:860px;height:300px;border-radius:44px;background:#111;opacity:${cl(ks * 3).toFixed(2)}">` + [0, 1, 2].map(i => `<div style="position:absolute;right:50px;top:${50 + i * 80}px;height:30px;border-radius:15px;background:${i ? '#555' : 'var(--acc)'};width:${(560 - i * 120) * ex(pr(t, tD + .8 + i * .15, tD + 1.2 + i * .15))}px"></div>`).join('') + `<div style="position:absolute;left:46px;top:40px;font:900 44px V;color:#fff">خلاصه</div></div>`;
+      const px = drop < .05 ? 250 : mix(250, 900, ex(pr(t, tD + .4, tD + .9))), py = drop < .05 ? 645 : mix(645 + 600 * drop, 1290, ex(pr(t, tD + .4, tD + .9)));
+      r += dotEl(px, py, DOT * (1 + .18 * Math.abs(Math.sin(t * 5)) * (drop < .05 ? 1 : 0)));
+      if (u < tD - A) r += cursor(mix(700, 280, ex(pr(t, .1, .5))), mix(1500, 670, ex(pr(t, .1, .5))), pr(t, .5, .65) * (1 - pr(t, .65, .8)));
+      return r + tag(0, 1);
+    }
+    case 'vn_upload': {   // rebuilt chat input (official ChatGPT mark); «صدا» and «ویدیو» file chips fly in; the dot is the send button; an answer bubble types
+      r += ground(1);
+      r += chip(300, 200, 'به گفته‌ی OpenAI · ۱۱ دسامبر', '#fff', '#111', 52, sp(pr(t, A, A + .4)));
+      r += `<div style="position:absolute;left:80px;top:1230px;width:920px;height:120px;border-radius:60px;background:#2A2A2A"></div>` + mark('chatgpt.png', 150, 1290, 84, pr(t, A, A + .4));
+      const k1 = pr(t, W(0) - .1, W(0) + .5), k2 = pr(t, W(2) - .1, W(2) + .5);
+      const fch = (txt, k, x0) => { const e = io(cl(k)); return chip(mix(x0, 260 + (x0 > 500 ? 260 : 0), e), mix(560, 1255, e), txt, 'var(--acc)', '#fff', 56, sp(cl(k * 2)) * (1 - .3 * e)); };
+      r += fch('▶ ویدیو', k2, 620) + fch('صدا 🎙', k1, 180);
+      r += big(['فایلِ *صدا* یا *ویدیو*', 'رو بده، بپرس'], 760, 84, pr(t, A + .2, A + 1), '#fff');
+      const ka = pr(t, W(5) - .1, W(5) + .9);
+      if (ka > 0) r += `<div style="position:absolute;left:110px;top:990px;width:720px;padding:30px 44px 40px;border-radius:40px 40px 40px 12px;background:#fff;font:900 50px/1.4 V;color:#111;opacity:${cl(ka * 3).toFixed(2)}">${'خلاصه‌ی این ویس: …'.slice(0, Math.round(18 * ka))}</div>`;
+      r += dotEl(D.k < 1 ? D.x : 900, D.k < 1 ? D.y : 1290, DOT * (1 + .15 * Math.exp(-8 * Math.max(0, t - W(5)))));
+      return r + tag(1, 1);
+    }
+    case 'vn_plans': {   // paid plans tick in one by one (the dot ticks them); the free tier stays grey: «رایگان: تو فهرست نیست»
+      r += ground(0);
+      r += big(['اشتراک‌های *پولی*'], 230, 104, pr(t, A, A + .6));
+      const rows = [['Plus', W(0)], ['Pro', W(1)], ['Business', W(2)]];
+      rows.forEach(([n, tw], i) => { const k = sp(pr(t, tw - .1, tw + .4)); r += `<div style="position:absolute;left:180px;top:${560 + i * 170}px;width:720px;height:140px;border-radius:70px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.08);transform:scale(${(.6 + .4 * cl(k, 0, 1.06)).toFixed(3)});opacity:${cl(k * 3).toFixed(2)}"><div dir="ltr" style="position:absolute;left:160px;top:26px;font:900 72px V;color:#111">${n}</div><div style="position:absolute;right:50px;top:24px;font:900 76px V;color:#1F9D55">✓</div></div>`; });
+      const kf = sp(pr(t, W(3) - .1, W(3) + .4));
+      r += `<div style="position:absolute;left:180px;top:1100px;width:720px;height:140px;border-radius:70px;background:#E2DED6;transform:scale(${(.6 + .4 * cl(kf, 0, 1.06)).toFixed(3)});opacity:${cl(kf * 3).toFixed(2)}"><div style="position:absolute;left:0;right:0;top:30px;text-align:center;font:900 62px V;color:#777">رایگان: تو فهرست نیست</div></div>`;
+      const step = t < W(1) - .1 ? 0 : t < W(2) - .1 ? 1 : t < W(3) - .1 ? 2 : 3, ty = 630 + step * 170 + (step === 3 ? 10 : 0);
+      r += dotEl(D.k < 1 ? D.x : 140, D.k < 1 ? D.y : ty, DOT);
+      return r;
+    }
+    case 'vn_3x': {   // «×۳» springs out of the dot, always next to the attribution; three dots orbit; «بدونِ هزینه‌ی اضافه»
+      r += ground(1);
+      r += chip(330, 220, 'به گفته‌ی OpenAI', '#fff', '#111', 56, sp(pr(t, A, A + .4)));
+      const kx = sp(pr(t, W(0) - .15, W(0) + .5));
+      r += `<div class="t" dir="ltr" style="top:${(560).toFixed(0)}px;font-size:${(330 * cl(kx, 0, 1.1)).toFixed(0)}px;line-height:1;color:var(--acc)">×۳</div>`;
+      for (let i = 0; i < 3; i++) { const a = t * 1.6 + i * 2.094, R = 330 * ex(pr(t, W(0), W(0) + .6)); if (R > 5) r += dotEl(540 + R * Math.cos(a), 760 + R * .55 * Math.sin(a), DOT * .7); }
+      r += T('Plus · Pro · Business', 1060, 58, '#ddd', pr(t, A + .3, A + .8), 'direction:ltr');
+      r += T('بدونِ هزینه‌ی *اضافه*', 1200, 84, '#fff', pr(t, W(1) - .1, W(1) + .4));
+      r += dotEl(D.k < 1 ? D.x : 540, D.k < 1 ? D.y : 900, DOT * (1 - cl(kx)) + 1);
+      return r;
+    }
+    case 'vn_tip': {   // ours: a summary card; the dot becomes a magnifier ring over a name and a number; «چک کن»; a lock chip for private voice notes
+      r += ground(0);
+      r += chip(390, 190, 'پیشنهادِ ما', 'var(--acc)', '#fff', 60, sp(pr(t, A, A + .4)));
+      r += `<div style="position:absolute;left:110px;top:400px;width:860px;height:520px;border-radius:48px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.1)">
+        <div style="position:absolute;right:56px;top:46px;font:900 50px V;color:#111">خلاصه‌ی ویس</div>
+        <div style="position:absolute;right:56px;top:150px;font:600 48px/1.6 V;color:#444;text-align:right">قرار با <b style="color:#111">«علی»</b> ساعتِ <b style="color:#111">«۱۸»</b><br>مبلغ: <b style="color:#111">«۱۲۰»</b> هزار</div></div>`;
+      const t1 = W(0), t2 = W(1), mx = t < t2 - .1 ? mix(300, 640, ex(pr(t, t1 - .2, t1 + .3))) : mix(640, 460, ex(pr(t, t2 - .2, t2 + .3))), my = t < t2 - .1 ? mix(760, 595, ex(pr(t, t1 - .2, t1 + .3))) : mix(595, 680, ex(pr(t, t2 - .2, t2 + .3)));
+      if (t > t1 - .2) r += svg(`<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="70" fill="none" stroke="var(--acc)" stroke-width="12"/><line x1="${(mx + 50).toFixed(1)}" y1="${(my + 50).toFixed(1)}" x2="${(mx + 110).toFixed(1)}" y2="${(my + 110).toFixed(1)}" stroke="var(--acc)" stroke-width="16" stroke-linecap="round"/>`);
+      r += T('اسم و عدد رو با خودِ ویس *چک کن*', 990, 66, 'var(--ink)', pr(t, W(2) - .1, W(2) + .4));
+      const kl = sp(pr(t, W(3) - .15, W(3) + .4));
+      r += `<div class="t" style="top:1170px">` + chip(0, 0, '🔒 ویسِ خصوصیِ کسی رو آپلود نکن', '#111', '#fff', 54, kl).replace('position:absolute;left:0px;top:0px;', 'position:relative;display:inline-block;') + '</div>';
+      r += dotEl(D.k < 1 ? D.x : (t < t1 - .2 ? 300 : mx), D.k < 1 ? D.y : (t < t1 - .2 ? 760 : my), t < t1 - .2 ? DOT : 22);
+      return r;
+    }
+    case 'vn_ask': {   // the halftone field grows from the dot and flips to black; the final line
+      const kh = ex(pr(t, A, A + .8)), flip = pr(t, A + .6, A + .9);
+      r += ground(flip > .5);
+      let dots = ''; const R0 = 1400 * kh; for (let gy = 0; gy < 25; gy++) for (let gx = 0; gx < 14; gx++) { const x = 40 + gx * 78, y = 40 + gy * 78, dd = Math.hypot(x - 540, y - 1500); if (dd < R0) { const sz = 30 * (1 - dd / 1500) * (flip > .5 ? .5 : 1); dots += `<circle cx="${x}" cy="${y}" r="${Math.max(2, sz / 2).toFixed(1)}" fill="${flip > .5 ? '#333' : 'var(--acc)'}"/>`; } }
+      r += svg(dots);
+      const k = pr(t, Math.max(W(0), A + .7) - .05, Math.max(W(0), A + .7) + .3);
+      if (k > 0) r += `<div class="t" style="top:560px;font-size:${(100 * back(k)).toFixed(0)}px;line-height:1.25;color:#fff">${(S.ask_lines || []).join('<br>').replace(/\*([^*]+)\*/g, '<span style="color:var(--acc)">$1</span>')}</div>`;
+      r += vbubble(140, 1050, 800, t, '', pr(t, W(1) - .1, W(1) + .4));
+      r += dotEl(D.k < 1 ? D.x : 540, D.k < 1 ? D.y : 1500, DOT);
+      return r;
+    }
+  }
+  return null;
+}
+// cover background (?cover): one oversized voice note on the light ground, the dot as play turning into three summary lines (headline goes below via cover_real)
+function vnCover() { G_T = 0; return ground(0) + `<div style="position:absolute;left:60px;top:1180px;width:960px;height:230px;border-radius:60px 60px 60px 16px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.18);direction:ltr"><svg width="960" height="230" style="position:absolute;left:0;top:0">${wave(200, 55, 520, 120, 30, 0, '#B9B4AA', .6)}</svg></div>` +
+  `<div style="position:absolute;left:260px;top:1470px;width:720px;height:240px;border-radius:44px;background:#111">` + [0, 1, 2].map(i => `<div style="position:absolute;right:50px;top:${44 + i * 64}px;height:28px;border-radius:14px;background:${i ? '#555' : 'var(--acc)'};width:${520 - i * 110}px"></div>`).join('') + `</div>` +
+  `<svg width="1080" height="1920" style="position:absolute;left:0;top:0"><path d="M 330 1425 C 330 1450 300 1460 290 1470" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round"/></svg>` + dotEl(170, 1295, 120) + label(0, 1); }
 function scene(b, t, u) {
   G_T = t;
   const s = b.sc, A = b.a, k0 = b.i === 0 ? 1 : pr(t, A - .3, A + .25), kt = b.kt, K = (i, d = .45) => kt[i] === undefined ? 0 : pr(t, Math.min(kt[i], A + .6) - .05, Math.min(kt[i], A + .6) - .05 + d), z = 1;
+  const rv = sceneVN(b, t, s, A); if (rv !== null) return rv;
   const r6 = scene6(b, t, s, A, k0, K, z); if (r6 !== null) return r6;
   ISSUES.push('unknown scene ' + s.type); return '';
 }
