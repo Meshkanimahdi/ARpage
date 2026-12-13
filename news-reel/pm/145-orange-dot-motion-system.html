@@ -118,7 +118,7 @@ function caption(b, t, endOn) {
   if (endOn || t > b.L.end + .3 || (b.i === 0 && (t < 2 || S.hook_nocap))) { if (sub._k) { sub.innerHTML = ''; sub._k = null; } return; }
   let j = 0; for (let q = 0; q < b.words.length; q++) if (t >= b.wt(q) - .04) j = q;
   const c0 = Math.floor(j / 4) * 4, ch = b.words.slice(c0, c0 + 4), key = b.bt.id + c0;
-  if (sub._k !== key) { sub._k = key; const lat = w => /^[A-Za-z0-9.\-]+[،,.!?؟…؛]*$/.test(w.w); const gs = [];
+  if (sub._k !== key) { sub._k = key; const lat = w => /^[A-Za-z0-9.\-]+[,.!?]*$/.test(w.w); const gs = [];
     ch.forEach((w, q) => { const g = gs[gs.length - 1]; if (g && lat(w) && g.l) { g.w += ' ' + w.w; g.k = g.k || w.k; } else gs.push({w: w.w, k: w.k, i: q, l: lat(w)}); });
     sub.innerHTML = `<span class="pill">${gs.map(g => `<span class="w" data-i="${g.i}" ${g.l ? 'dir="ltr"' : ''} style="${g.k ? 'color:var(--acc)' : ''}">${g.w}</span>`).join(' ')}</span>`; }
   sub.querySelectorAll('.w').forEach(el => { const tw = b.wt(c0 + +el.dataset.i); el.style.opacity = .3 + .7 * ex(pr(t, tw - .05, tw + .2)); });
@@ -360,7 +360,7 @@ function sceneVN(b, t, s, A) {
       r += chip(330, 220, 'به گفته‌ی OpenAI', '#fff', '#111', 56, sp(pr(t, A, A + .4)));
       const kx = sp(pr(t, W(0) - .15, W(0) + .5));
       r += `<div class="t" dir="ltr" style="top:${(560).toFixed(0)}px;font-size:${(330 * cl(kx, 0, 1.1)).toFixed(0)}px;line-height:1;color:var(--acc)">×۳</div>`;
-      for (let i = 0; i < 3; i++) { const a = t * 1.6 + i * 2.094, R = 330 * ex(pr(t, W(0), W(0) + .6)); if (R > 5) r += dotEl(540 + R * Math.cos(a), 760 + R * .55 * Math.sin(a), DOT * .7); }
+      for (let i = 0; i < 3; i++) { const a = t * 1.6 + i * 2.094, R = 440 * ex(pr(t, W(0), W(0) + .6)); if (R > 5) r += dotEl(540 + R * Math.cos(a), 730 + R * .62 * Math.sin(a), DOT * .7); }
       r += T('Plus · Pro · Business', 1060, 58, '#ddd', pr(t, A + .3, A + .8), 'direction:ltr');
       r += T('بدونِ هزینه‌ی *اضافه*', 1200, 84, '#fff', pr(t, W(1) - .1, W(1) + .4));
       r += dotEl(D.k < 1 ? D.x : 540, D.k < 1 ? D.y : 900, DOT * (1 - cl(kx)) + 1);
@@ -396,7 +396,7 @@ function sceneVN(b, t, s, A) {
 }
 // cover background (?cover): one oversized voice note on the light ground, the dot as play turning into three summary lines (headline goes below via cover_real)
 function vnCover() { G_T = 0; return ground(0) + `<div style="position:absolute;left:60px;top:1180px;width:960px;height:230px;border-radius:60px 60px 60px 16px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.18);direction:ltr"><svg width="960" height="230" style="position:absolute;left:0;top:0">${wave(200, 55, 520, 120, 30, 0, '#B9B4AA', .6)}</svg></div>` +
-  `<div style="position:absolute;left:260px;top:1470px;width:720px;height:240px;border-radius:44px;background:#111">` + [0, 1, 2].map(i => `<div style="position:absolute;right:50px;top:${44 + i * 64}px;height:28px;border-radius:14px;background:${i ? '#555' : 'var(--acc)'};width:${520 - i * 110}px"></div>`).join('') + `</div>` +
+  `<div style="position:absolute;left:260px;top:1450px;width:720px;height:210px;border-radius:44px;background:#111">` + [0, 1, 2].map(i => `<div style="position:absolute;right:50px;top:${44 + i * 64}px;height:28px;border-radius:14px;background:${i ? '#555' : 'var(--acc)'};width:${520 - i * 110}px"></div>`).join('') + `</div>` +
   `<svg width="1080" height="1920" style="position:absolute;left:0;top:0"><path d="M 330 1425 C 330 1450 300 1460 290 1470" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round"/></svg>` + dotEl(170, 1295, 120) + label(0, 1); }
 function scene(b, t, u) {
   G_T = t;
