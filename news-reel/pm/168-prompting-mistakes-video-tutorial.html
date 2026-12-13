@@ -105,7 +105,7 @@ K.bars = (g, it) => { const o = {strokes: [], fills: [], labels: {}, bars: {}}; 
     const nm = label(g, it.x + it.w - 30, y + H / 2 + 16, b.name, 42, '#fff'); nm.setAttribute('text-anchor', 'start');
     const val = label(g, 0, y + H / 2 + 18, '', 48, 'var(--ink)');
     o.bars[b.id] = {tr, bar, nm, val, y, v: b.value, k: 0}; o.labels[it.id + '.' + b.id] = nm; o.labels[it.id + '.' + b.id + '.val'] = val; });
-  o.labels[it.id + '.base'] = label(g, it.x + it.w / 2, it.y + it.items.length * (H + GAP) + 10, it.base, 40, 'var(--mid)');
+  o.labels[it.id + '.base'] = label(g, it.x + it.w / 2, it.y + it.items.length * (H + GAP) + 10, it.base, it.base_size || 40, it.base_ink || 'var(--mid)');
   o.geom = {x: it.x, w: it.w, H, GAP, y: it.y}; return o; };
 K.frame = (g, it) => { const o = {strokes: [], fills: [], labels: {}};
   o.strokes.push(stroke(g, rr(it.x, it.y, it.w, it.h, 60), 4, 'var(--mid)', {'stroke-dasharray': '1'}));
