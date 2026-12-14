@@ -70,8 +70,11 @@ const PROPS = {
     return {node: n, text: {[it.id]: ttl}, paint(k) { n.style.clipPath = `inset(${(100 * (1 - outCubic(k))).toFixed(1)}% 0 0 0 round 26px)`; }}; },
   aphone(it) { const {w, h} = it, n = mk('div', `left:${it.x}px;top:${it.y}px;width:${w}px;height:${h}px;border-radius:64px;background:#06101C;border:14px solid #2C4560`);
     n.className = 'ob'; n.innerHTML = `<div dir="ltr" style="position:absolute;left:40px;right:40px;top:46px;height:68px;border-radius:34px;background:#16304A;font:500 34px/64px Vz;color:var(--dim);text-align:center">${it.url || 'link.site'}</div>
-      <div style="position:absolute;left:40px;right:40px;top:150px;bottom:70px;border-radius:30px;background:#2A0F14;border:6px solid var(--red)"></div>` +
-      svgStroke(w - 28, h - 28, `M ${w / 2 - 14} ${210} L ${w / 2 + 106} ${420} L ${w / 2 - 134} ${420} Z M ${w / 2 - 14} ${280} V ${350} M ${w / 2 - 14} ${385} V ${388}`, 'var(--red)', 16);
+      ` + (it.neutral   // REEL-101: a neutral phone (no warning): calm screen, a big drawn «?» in the accent colour
+        ? `<div style="position:absolute;left:40px;right:40px;top:150px;bottom:70px;border-radius:30px;background:#1C2438;border:6px solid #3A4766"></div>` +
+          svgStroke(w - 28, h - 28, `M ${w / 2 - 84} ${300} A 70 70 0 1 1 ${w / 2 - 14} ${370} V ${420} M ${w / 2 - 14} ${470} V ${474}`, 'var(--hi)', 22)
+        : `<div style="position:absolute;left:40px;right:40px;top:150px;bottom:70px;border-radius:30px;background:#2A0F14;border:6px solid var(--red)"></div>` +
+          svgStroke(w - 28, h - 28, `M ${w / 2 - 14} ${210} L ${w / 2 + 106} ${420} L ${w / 2 - 134} ${420} Z M ${w / 2 - 14} ${280} V ${350} M ${w / 2 - 14} ${385} V ${388}`, 'var(--red)', 16));
     const p = n.querySelector('path'); return {node: n, text: {}, paint(k) { n.style.transform = `scale(${blend(.9, 1, bounce(k)).toFixed(3)})`; n.style.opacity = cut(k * 4); p.setAttribute('stroke-dashoffset', (1 - outCubic(span(k, .2, 1))).toFixed(3)); }}; },
   arrow(it) { const n = mk('div', 'left:0;top:0'); n.className = 'ob'; n.innerHTML = svgStroke(1080, 6000, it.d, 'var(--dim)', 6) + svgStroke(1080, 6000, it.d, 'var(--hi)', 9);
     const [a, b] = n.querySelectorAll('path'); b.setAttribute('stroke-dasharray', '.04 .08'); return {node: n, text: {}, paint(k, t) { a.setAttribute('stroke-dashoffset', (1 - outCubic(k)).toFixed(3)); b.setAttribute('stroke-dashoffset', (-t * .18).toFixed(3)); b.style.opacity = k >= 1 ? .9 : 0; }}; },
