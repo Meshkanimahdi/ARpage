@@ -88,6 +88,7 @@ window.ready = (async () => {
     if (it.kind === 'cta') h += `<div class="cta">${(it.cta || ['ذخیره کن', 'برای یه نفر بفرست']).map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
   }
   const box = $('box'); box.innerHTML = h;
+  if (it.lh) { const t0 = box.querySelector('.title'); if (t0) t0.style.lineHeight = it.lh; }   // optional per-item line height: keeps a highlighted line clear of the descenders above it (POST-062)
   // footer
   const foot = $('foot'); foot.style.top = (story ? H - 280 - 52 : H - 70) + 'px';
   foot.innerHTML = story ? `<span style="flex:1;text-align:center">@meshkani.pro</span>`
