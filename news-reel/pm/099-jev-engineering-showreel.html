@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro — one-object showreel (prompt 099)</title>
+<!-- Skill motion-graphy-2026, prompt 099 "JEV engineering showreel": a motion showreel built around the topic with ONE
+     visual concept (here: "one card is the story": the fake cover itself becomes every next shot). Every shot is made
+     out of the previous one (the card morphs: size, radius, 3D flip, face wipes), never a cut-to-black or crossfade.
+     One typeface (Vazirmatn, Latin included), one palette (ink, paper, accent), one camera language (the card is the
+     camera subject; slow drift, expo moves). 120 BPM: something happens on every beat; background flips on bars.
+     Range, one technique per section: hook, kinetic type, a data/UI moment, a 2D-to-3D moment, shape morphing, end
+     title; the final frame matches the first (the cover returns) so it loops. Banned: particles, glows, flares,
+     camera shake, RGB split, crossfades, gradients, bouncy easing, holds > 0.5 s, template looks.
+     Data: story.json {headline, accent, beats[{id, text, scene: cover|type|data|flip|morph|end, …}]} + timeline.json.
+     Pure seek(t): no CSS animations, timers or randomness. -->
+<style>
+  @font-face { font-family: Vaz; font-weight: 500; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-500-normal.woff2); }
+  @font-face { font-family: Vaz; font-weight: 800; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-800-normal.woff2); }
+  @font-face { font-family: Vaz; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
+  @font-face { font-family: Vaz; font-weight: 500; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-500-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: Vaz; font-weight: 800; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-800-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: Vaz; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-900-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --ink: #14161B; --paper: #F4EFE6; --acc: #E0352B; --mid: #8A8F98; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); font-family: Vaz; direction: rtl; }
+  .abs { position: absolute; }
+  #persp { position: absolute; inset: 0; perspective: 1700px; }
+  #card { position: absolute; transform-style: preserve-3d; transform-origin: 50% 0; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden; background: var(--paper); color: var(--ink); }
+  .back { transform: rotateY(180deg); }
+  #band { position: absolute; left: 60px; right: 60px; top: 1250px; text-align: center; font: 900 92px/1.3 Vaz; color: var(--paper); }
+  #band b { background: var(--acc); color: var(--paper); padding: 0 .18em .06em; border-radius: .12em; }
+  #chip { position: absolute; left: 50%; top: 1140px; translate: -50% 0; white-space: nowrap; padding: 6px 30px 14px; border-radius: 999px; background: var(--paper); color: var(--ink); font: 800 40px Vaz; }
+  #words { position: absolute; left: 70px; right: 70px; top: 930px; text-align: center; color: var(--paper); font: 900 76px/1.35 Vaz; }
+  #words .ln { display: block; }
+  #words .tag { display: inline-block; font: 800 40px Vaz; padding: 4px 26px 12px; border-radius: 999px; background: var(--acc); color: var(--paper); margin-bottom: 18px; }
+  #sub { position: absolute; left: 70px; right: 70px; top: 1488px; height: 130px; display: flex; align-items: center; justify-content: center; font: 800 54px Vaz; color: var(--ink); text-align: center; }
+  #sub span { display: inline-block; background: var(--paper); padding: 8px 34px 16px; border-radius: 26px; }
+  #handle { position: absolute; left: 0; right: 0; top: 1600px; text-align: center; font: 500 36px Vaz; color: var(--paper); direction: ltr; opacity: 0; }
+  .lat { font-family: Vaz; direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="persp"><div id="card">
+    <div class="face" id="fFront"></div>
+    <div class="face back" id="fBack"></div>
+  </div></div>
+  <div id="chip"></div>
+  <div id="band"></div>
+  <div id="words"></div>
+  <div id="sub"></div>
+  <div id="handle"></div>
+</div>
+<script src="/logo-motion/node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), DIR = Q.get('dir') || '/work/story/';
+const url = s => s.startsWith('/') ? s : DIR + s;
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, P = (t, a, b) => clamp((t - a) / (b - a));
+const E = {o: gsap.parseEase('expo.out'), io: gsap.parseEase('expo.inOut'), p3: gsap.parseEase('power3.out'), s: gsap.parseEase('sine.inOut')};
+const fa = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const ISSUES = [], BPM = 120, BEAT = 60 / BPM, BAR = 4 * BEAT;
+let S, TL, B = [], END = 30, ICON = {};
+// critically damped spring settle, 0→1 (no overshoot: bouncy easing is banned)
+const spring = (x, w = 9) => x <= 0 ? 0 : 1 - (1 + w * x) * Math.exp(-w * x);
+
+// ---------- card geometry per scene (through-line object) ----------
+const G = {
+  cover: {w: 640, h: 880, top: 210, r: 18},
+  type:  {w: 920, h: 600, top: 300, r: 34},
+  data:  {w: 920, h: 720, top: 280, r: 34},
+  flip:  {w: 640, h: 880, top: 210, r: 18},
+  morph: {w: 520, h: 520, top: 300, r: 260},
+  end:   {w: 380, h: 380, top: 420, r: 96},
+};
+
+// ---------- faces ----------
+function coverHTML(stamp, claim) {
+  const cl = claim || ['', ''];
+  return `<div class="abs" style="inset:22px;border:10px solid var(--ink);border-radius:6px"></div>
+    <div class="abs" style="left:60px;right:60px;top:56px;height:70px;background:#2A2F3A;border-radius:6px"></div>
+    <svg class="abs" style="left:190px;top:170px" width="280" height="370" viewBox="0 0 360 480"><circle cx="180" cy="130" r="92" fill="#B9B4AA"/><path d="M20 480 C20 330 90 262 180 262 C270 262 340 330 340 480 Z" fill="#B9B4AA"/></svg>
+    <div class="abs" style="left:40px;right:40px;top:580px;text-align:center;font:900 64px/1.25 Vaz;color:var(--ink)">${cl[0]}</div>
+    <div class="abs" style="left:40px;right:40px;top:680px;text-align:center;font:800 50px/1.3 Vaz;color:#3A3F4A">${cl[1]}</div>
+    <div class="abs" style="left:24px;top:24px;padding:2px 14px 8px;border-radius:10px;background:rgba(20,22,27,.8);color:#fff;font:800 28px Vaz">طرحِ نمونه</div>
+    ${stamp ? `<div id="stamp" class="abs" style="left:50%;top:400px;translate:-50% -50%;padding:6px 40px 22px;border:12px solid var(--acc);border-radius:20px;color:var(--acc);font:900 140px Vaz;background:rgba(244,239,230,.88)">${stamp}</div>` : ''}`;
+}
+function typeHTML(v) {
+  return `<div class="abs" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+    ${v.lines.map((l, i) => `<div class="tl" data-i="${i}" style="font:900 ${l.fs || 88}px/1.25 Vaz;color:${l.acc ? 'var(--acc)' : 'var(--ink)'}">${l.html}</div>`).join('')}
+    <div id="shares" class="abs" style="left:40px;right:40px;bottom:26px;height:70px"></div></div>`;
+}
+function dataHTML(v) {
+  const chips = Array.from({length: v.n}, (_, i) => `<div class="dc" data-i="${i}" style="width:250px;height:110px;border-radius:24px;border:6px solid #CFC8BC;display:flex;align-items:center;justify-content:center;gap:12px;font:800 44px Vaz;color:#8A8F98"><span class="lat">AI</span><span class="ck" style="opacity:0;color:var(--acc)">✓</span></div>`).join('');
+  return `<div class="abs" style="left:0;right:0;top:34px;text-align:center;font:800 46px Vaz">${v.label}</div>
+    <div id="dnum" class="abs" style="left:0;right:0;top:96px;text-align:center;font:900 150px/1.1 Vaz;color:var(--acc)">۰</div>
+    <div class="abs" style="left:40px;right:40px;top:300px;display:grid;grid-template-columns:repeat(3,250px);gap:22px 20px;justify-content:center">${chips}</div>
+    <div id="dbadge" class="abs" style="left:50%;bottom:30px;translate:-50% 0;white-space:nowrap;padding:4px 28px 12px;border-radius:999px;background:var(--ink);color:var(--paper);font:800 40px Vaz;opacity:0">${v.badge}</div>`;
+}
+function backHTML(v) {
+  return `<div class="abs" style="left:0;right:0;top:110px;text-align:center;font:800 48px Vaz;color:#3A3F4A">${v.kicker}</div>
+    <div class="abs lat" style="left:0;right:0;top:230px;text-align:center;font:900 96px/1.15 Vaz;color:var(--ink)">${v.name.replace(' ', '<br>')}</div>
+    <img id="blogo" class="abs" src="${url(v.logo)}" style="left:50%;top:560px;translate:-50% 0;width:440px;height:auto;max-height:90px;object-fit:contain">
+    <div class="abs" style="left:0;right:0;top:700px;text-align:center;font:800 46px Vaz">${v.role}</div>`;
+}
+function iconHTML(names) {
+  return names.map((n, i) => `<div class="ic abs" data-i="${i}" style="inset:0;display:flex;align-items:center;justify-content:center;opacity:0">${(ICON[n] || '').replace('<svg', '<svg width="260" height="260" stroke="#14161B"')}</div>`).join('');
+}
+
+window.ready = (async () => {
+  S = await (await fetch(url('story.json'))).json(); TL = await (await fetch(url('timeline.json'))).json();
+  if (S.accent) document.documentElement.style.setProperty('--acc', S.accent);
+  for (const n of ['search', 'globe', 'badge-check', 'send', 'share-2']) { const r = await fetch(`/logo-motion/node_modules/lucide-static/icons/${n}.svg`); ICON[n] = r.ok ? (await r.text()).replace(/stroke-width="2"/, 'stroke-width="2.2"') : (ISSUES.push('icon ' + n), ''); }
+  for (const bt of S.beats) {
+    const L = TL.lines[bt.id]; if (!L) throw new Error('unknown line ' + bt.id);
+    const shown = bt.text.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').replace(/\*/g, '').replace(/\|/g, ' ').trim().split(/\s+/);
+    const wt = j => { const wi = Math.round(j * (L.words.length - 1) / Math.max(1, shown.length - 1)); return (L.words[Math.min(wi, L.words.length - 1)] || [L.start])[0]; };
+    const b = {bt, L, shown, wt, sc: bt.scene, v: bt}; b.chunks = []; const CH = bt.chunk || 3;
+    for (let j = 0; j < shown.length; j += CH) b.chunks.push({w: shown.slice(j, j + CH).join(' '), t: wt(j)});
+    if (!G[b.sc]) ISSUES.push(`beat ${bt.id}: unknown scene ${b.sc}`);
+    B.push(b);
+  }
+  B.forEach((b, i) => { b.a = i ? b.L.start - .25 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .25 : TL.end_start; });
+  END = TL.total;
+  $('handle').textContent = S.handle || '';
+  $('band').innerHTML = (S.headline || '').replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/\|/g, '<br>');
+  const b0 = B[0]; $('chip').innerHTML = b0.v.chip || '';
+  await document.fonts.ready; await Promise.all(['500', '800', '900'].map(w => document.fonts.load(`${w} 40px Vaz`, 'آزمایش AI')));
+  await Promise.all([...document.images].map(i => i.decode().catch(() => ISSUES.push('image failed: ' + i.src))));
+  // SFX: one cue per event, matched to the motion (never a whoosh on every cut)
+  const sfx = [];
+  B.forEach((b, i) => {
+    if (i) sfx.push([+b.L.start.toFixed(2), b.sc === 'flip' ? 'sweep_soft' : 'hit', .36]);
+    if (b.sc === 'cover') sfx.push([.6, 'hit', .5]);
+    if (b.sc === 'type') b.v.lines.forEach((l, j) => j && sfx.push([+b.wt(l.at).toFixed(2), 'tap', .3]));
+    if (b.sc === 'data') for (let j = 0; j < b.v.n; j++) sfx.push([+(b.wt(b.v.at) + j * .25).toFixed(2), 'counter_tick', .28]);
+    if (b.sc === 'flip') sfx.push([+(b.L.start + .9).toFixed(2), 'pop', .32]);
+    if (b.sc === 'morph') b.v.icons.forEach((n, j) => j && sfx.push([+b.wt(b.v.icon_at[j]).toFixed(2), 'glass_ping', .3]));
+    if (b.sc === 'end') sfx.push([+Math.max(0, b.L.start - 1.4).toFixed(2), 'riser', .3]);
+  });
+  sfx.sort((p, q) => p[0] - q[0]);
+  window.SCENES = [{t0: 0, t1: END, type: 'showreel', bg: 'dark', sfx}];
+  window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
+  seek(0);
+})();
+
+let lastFace = null;
+function setFaces(b, t) {
+  const key = b.sc === 'flip' ? 'flip' : b.sc;
+  if (lastFace === key + b.bt.id) return; lastFace = key + b.bt.id;
+  const F = $('fFront'), K = $('fBack');
+  if (b.sc === 'cover') F.innerHTML = coverHTML(b.v.stamp || '', S.claim);
+  else if (b.sc === 'type') F.innerHTML = typeHTML(b.v);
+  else if (b.sc === 'data') F.innerHTML = dataHTML(b.v);
+  else if (b.sc === 'flip') { F.innerHTML = coverHTML(b.v.stamp || '', S.claim); K.innerHTML = backHTML(b.v); }
+  else if (b.sc === 'morph') F.innerHTML = iconHTML(b.v.icons);
+  else if (b.sc === 'end') F.innerHTML = iconHTML(['send']);
+  if (b.sc !== 'flip') K.innerHTML = '';
+}
+
+function geomAt(t) {
+  let i = 0; for (let k = 0; k < B.length; k++) if (t >= B[k].a) i = k;
+  const b = B[i], prev = B[i - 1];
+  let g = G[b.sc], k = prev ? E.io(P(t, b.a, b.a + .5)) : 1, gp = prev ? G[prev.sc] : g;
+  if (t >= TL.end_start) { gp = G[b.sc]; g = G.cover; k = E.io(P(t, TL.end_start, TL.end_start + .7)); }
+  return {b, w: lerp(gp.w, g.w, k), h: lerp(gp.h, g.h, k), top: lerp(gp.top, g.top, k), r: lerp(gp.r, g.r, k), k};
+}
+
+function seek(t) {
+  if (!B.length) return;
+  const g = geomAt(t), b = g.b, inEnd = t >= TL.end_start;
+  // background flips on every second bar and on each section start (hard switch, no fade)
+  const bar = Math.floor(t / (2 * BAR)), si = B.indexOf(b);
+  $('stage').style.background = ((bar + si) % 2) ? (S.bg2 || '#1F2430') : 'var(--ink)';
+  // card: through-line object, always drifting a little (no hold longer than half a second)
+  const drift = 1 + .025 * Math.sin(t * Math.PI / (2 * BAR));
+  let scale = drift;
+  if (b.sc === 'cover' && !inEnd) scale *= lerp(1.12, 1, E.o(P(t, 0, 1.4)));
+  const c = $('card');
+  c.style.width = g.w + 'px'; c.style.height = g.h + 'px'; c.style.left = (540 - g.w / 2) + 'px'; c.style.top = g.top + 'px';
+  for (const f of c.children) f.style.borderRadius = g.r + 'px';
+  let ry = 0;
+  if (b.sc === 'flip' && !inEnd) ry = 180 * E.io(P(t, b.L.start + .2, b.L.start + 1.1));
+  c.style.transform = `scale(${scale.toFixed(4)}) rotateY(${ry.toFixed(2)}deg)`;
+  if (inEnd) { if (lastFace !== 'endcover') { lastFace = 'endcover'; $('fFront').innerHTML = coverHTML(B[0].v.stamp || '', S.claim); $('fBack').innerHTML = ''; } }
+  else setFaces(b, t);
+  // face wipe at each section start (matched edge, not a crossfade)
+  const wk = inEnd ? E.io(P(t, TL.end_start + .2, TL.end_start + .7)) : (si ? E.io(P(t, b.a + .15, b.a + .55)) : 1);
+  $('fFront').style.clipPath = `inset(0 0 0 ${((1 - wk) * 100).toFixed(1)}%)`;
+  // ---- per-scene animation ----
+  const st = $('stamp');
+  if (st) { const ts = inEnd ? TL.end_start + .7 : (b.sc === 'cover' ? .6 : -9); const k = spring(t - ts, 14); st.style.opacity = t >= ts ? 1 : 0; st.style.transform = `rotate(-12deg) scale(${lerp(2.2, 1, k).toFixed(3)})`; }
+  if (b.sc === 'type' && !inEnd) {
+    document.querySelectorAll('#fFront .tl').forEach(el => { const l = b.v.lines[+el.dataset.i]; const ta = b.wt(l.at); const k = spring(t - ta, 12); el.style.opacity = t >= ta ? 1 : 0; el.style.transform = `translateY(${((1 - k) * 60).toFixed(1)}px)`; });
+    const sh = $('shares'); if (sh) { const ts = b.wt(b.v.share_at), n = t >= ts ? Math.min(14, 1 + Math.floor((t - ts) / BEAT * 2)) : 0;
+      if (sh._n !== n) { sh._n = n; sh.innerHTML = Array.from({length: n}, (_, i) => `<span style="display:inline-block;margin:0 6px">${(ICON['share-2'] || '').replace('<svg', '<svg width="56" height="56" stroke="#E0352B"')}</span>`).join(''); } }
+  }
+  if (b.sc === 'data' && !inEnd) {
+    const ta = b.wt(b.v.at), n = t >= ta ? Math.min(b.v.n, 1 + Math.floor((t - ta) / .25)) : 0;
+    const dn = $('dnum'); if (dn) dn.textContent = fa(n);
+    document.querySelectorAll('#fFront .dc').forEach(el => { const on = +el.dataset.i < n; el.style.borderColor = on ? 'var(--acc)' : '#CFC8BC'; el.style.color = on ? 'var(--ink)' : '#8A8F98'; el.querySelector('.ck').style.opacity = on ? 1 : 0; });
+    const bd = $('dbadge'); if (bd) { const tb = b.wt(b.v.badge_at); bd.style.opacity = t >= tb ? 1 : 0; bd.style.transform = `translateY(${((1 - spring(t - tb, 12)) * 30).toFixed(1)}px)`; }
+  }
+  if (b.sc === 'morph' && !inEnd) {
+    let cur = 0; b.v.icon_at.forEach((w, j) => { if (t >= b.wt(w)) cur = j; });
+    document.querySelectorAll('#fFront .ic').forEach(el => { const j = +el.dataset.i, tj = j ? b.wt(b.v.icon_at[j]) : b.a; const k = spring(t - tj, 13);
+      el.style.opacity = j === cur ? 1 : 0; el.style.transform = `scale(${j === cur ? lerp(.6, 1, k).toFixed(3) : 1}) rotate(${j === cur ? ((1 - k) * -20).toFixed(1) : 0}deg)`; });
+    // shape morph: circle ↔ rounded square on each icon change
+    const r = cur === 1 ? 90 : 260; for (const f of c.children) f.style.borderRadius = lerp(g.r, r, E.io(P(t, b.wt(b.v.icon_at[cur]), b.wt(b.v.icon_at[cur]) + .4))) + 'px';
+  }
+  if (b.sc === 'end' && !inEnd) { const ic = document.querySelector('#fFront .ic'); if (ic) { ic.style.opacity = 1; const k = spring(t - b.a - .3, 10); ic.style.transform = `translateX(${((1 - k) * 80).toFixed(1)}px) rotate(${((1 - k) * 25).toFixed(1)}deg)`; } }
+  // headline band + chip (hook and the looped end frame)
+  const band = $('band'), chip = $('chip');
+  const showBand = (b.sc === 'cover' && t < b.b) || inEnd;
+  band.style.opacity = showBand ? 1 : 0;
+  chip.style.opacity = (b.sc === 'cover' && t >= .45 && t < b.b) ? 1 : 0;
+  chip.style.transform = `translateY(${((1 - spring(t - .45, 12)) * 20).toFixed(1)}px)`;
+  // kinetic words under the card (morph and end sections)
+  const W = $('words'); const wl = !inEnd && (b.v.words || []);
+  if (wl && wl.length) { const key = b.bt.id; if (W._k !== key) { W._k = key; W.innerHTML = wl.map((l, i) => `<span class="ln" data-i="${i}">${l.html}</span>`).join(''); }
+    W.querySelectorAll('.ln').forEach(el => { const l = wl[+el.dataset.i], ta = b.wt(l.at), k = spring(t - ta, 12); el.style.opacity = t >= ta ? 1 : 0; el.style.transform = `translateY(${((1 - k) * 40).toFixed(1)}px)`; });
+    W.style.top = (b.v.words_top || 930) + 'px';
+  } else { W.innerHTML = ''; W._k = null; }
+  // karaoke-style subtitle chunk
+  const sub = $('sub'); let ch = null; for (const x of b.chunks) if (t >= x.t - .05) ch = x;
+  const lineOn = !inEnd && t <= b.L.end + .3 && t >= b.a && !b.v.nosub;
+  if (ch && lineOn) { if (sub._c !== ch) { sub._c = ch; sub.innerHTML = `<span>${ch.w}</span>`; } }
+  else { sub.innerHTML = ''; sub._c = null; }
+  $('handle').style.opacity = inEnd ? E.o(P(t, TL.end_start + .4, TL.end_start + 1)) : 0;
+}
+window.seek = seek;
+</script>
+</body>
+</html>
