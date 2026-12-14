@@ -1153,5 +1153,33 @@
   "score": 1,
   "voice": "RBEKbcQ62sKk2tsmPsAU",
   "date": "2026-12-13"
+ },
+ "TIME": {
+  "mode": "A",
+  "spoken": "TIME",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-14"
+ },
+ "Lead Stories": {
+  "mode": "A",
+  "spoken": "Lead Stories",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-14"
+ },
+ "Threads": {
+  "mode": "A",
+  "spoken": "Threads",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-14"
+ },
+ "Dario Amodei": {
+  "mode": "A",
+  "spoken": "Dario Amodei",
+  "score": 1,
+  "voice": "sfhAAJOJsezV06RnSptt",
+  "date": "2026-12-14"
  }
 }
