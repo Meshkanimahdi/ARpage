@@ -1181,5 +1181,47 @@
   "score": 1,
   "voice": "sfhAAJOJsezV06RnSptt",
   "date": "2026-12-14"
+ },
+ "iPhone 18": {
+  "mode": "A",
+  "spoken": "iPhone 18",
+  "score": 1,
+  "voice": "C2wYIMnQQbFDm3qaosBN",
+  "date": "2026-12-14"
+ },
+ "e": {
+  "mode": "A",
+  "spoken": "e",
+  "score": 1,
+  "voice": "C2wYIMnQQbFDm3qaosBN",
+  "date": "2026-12-14"
+ },
+ "Air 2": {
+  "mode": "B",
+  "spoken": "Air 2",
+  "score": 1,
+  "voice": "C2wYIMnQQbFDm3qaosBN",
+  "date": "2026-12-14"
+ },
+ "Pro Max": {
+  "mode": "C",
+  "spoken": "پْرو مَکس",
+  "score": 1,
+  "voice": "C2wYIMnQQbFDm3qaosBN",
+  "date": "2026-12-14"
+ },
+ "Duo 2": {
+  "mode": "B",
+  "spoken": "Duo 2",
+  "score": 1,
+  "voice": "C2wYIMnQQbFDm3qaosBN",
+  "date": "2026-12-14"
+ },
+ "Siri": {
+  "mode": "A",
+  "spoken": "Siri",
+  "score": 1,
+  "voice": "C2wYIMnQQbFDm3qaosBN",
+  "date": "2026-12-14"
  }
 }
