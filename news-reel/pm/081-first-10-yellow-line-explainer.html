@@ -63,7 +63,7 @@ const mk = (tag, css, html = '') => { const n = document.createElement(tag); if 
 const svgStroke = (w, h, d, col, sw) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;left:0;top:0;overflow:visible"><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;
 const PROPS = {
   tag(it) { const n = mk('div', `left:${it.x}px;top:${it.y}px;font-size:${it.size || (it.big ? 64 : 42)}px;color:${it.accent ? 'var(--hi)' : 'var(--fg)'}`, it.label); n.className = 'tx';
-    return {node: n, text: {[it.id]: n}, paint() {}}; },
+    return {node: n, text: it.keep ? {} : {[it.id]: n}, paint(k) { if (it.keep) { n.style.opacity = cut(k * 3); } }}; },   // keep: a checklist row that stays once drawn (REEL-101)
   doc(it) { const n = mk('div', `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px;border-radius:26px;background:var(--card);border:6px solid var(--hi)`);
     n.className = 'ob'; let rows = ''; [.82, .64, .9, .55, .78, .7].forEach((f, i) => { if (110 + i * 48 < it.h - 30) rows += `<div style="position:absolute;right:40px;top:${110 + i * 48}px;height:10px;border-radius:5px;background:#2C4560;width:${Math.round((it.w - 80) * f)}px"></div>`; });
     n.innerHTML = rows; const ttl = mk('div', `position:absolute;left:0;right:0;top:26px;text-align:center;font:800 42px Vz;color:#fff;white-space:nowrap`, it.label); n.appendChild(ttl);
@@ -76,6 +76,16 @@ const PROPS = {
         : `<div style="position:absolute;left:40px;right:40px;top:150px;bottom:70px;border-radius:30px;background:#2A0F14;border:6px solid var(--red)"></div>` +
           svgStroke(w - 28, h - 28, `M ${w / 2 - 14} ${210} L ${w / 2 + 106} ${420} L ${w / 2 - 134} ${420} Z M ${w / 2 - 14} ${280} V ${350} M ${w / 2 - 14} ${385} V ${388}`, 'var(--red)', 16));
     const p = n.querySelector('path'); return {node: n, text: {}, paint(k) { n.style.transform = `scale(${blend(.9, 1, bounce(k)).toFixed(3)})`; n.style.opacity = cut(k * 4); p.setAttribute('stroke-dashoffset', (1 - outCubic(span(k, .2, 1))).toFixed(3)); }}; },
+  mphone(it) {   // REEL-101: a small drawn phone silhouette carrying its own name (labels sit on the thing they name); v = fold | thin
+    const w = it.w || 170, h = it.h || 300, fold = it.v === 'fold', thin = it.v === 'thin', col = it.accent ? 'var(--hi)' : 'var(--mid)';
+    const n = mk('div', `left:${it.x - w / 2}px;top:${it.y}px;width:${w}px;height:${h}px`); n.className = 'ob';
+    const r = thin ? 22 : 30, body = `M ${r} 4 H ${w - r} A ${r - 4} ${r - 4} 0 0 1 ${w - 4} ${r} V ${h - r} A ${r - 4} ${r - 4} 0 0 1 ${w - r} ${h - 4} H ${r} A ${r - 4} ${r - 4} 0 0 1 4 ${h - r} V ${r} A ${r - 4} ${r - 4} 0 0 1 ${r} 4 Z`;
+    n.innerHTML = `<div style="position:absolute;inset:4px;border-radius:${r - 4}px;background:${it.accent ? "#120E1E" : "#2E2650"}"></div>` + svgStroke(w, h, body, col, 8)
+      + (fold ? `<div style="position:absolute;left:${w / 2 - 2}px;top:14px;bottom:14px;border-left:4px dashed ${col};opacity:.8"></div>` : '')
+      + `<div style="position:absolute;left:${w / 2 - 40}px;top:18px;width:80px;height:14px;border-radius:7px;background:#2B2342"></div>`
+      + `<div dir="ltr" style="position:absolute;left:0;right:0;top:${h / 2 - 34}px;text-align:center;font:800 ${it.fs || (thin ? 34 : 44)}px/1.1 Vz;color:${it.accent ? 'var(--hi)' : '#fff'}">${it.label || ''}</div>`;
+    const p = n.querySelector('path'), lab = n.lastChild;
+    return {node: n, text: {}, paint(k) { p.setAttribute('stroke-dashoffset', (1 - outCubic(span(k, 0, .7))).toFixed(3)); n.style.transform = `translateY(${((1 - outCubic(k)) * 40).toFixed(1)}px) scale(${blend(.86, 1, bounce(k)).toFixed(3)})${fold ? ` scaleX(${blend(.5, 1, outCubic(span(k, .3, 1))).toFixed(3)})` : ''}`; n.style.opacity = cut(k * 4); lab.style.opacity = span(k, .45, .8).toFixed(3); }}; },
   arrow(it) { const n = mk('div', 'left:0;top:0'); n.className = 'ob'; n.innerHTML = svgStroke(1080, 6000, it.d, 'var(--dim)', 6) + svgStroke(1080, 6000, it.d, 'var(--hi)', 9);
     const [a, b] = n.querySelectorAll('path'); b.setAttribute('stroke-dasharray', '.04 .08'); return {node: n, text: {}, paint(k, t) { a.setAttribute('stroke-dashoffset', (1 - outCubic(k)).toFixed(3)); b.setAttribute('stroke-dashoffset', (-t * .18).toFixed(3)); b.style.opacity = k >= 1 ? .9 : 0; }}; },
   stamp(it) { const fs = it.size || 56, n = mk('div', `left:${it.x}px;top:${it.y}px;transform:translate(-50%,-50%) rotate(-8deg);padding:${fs * .18}px ${fs * .55}px ${fs * .34}px;border:${Math.max(6, fs * .1)}px solid var(--hi);border-radius:16px;font:800 ${fs}px Vz;color:var(--hi);white-space:nowrap;background:rgba(6,16,28,.88)`, it.label);
