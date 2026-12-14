@@ -26,7 +26,7 @@
   .abs { position: absolute; }
   #persp { position: absolute; inset: 0; perspective: 1700px; }
   #card { position: absolute; transform-style: preserve-3d; transform-origin: 50% 0; }
-  .face { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden; background: var(--paper); color: var(--ink); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden; background: var(--paper); color: var(--ink); background-image: radial-gradient(circle, rgba(20,22,27,.13) 0 2.4px, transparent 3px), linear-gradient(rgba(224,53,43,.08) 2px, transparent 2px); background-size: 30px 30px, 120px 120px; }
   .back { transform: rotateY(180deg); }
   #band { position: absolute; left: 60px; right: 60px; top: 1250px; text-align: center; font: 900 92px/1.3 Vaz; color: var(--paper); }
   #band b { background: var(--acc); color: var(--paper); padding: 0 .18em .06em; border-radius: .12em; }
@@ -172,7 +172,11 @@ function seek(t) {
   const g = geomAt(t), b = g.b, inEnd = t >= TL.end_start;
   // background flips on every second bar and on each section start (hard switch, no fade)
   const bar = Math.floor(t / (2 * BAR)), si = B.indexOf(b);
-  $('stage').style.background = ((bar + si) % 2) ? (S.bg2 || '#1F2430') : 'var(--ink)';
+  { const st = $('stage'), bgc = ((bar + si) % 2) ? (S.bg2 || '#1F2430') : '#14161B', gs = 40;
+    st.style.backgroundColor = bgc;
+    st.style.backgroundImage = 'radial-gradient(circle, rgba(244,239,230,.34) 0 3.2px, transparent 4px), linear-gradient(rgba(244,239,230,.10) 2px, transparent 2px), linear-gradient(90deg, rgba(244,239,230,.10) 2px, transparent 2px)';
+    st.style.backgroundSize = `${gs}px ${gs}px, ${gs * 4}px ${gs * 4}px, ${gs * 4}px ${gs * 4}px`;
+    st.style.backgroundPosition = `${(t * 18).toFixed(1)}px ${(-t * 30).toFixed(1)}px`; }   // dot-and-rule paper grid drifting (texture, not a gradient fill)
   // card: through-line object, always drifting a little (no hold longer than half a second)
   const drift = 1 + .025 * Math.sin(t * Math.PI / (2 * BAR));
   let scale = drift;
