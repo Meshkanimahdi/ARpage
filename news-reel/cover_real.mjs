@@ -1,4 +1,5 @@
-// Realistic photo covers (news-reel/cover_real.html). Input: a JSON list [{id, bg, title, style?, pos?, a?, fs?, out}].
+// Realistic photo covers (news-reel/cover_real.html). Input: a JSON list [{id, bg, bg_kind, bg_source, title, style?, pos?, a?, fs?, out}].
+// bg_kind = photo (a real photo: official, press, Wikimedia) | photoreal (a photoreal Seedream panel of a real-looking person or scene).
 // style = bold | poster | serif | kufi | tech | soft (headline font and accent treatment; rotate, RUNBOOK header rules).
 //   node news-reel/cover_real.mjs covers.json
 // Writes each <out> plus <out>.report.json {font_px, pos, top, bottom, lines, words, md5, issues}. Exit 5 when a headline does
@@ -16,6 +17,7 @@ for (const v of V) {
   await p.screenshot({path: v.out, type: 'jpeg', quality: 92});
   const rep = await p.evaluate(() => Object.assign({}, window.REPORT, {issues: window.ISSUES}));
   rep.md5 = crypto.createHash('md5').update(fs.readFileSync(v.out)).digest('hex');
+  rep.bg_kind = v.bg_kind || ''; rep.bg_source = v.bg_source || ''; rep.renderer = 'cover_real';   // user rule 2026-12-16 (RUNBOOK §0000): photo covers only
   fs.writeFileSync(v.out + '.report.json', JSON.stringify(rep, null, 1));
   if (path.basename(v.out) === 'cover.jpg') fs.writeFileSync(path.join(path.dirname(v.out), 'cover_report.json'), JSON.stringify(rep, null, 1));   // what reel_gate.py reads
   if (rep.issues.length) { failed++; console.log(v.id, 'ISSUES:', rep.issues.join('; ')); } else console.log(v.id, `ok ${rep.style} ${rep.render_px}px ${rep.pos} y ${rep.top}–${rep.bottom}`);

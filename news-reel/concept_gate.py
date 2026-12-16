@@ -69,7 +69,9 @@ def lint(d, kind, hist_path):
     th = str(st.get('theme') or '').strip().lower()
     if not th: f.append('story.theme missing: a short slug of the story family (e.g. ai-layoffs, gta6-launch) — §000 no-repeat rule')
     else:
-        rep = [x for x in _h[-45:] if str(x.get('theme') or '').lower() == th]
+        # 2026-12-16: same story under a new slug (openai-math-proof-claims / -update) — match the first 3 slug words
+        _k = lambda t_: tuple(str(t_ or '').lower().split('-')[:3])
+        rep = [x for x in _h[-45:] if str(x.get('theme') or '').lower() == th or (len(_k(th)) == 3 and _k(x.get('theme')) == _k(th))]
         if rep and not st.get('update'):
             f.append(f"theme «{th}» was already covered in {rep[-1].get('reel')}: no story twice unless there is a real update (then say what is new in story.update) — §000")
     heat = st.get('heat')
@@ -122,6 +124,20 @@ def lint(d, kind, hist_path):
         # graphics) | image (bespoke generated scene images, one per beat, animated) | mix
         vm = (c.get('visual_mode') or '').lower()
         if vm not in ('motion', 'image', 'mix'): f.append('visual_mode missing: motion | image | mix (RUNBOOK §00.25)')
+        # user rule 2026-12-16 (RUNBOOK §0000): looks that got no views are blocked for a while (news-reel/blocked_looks.json)
+        try:
+            import datetime as _dt
+            _bl = json.loads((HERE / 'blocked_looks.json').read_text()).get('blocked', [])
+            _today = _dt.date.today().isoformat()
+            _mine = {f'visual_mode:{vm}', f"category:{(m.get('category') or '').upper()}", f"prompt:{(m.get('prompt') or '').split('-')[0]}"}
+            for _b in _bl:
+                if _b.get('key') in _mine and _today <= str(_b.get('until', '')):
+                    f.append(f"{_b['key']} is blocked until {_b['until']} ({_b.get('reason', '')[:90]}…): pick another look — RUNBOOK §0000")
+        except FileNotFoundError:
+            pass
+        cvb = (c.get('cover') or {})
+        if (cvb.get('bg_kind') or '') not in ('photo', 'photoreal'):
+            f.append('cover.bg_kind must be photo (a real photo of the subject) or photoreal (a photoreal panel of a person or scene): the house cover is the Buffett template — RUNBOOK §0000')
         if vm in ('image', 'mix'):
             ip = c.get('image_plan') or {}
             bds = ip.get('boards') or []

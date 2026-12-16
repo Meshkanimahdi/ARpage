@@ -1,0 +1,56 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>
+/* House cover = the Warren Buffett cover (REEL-080, 10.3k views; Mahdi 2026-12-16: «این بهترین کاورمون بوده و باید همین
+   سبک الگو باشه»). One look for every reel cover:
+   - a full-bleed REAL photo of the story's subject (official / press / Wikimedia) or a photoreal panel of a real-looking
+     person or scene; the face or subject in the upper half (fy = object-position y, %);
+   - a small yellow chip with a date or a number (optional, ≤ 4 words), e.g. «۱۹۳۰ – ۲۰۲۶», «۴۰۰٪ گرون‌تر»;
+   - line 1 in white: the subject + the event («وارن بافت درگذشت؛»);
+   - line 2 in yellow: the viewer's stake («سه درسش برای تو»);
+   - MESHKANI.PRO small under the headline; the photo credit tiny at the bottom; nothing else (no icons, UI, grids,
+     dots, «?» art, extra lines or colours).
+   Query: bg, l1, l2, chip?, credit?, fy? (default 35), a? (accent, default #F3B630) */
+@font-face{font-family:V;font-weight:900;src:url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2),url(/meshkani-pro/specials/gheybat/assets/fonts/Vazirmatn-Black.ttf)}
+@font-face{font-family:V;font-weight:900;src:url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-900-normal.woff2),url(/meshkani-pro/specials/gheybat/assets/fonts/Vazirmatn-Black.ttf);unicode-range:U+0000-00FF}
+@font-face{font-family:VB;font-weight:700;src:url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-700-normal.woff2),url(/meshkani-pro/specials/gheybat/assets/fonts/Vazirmatn-Bold.ttf)}
+:root{--a:#F3B630}
+html,body{margin:0;width:1080px;height:var(--H,1920px);overflow:hidden;background:#05070A}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,0) 0%,rgba(5,7,10,0) 38%,rgba(5,7,10,.5) 50%,rgba(5,7,10,.86) 61%,rgba(5,7,10,.97) 100%)}
+#blk{position:absolute;left:60px;right:60px;top:1160px;display:flex;flex-direction:column;align-items:center;text-align:center}
+#chip{font:900 46px V;color:#0B0D10;background:var(--a);padding:6px 34px 14px;border-radius:18px;margin-bottom:34px;direction:rtl;white-space:nowrap}
+.ln{font-family:V;font-weight:900;line-height:1.22;white-space:nowrap;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+#l1{color:#fff}#l2{color:var(--a)}
+#brand{font:700 34px VB;color:#fff;letter-spacing:1px;margin-top:22px;direction:ltr}
+#cr{position:absolute;left:0;right:0;bottom:16px;text-align:center;font:700 19px VB;color:rgba(255,255,255,.55);direction:ltr}
+</style></head><body><img id="bg"><div id="sh"></div>
+<div id="blk"><div id="chip"></div><div id="l1" class="ln"></div><div id="l2" class="ln"></div><div id="brand">MESHKANI.PRO</div></div><div id="cr"></div>
+<script>
+const Q=new URLSearchParams(location.search), $=i=>document.getElementById(i), ISSUES=[];
+const H=+(Q.get('h')||1920), K=H/1920;   // h=1350: carousel slide 1 (4:5), same look
+document.documentElement.style.setProperty('--H',H+'px');
+window.ISSUES=ISSUES;
+$('bg').src=Q.get('bg'); $('bg').style.objectPosition='50% '+(Q.get('fy')||'35')+'%';
+if(Q.get('a'))document.documentElement.style.setProperty('--a',Q.get('a'));
+const l1=Q.get('l1')||'', l2=Q.get('l2')||'', chip=Q.get('chip')||'', cr=Q.get('credit')||'';
+$('l1').textContent=l1; $('l2').textContent=l2; $('cr').textContent=cr;
+if(chip)$('chip').textContent=chip; else $('chip').remove();
+if(!l1||!l2)ISSUES.push('house cover needs two lines: l1 (subject + event, white) and l2 (the viewer\'s stake, yellow)');
+if(/[❓❔?؟]\s*$/.test(l2)&&l2.length<6)ISSUES.push('line 2 is only a question mark');
+if(/هوش[\s‌]*مصنوعی|از دید/.test(l1+l2+chip))ISSUES.push('no «هوش مصنوعی» / «از دید…» label on a cover (RUNBOOK §00.20)');
+if(/[\u{1F300}-\u{1FAFF}]/u.test(l1+l2+chip))ISSUES.push('no emoji on the cover');
+window.ok=(async()=>{
+  await document.fonts.ready; await $('bg').decode().catch(()=>ISSUES.push('background image failed'));
+  let fs=112;
+  const fit=()=>{for(const id of ['l1','l2'])$(id).style.fontSize=fs+'px'; return Math.max($('l1').scrollWidth,$('l2').scrollWidth)};
+  while(fit()>960&&fs>84)fs-=2;
+  if(fit()>960)ISSUES.push('headline too long for two lines at 84 px: shorten it');
+  if(chip){const c=$('chip');let cs=46;while(c.scrollWidth>820&&cs>34){cs-=2;c.style.fontSize=cs+'px'} if(c.scrollWidth>820)ISSUES.push('chip too long');}
+  const b=$('blk'); const h=b.offsetHeight; let top=Math.max(Math.round(1090*K),Math.min(Math.round(1170*K),Math.round(1660*K)-h)); b.style.top=top+'px';
+  const r=b.getBoundingClientRect();
+  if(r.bottom>1720*K+(H<1920?60:0))ISSUES.push(`headline block ends at y ${Math.round(r.bottom)} (> ${Math.round(1720*K)}): shorten the lines`);
+  const words=(l1+' '+l2).trim().split(/\s+/).length;
+  if(words>9)ISSUES.push(`${words} words in the headline (max 9)`);
+  window.REPORT={style:'house',renderer:'cover_house',accent:Q.get('a')||'#F3B630',font_px:fs,render_px:fs,pos:'house',top:Math.round(r.top),bottom:Math.round(r.bottom),
+    lines:2,words,title:l1+' | '+l2,chip,height:H,safe_band:[Math.round(1100*K),Math.round(1720*K)+(H<1920?60:0)]};
+})();
+</script></body></html>

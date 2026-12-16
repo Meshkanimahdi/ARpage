@@ -75,6 +75,7 @@ def main():
         if rep.get('issues'): fails.append('cover issues: ' + '; '.join(rep['issues']))
         # user rule 2026-11-18: cover text sits in the middle band, never at the top/bottom edge. Only the two renderers
         # write a valid report: cover_render.mjs (pos center) or cover_real.mjs (safe_band + top/bottom).
+        if rep.get('renderer') != 'cover_house': fails.append('cover not rendered by cover_house.mjs (the Buffett template): every other cover look is retired — RUNBOOK §0000')
         if rep.get('safe_band'):
             lo, hi = rep['safe_band']
             if not (lo <= (rep.get('top') or 0) and (rep.get('bottom') or 9999) <= hi):
@@ -82,11 +83,15 @@ def main():
             # user rule 2026-11-18: headline font/style rotates — not a style of the last 3 covers, accent colour ≠ previous cover
             sty, acc = rep.get('style') or '', (rep.get('accent') or '').lower()
             if not sty: fails.append('cover_report.json has no style: render with the current cover_real.mjs (style = bold|poster|serif|kufi|tech|soft)')
-            elif sty in [h.get('cover_style') for h in hist[-3:]]: fails.append(f"cover headline style «{sty}» was used in the last 3 covers: pick another (bold, poster, serif, kufi, tech, soft)")
+            # user rule 2026-12-16 (RUNBOOK §0000): every cover looks like REEL-080 (Buffett) / POST-046 (Nvidia): a full-bleed
+            # real or photoreal photo, the house poster style. Designed covers (grids, dots, icons, UI, «?» art) are banned.
+            if (rep.get('bg_kind') or '') not in ('photo', 'photoreal') or not rep.get('bg_source'):
+                fails.append('cover background must be a real photo or a photoreal panel of a person/scene: pass bg_kind (photo|photoreal) and bg_source to cover_house.mjs — RUNBOOK §0000')
             if acc and hist and acc == (hist[-1].get('cover_accent') or '').lower(): fails.append(f'cover accent colour {acc} repeats the previous cover: change it')
         elif rep.get('pos') != 'center':
             fails.append('cover_report.json was not written by cover_render.mjs or cover_real.mjs (no centred stack, no safe band): re-render the cover')
-        if (rep.get("font_px") or 0) < 120: fails.append(f"cover headline too small ({rep.get('font_px')} px < 120)")
+        _minpx = 84 if rep.get('renderer') == 'cover_house' else 120
+        if (rep.get("font_px") or 0) < _minpx: fails.append(f"cover headline too small ({rep.get('font_px')} px < {_minpx})")
         if (rep.get('words') or 99) > 9: fails.append(f"cover headline too long ({rep.get('words')} words > 9)")
         if not cover.exists(): fails.append('cover file missing')
         elif md5(cover) != rep.get('md5'): fails.append('cover file is not the rendered designed cover (md5 mismatch): a frame or an old file')

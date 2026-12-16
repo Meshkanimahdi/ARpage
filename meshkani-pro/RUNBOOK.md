@@ -88,6 +88,53 @@ publish twice, never publish late, never publish unverified content.
 
 ---
 
+## 0000. December reset: real pictures, the Buffett cover, kill what gets no views (user rule 2026-12-16, overrides every rule below where they differ)
+
+Mahdi, 2026-12-16: «واقعاً ریلزهای آخری به شدت آشغال هستند… وقتی می‌بینی سبک موشن‌گرافی تولیدشده اصلاً استقبالی نمی‌شه
+و ویو نمی‌خوره سبک موشن‌گرافیت رو عوض نمی‌کنی و همونو داری تکرار می‌کنی، این‌قدر بهت گفتم با تولید عکس‌های واقعی برو جلو،
+پست وارن بافت به‌خاطر کار خوبش ویو خورده و بعد از اون همه ریلزها کاورهاش آشغاله، در صورتی که قرار بود دقیقاً مثل پست وارن بافت
+یا انویدیا باشه طراحی کاورهات». On the Buffett cover: «این بهترین کاورمون بوده و باید همین سبک الگو باشه».
+
+**What the audit found (setup, live insights + motion_history, 2026-12-16):**
+- REEL-080 (Buffett, real photo cover, 2 Dec): 10,305 views, 186 shares, 163 saves. REEL-059 / 054 (real-looking person
+  photo covers): 9.5k / 6.1k. Since 3 Dec almost every reel sits at 160–270 views (the test audience shrank from
+  ~1,300 to ~200), avg watch 5–12 s, 0 shares.
+- After §00.25 let the editor choose, 7 of the 8 reels (097–103) still chose `visual_mode: motion` on the same engines
+  (UI, explainer, kinetic type on grid / dot / synthwave grounds); the one image reel (096) did best of the week.
+- All covers since REEL-081 were designed graphics (flat grounds, icons, UI cards, «?» art, 3–4 multicolour lines in a
+  rotating font style); not one had a real photo of a person or the real subject. Covers of the hits all did.
+- The same story ran twice under two slugs (REEL-099 `openai-math-proof-claims`, REEL-102 `openai-math-proof-update`).
+- Nothing in the system reacted to the views: the same looks kept coming for 12 days.
+
+**Rules (all blocking):**
+1. **The house cover = the Buffett cover, for every reel (and carousel slide 1 in 4:5).** `node news-reel/cover_house.mjs
+   covers.json` (`news-reel/cover_house.html`):
+   - a full-bleed **real photo of the story's subject** (official press photo, Wikimedia Commons, the company's own
+     product shot; credit it) or, when no real photo exists, a **photoreal** Seedream panel of a real-looking person
+     or scene (face and emotion when the story has a person); the face/subject in the upper half (`fy`);
+   - a small chip with a date or a number (≤ 4 words: «۱۹۳۰ – ۲۰۲۶», «۴۰۰٪ گرون‌تر», «لیک تازه»);
+   - line 1 white: the subject + the event («وارن بافت درگذشت؛»); line 2 in the accent colour: the viewer's stake
+     («سه درسش برای تو»); ≤ 9 words in total; MESHKANI.PRO under it; the credit tiny at the bottom; nothing else.
+   - Retired: `cover_render.mjs` / `cover.html` designed covers, the 6-style rotation (§00.22 header rule «headline type
+     varies»), grid/dot/flat grounds, icons and UI cards as the cover subject, a big «?» as the picture.
+   - The 8 candidates (§00.23) stay: 4 wordings × 2 photos, all in the house template.
+   - Gates: `concept.json → cover.bg_kind` = photo | photoreal; `reel_gate.py` accepts only a `cover_house` report with
+     `bg_kind` and `bg_source` (and a credit for a real photo).
+2. **Real pictures lead the reel.** `visual_mode: image` (or `mix`) is the default: the real photos and footage of the
+   subject (§000.6) plus photoreal Seedream panels per beat (§00.25, many to a frame), animated with camera moves,
+   synced words and overlays. Code-drawn motion graphics are a layer on top of the pictures, not the reel.
+   `visual_mode: motion` is blocked until 2026-12-30 (`news-reel/blocked_looks.json`), and so are the categories UI,
+   EXPL and TYPE.
+3. **Kill what gets no views (blocked_looks.json, read by `concept_gate.py`).** At every ANALYTICS run (§6): for each
+   key (`visual_mode:*`, `category:*`, `prompt:*`) used by the last 4 reels, if all 4 stayed under the floor (views
+   < 50 % of the 30-day reel median, or < 400 at 48 h), add the key for 14 days with the numbers as the reason, commit,
+   log it and tell setup. A look comes back only when its block expires or Mahdi asks. Never ship a third reel in a row
+   in a look that failed twice.
+4. **No story twice under a new slug.** `concept_gate.py` matches the first 3 words of `story.theme`; a real update
+   needs `story.update` (what is new) and a different angle and cover.
+5. **Report the slump, don't ride it.** When 3 reels in a row stay under the floor, the next ANALYTICS run writes a
+   one-paragraph diagnosis to the Log (what the 3 had in common) and sends it to setup before the next prepare.
+
 ## 000. Hot-first growth rules (user rule 2026-11-25, overrides §00.0 scope and mix, §00.24 photo limits for hot stories, and the weekly-bank-first order of §00.13 and §4.2)
 Mahdi: «تو داغ‌ترین خبرها رو اصلاً پوشش نمی‌دی. همه در مورد انتشار GTA 6 صحبت می‌کردند و تو اصلاً راجع بهش صحبت نکردی و
 همش داری ریلزهای کلیشه‌ای می‌سازی… آموزش دادن موارد به‌روز به اشتراک‌گذاری کمک می‌کنه، ولی نباید پشت سر هم بیاد که پیج
