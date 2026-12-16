@@ -88,6 +88,40 @@ publish twice, never publish late, never publish unverified content.
 
 ---
 
+## Decision procedure for analytics and preparation
+
+Use the opening Tehran schedule for all phases and retries, including when a later heading mentions a legacy hour.
+§000 governs topic selection and updates. Live scan first, record the selected story in Topic Bank before production.
+Old plans and performance recommendations never override current evidence, freshness, duplicate checks or safety.
+Keep existing controls, locks, publication checks, deadlines and budgets. Never catch up missed slots.
+
+**ANALYTICS and PIVOT_REVIEW** after inventory refresh, and **PREPARE and REEL_PREPARE** before concept approval:
+export work/snapshot.json as { "performance": [...], "reels": [...], "posts": [...] } from Performance A:AC,
+Reels and Carousel Posts respectively, one object per row keyed by the original headers. Keep IDs as strings.
+Join by Media ID and type, never assign story metrics to a parent. Backfill missing topic and creative fields
+from the matched slot or planner without overwriting populated cells. Keep unavailable numbers null, never zero.
+Write numeric daily Account Reach in Insights, with the measurement date in the notes. Preserve prior snapshots
+at 24/72/168 hours separately by media ID, including actual measurement age. Never backdate a missed observation.
+
+Run `node meshkani-pro/scripts/content-review.mjs work/snapshot.json > work/review.json`.
+Save review under insights.json.content_review. Compare latest ten vs preceding ten per format, age ≥24h,
+as directional only. Evaluate experiments using matched-age snapshots. When verifyShares or incomplete is true,
+re-read raw metrics for affected media and log missing fields or confirmed zeros. No share-based winner or
+automatic sequel until verified. A benchmark is a hook to study only. Do not count a retelling as an update.
+
+**Before spending on visuals or voice**, use the existing headline candidates to write work/experiment.json:
+type (reel or carousel), hooks (at least three distinct strings), chosen (exact selected hook), recipient (who
+the viewer would send this to), sendReason (specific benefit), payoff (what the audience learns early),
+evidence (source page URL), variable (one creative change), hypothesis (expected effect compared with the
+last comparable items), kpi (sharesPerK, savesPerK, reach or reel retention). Use descriptive strings ≥8 characters
+for recipient through hypothesis. Optional modelId must match the eligible benchmark. For an update include
+sequelOf, previousFact and newFact with sourced material differences. Have the existing independent critic
+check the actual claims, recipient, utility and novelty. Reject generic CTAs or cosmetic rewrites.
+Run `node meshkani-pro/scripts/content-review.mjs work/snapshot.json work/experiment.json` and require exit 0.
+Correct errors inside the existing concept retry budget. Log a failed gate with its reasons if exhausted.
+Save the experiment in the slot JSON and evaluate at 24h and 72h in ANALYTICS. Report insufficient evidence
+when age-matched data is missing. These checks do not grant publication permission.
+
 ## 000. Hot-first growth rules (user rule 2026-11-25, overrides §00.0 scope and mix, §00.24 photo limits for hot stories, and the weekly-bank-first order of §00.13 and §4.2)
 Mahdi: «تو داغ‌ترین خبرها رو اصلاً پوشش نمی‌دی. همه در مورد انتشار GTA 6 صحبت می‌کردند و تو اصلاً راجع بهش صحبت نکردی و
 همش داری ریلزهای کلیشه‌ای می‌سازی… آموزش دادن موارد به‌روز به اشتراک‌گذاری کمک می‌کنه، ولی نباید پشت سر هم بیاد که پیج
