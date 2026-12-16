@@ -88,6 +88,61 @@ publish twice, never publish late, never publish unverified content.
 
 ---
 
+## V2. Controlled recovery supplement (team review of 2026-12-16, merged by setup; read with §0000, which it tightens)
+
+Base: the team's `RUNBOOK-v2.md` review copy on commit 4c7cb0a. The loss of distribution since 3 Dec is observed; a
+recommendation restriction and its cause are hypotheses until evidence says otherwise. REEL-082 and 086 are the two
+photo covers among the graphic ones; REEL-096–103 are one image reel and seven motion reels.
+
+1. **Critic routing.** Every critic request carries `slot_id`, `run_id`, `content_id` and `revision` (the candidate's
+   number) and names its `phase` (concept | post | reel | hook). The critic writes its verdict to the file the request
+   names (`critic_<phase>.json`) and returns it to the session that asked; it never calls `send_message`, and never
+   addresses setup. Before READY, `python3 news-reel/critic_check.py --dir <pkg> --phase <phase> --slot <slot_id> --run
+   <run_id> --content <content_id> --revision <n>` must exit 0: a missing, stale, incomplete or misrouted verdict (any
+   of the four ids different) is rejected, never treated as a pass. Retry only inside the slot's existing deadlines.
+2. **No story twice, by meaning.** `concept.json → story` carries `entities` (canonical person, product, company
+   names in Latin), `event` (what happened, 3–6 words) and `claim` (the main claim, one sentence), and they go into
+   the motion history. `concept_gate.py` compares them with the last 45 reels and the day's other items, on top of
+   the slug test; a match needs `story.update` {previous_fact, new_fact, source} plus a new angle and a new cover.
+   The editor also writes `story.nearest` (the 3 closest past reels, one line each on why this is not a repeat).
+   Regression pairs in `news-reel/tests/`: 080/086 and 099/102, under their own and under changed names.
+   The 8 cover candidates are 4 wordings on 2 licensed or eligible photos (`cover_candidates.py`).
+3. **AI disclosure, proven on the published item.** Reels, stories and the carousel parent are created with
+   `create_container()` of `meshkani-pro/workbench/ig_publish.py`; no silent fallback to a tool that drops the field.
+   The slot file keeps the redacted request, the container id and the published media id separately, and the
+   read-back taken from the published id (`ai_label.readback`). False or unavailable = incident; never republish an
+   existing item to fix it; check the original permalink before retrying an unclear response. A test container is
+   not proof. No change to historic media under this review.
+4. **Observations at 24, 48 and 72 hours.** `record_windows()` (analytics.py) appends one row per item and window to
+   the sheet tab `Windows`, with the real age and the collection time; it runs at the end of every publish run (the
+   09:00, 12:00 and 21:00 runs meet yesterday's items at exactly 24, 48 and 72 h) and in the daily analytics. A
+   window that was missed stays missing: never relabel a lifetime total as a 48-hour number; null is not zero. The
+   follower split exists only for the whole account (`/me/insights … breakdown=follow_type`), not per reel: record
+   the day's account split, keep units apart (never non-follower views over reach), and do not infer a restriction
+   from low reach alone.
+   **Look guard:** `python3 news-reel/look_guard.py --history motion_history.json --windows windows.json --blocked
+   news-reel/blocked_looks.json [--apply]` uses comparable 48-hour views with floor = max(400, 0.5 × the median of the
+   30 days before). No baseline → under 400 still fails, otherwise the observation is `uncertain` and counts for
+   nothing. Per key (`visual_mode:*`, `category:*`, `prompt:*`), on its own last observations: two failures in a row
+   → `hold` (the next reel may not use the key); three → a written diagnosis before the next prepare; the last four
+   all failed → blocked 14 days with the ids, ages and expiry. A success or an uncertain observation breaks the run.
+   Existing blocks are never removed before expiry. A decline common to every look is logged as account-wide, not
+   as evidence against one look.
+5. **The first three seconds are reviewed on their own.** After the check render: `python3 news-reel/hook_frames.py
+   --reel <reel.mp4> --out <pkg>/hook_sheet.jpg` (frames at 0, 0.5, 1, 2 and 3 s). An independent critic (phase
+   `hook`) answers in `critic_hook.json`: is the subject on screen in frame 0, is the question or message clear within
+   3 s with the sound off, at what timecode does the first useful answer arrive (`first_answer_s`), and a 1–10
+   `hook_score`. `reel_gate.py` fails without it, under 7, or when `first_answer_s` > 8.
+6. **Why this topic.** `concept.json → candidates` lists at least 5 candidates from the 72-hour live scan, each with
+   `claim`, `evidence_url`, `event_date`, `source_date`, `why_iran` and `decision` (selected | rejected) + `reason`;
+   exactly one is selected. The list is saved with the package and one line per candidate goes to the sheet tab
+   `Decisions`.
+7. **One reel a day for seven days is a proposal, pending Mahdi's approval.** If approved: the 12:00 reel only, the
+   21:00 reel and its story suspended, the 09:00 carousel and its stories unchanged, no catch-up. Until then the
+   current timetable stands, and the tracking sheet gets a row per slot. This file authorises no archive of old
+   posts, no appeal and no change of the control switch. Compare matched ages only and report simultaneous changes
+   (cover, pictures, label, cadence) as confounders.
+
 ## 0000. December reset: real pictures, the Buffett cover, kill what gets no views (user rule 2026-12-16, overrides every rule below where they differ)
 
 Mahdi, 2026-12-16: «واقعاً ریلزهای آخری به شدت آشغال هستند… وقتی می‌بینی سبک موشن‌گرافی تولیدشده اصلاً استقبالی نمی‌شه
@@ -106,13 +161,16 @@ Mahdi, 2026-12-16: «واقعاً ریلزهای آخری به شدت آشغال
 - The same story ran twice under two slugs (REEL-099 `openai-math-proof-claims`, REEL-102 `openai-math-proof-update`).
 - Nothing in the system reacted to the views: the same looks kept coming for 12 days.
 
-**Probable main cause of the reach collapse (found 2026-12-16):** on 2 Dec 2026 Meta made **undisclosed realistic
-AI images, video and audio ineligible for recommendations**, and accounts that keep posting it can lose recommendation
-eligibility as a whole (REEL-081 itself reported it: techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-
-realistic-ai-generated-content). Every reel carries a realistic ElevenLabs voice and many carry photoreal plates, and all
-were published with `is_ai_generated: false`. The floor fell from ~1,300 to ~200 the next day (23 of 28 reels ≥ 1k
-views 13 Nov–2 Dec; 1 of 22 since 3 Dec); account reach fell from 24–32k a day (17–20 Nov) to 2–3k; new followers from
-90–177 a day to 9–21. Labelled AI content keeps its eligibility; cartoons and animation need no label.
+**A hypothesis, not a finding (corrected 2026-12-16 after the follower split was read):** on 2 Dec 2026 Meta made
+**undisclosed realistic AI images, video and audio ineligible for recommendations**, and accounts that keep posting it
+can lose eligibility (REEL-081 itself reported it). Every reel carries a realistic ElevenLabs voice and all were
+published with `is_ai_generated: false`. The new-reel floor fell from ~1,300 to ~200 views from 3 Dec. But the account
+is still reaching non-followers every day: 93–97 % of daily reach is non-followers before and after 3 Dec (2.0–4.2k
+non-followers a day on 4–15 Dec, against 100–170 followers), so an account-wide recommendation ban is not what the
+data shows; the daily total had already fallen from ~30k to ~6k by 23 Nov as the November hits faded. The skip rate
+(left within 3 s) rose from a median 39 % to 50 %. Whether new unlabelled reels are being held back is unproven; the
+label is applied anyway because Meta requires it and it costs nothing. Only Account Status (owner, in the app) can
+confirm a restriction.
 
 **Rules (all blocking):**
 0. **AI disclosure on everything we publish (from the next publish).** Instagram API changelog 2026-06-22: «Set the new
@@ -1161,8 +1219,10 @@ Re-check Kill Switch first. Then, using `account: instagram_beath-billow`,
    If a child ends in `ERROR`, recreate that one child once. If it fails again, fall back to the image
    children (`image_url` of the JPEGs) for the whole carousel, publish without music, and log
    `music_fallback`. A post is never skipped because of music.
-2. `INSTAGRAM_POST_IG_USER_MEDIA` with `media_type: CAROUSEL`, `children` = the
-   three ids in order, `caption` = the exact caption (raw `#`, not `%23`). Save
+2. **Parent container with the AI label (V2.3):** workbench `create_container('carousel_parent', {'media_type':
+   'CAROUSEL', 'children': '<id1>,<id2>,<id3>', 'caption': <exact caption, raw #>})` from
+   `meshkani-pro/workbench/ig_publish.py` (it adds `is_ai_generated: true`; the Composio tool drops the field, so it is
+   not used for the parent). Save the returned evidence under `post.ai_label`. Save
    `post.carousel_container_id`, set status `PUBLISHING`, set
    `post.publish_requested_at`, write the state file.
 3. `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` with `creation_id` = carousel container
@@ -1173,6 +1233,8 @@ Re-check Kill Switch first. Then, using `account: instagram_beath-billow`,
    `id,caption,permalink,timestamp,username,media_type,children{media_url,media_type}`):
    username, `CAROUSEL_ALBUM`, caption equals the approved caption, three children
    in order (`VIDEO` children when the music versions were used). Save permalink and `published_at`; status `PUBLISHED`.
+   Then `label_readback(post.media_id)` → add it to `post.ai_label.readback`; `is_ai_generated` must be `true`
+   (V2.3; false, null or an error = `AI_LABEL_INCIDENT` in the Log and a message to setup, never a republish).
 6. Update the `Carousel Posts` row: Status `Published`, Actual Publish time,
    Published Post URL. Read back to confirm. If the sheet
    write fails, keep the state file as truth and retry only the sheet write.
@@ -1182,14 +1244,14 @@ For each story not yet `PUBLISHED`:
 1. Re-check Kill Switch and `check-deadline`. Window closed → mark remaining
    stories `FAILED` (reason: late), log, go to §2.6.
 2. If it has a `container_id` but no `media_id`, reconcile it first (§2.5).
-3. `INSTAGRAM_POST_IG_USER_MEDIA` with `image_url`, `media_type: STORIES` → save
-   `container_id` (status `CONTAINER_CREATED`, write state).
+3. `create_container('story', {'media_type': 'STORIES', 'image_url': <url>})` (ig_publish.py, adds the AI label) →
+   save `container_id` and the evidence as `ai_label` (status `CONTAINER_CREATED`, write state).
 4. `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` → save `media_id`.
 5. Verify with `INSTAGRAM_GET_IG_MEDIA` (`id,permalink,timestamp,media_product_type,username`):
    `STORY`, right username; and/or `INSTAGRAM_GET_IG_USER_STORIES` (ig_user_id
    `17841471767180096`). Save permalink, `published_at` (story times as UTC ISO, e.g. `2026-11-13T05:32:36+00:00`;
    analytics reads the clock part as UTC, so a +03:30 string shows the story 3.5 h late), `expires_at` (+24 h),
-   status `PUBLISHED`, write state.
+   status `PUBLISHED`, write state. Then `label_readback(media_id)` → `ai_label.readback` (must be `true`, V2.3).
 6. Update the story row: Status `Published`, Actual time, Published Story URL,
    Instagram Media ID, Parent Post URL, Expires At, Notes.
 A failed story never causes the post to be published again.
@@ -1671,23 +1733,27 @@ narrator talks, nothing attractive in the picture").
    motion_history.json --reel <reel.mp4> --cover <cover.jpg>`. Exit 3 → status `SKIPPED_QA`, log the reasons,
    do not publish. After a verified publish, append `gate.history_entry` to `motion_history.json` on Drive.
 4. `tehran.py wait-until <slot>` (09:00 or 15:00); `check-deadline <slot_key>` must exit 0. `DRY_RUN` → stop here.
-5. `share_public` the MP4 and the cover. Re-check Kill Switch. `INSTAGRAM_POST_IG_USER_MEDIA` with
-   `ig_user_id`, `media_type: REELS`, `video_url: public_image_url(video_id)`, `cover_url:
-   public_image_url(cover_id)`, `caption` (raw `#`), `share_to_feed: true` → save `reel.container_id`,
-   status `PUBLISHING`, write state.
+5. `share_public` the MP4 and the cover. Re-check Kill Switch. Workbench `create_container('reel', {'media_type':
+   'REELS', 'video_url': public_image_url(video_id), 'cover_url': public_image_url(cover_id), 'caption': <raw #>,
+   'share_to_feed': True})` (`meshkani-pro/workbench/ig_publish.py`; it adds `is_ai_generated: true`, which the Composio
+   tool `INSTAGRAM_POST_IG_USER_MEDIA` drops) → save `reel.container_id` and the evidence as `reel.ai_label`,
+   status `PUBLISHING`, write state. No container without the label: if the helper returns an error, stop and log.
 6. Poll `INSTAGRAM_GET_POST_STATUS` every ~20 s (max ~10 min, inside the window) until `FINISHED`.
    `ERROR`/`EXPIRED` before any publish call → one new container is allowed; a second failure → `FAILED`.
 7. `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` (`creation_id` = container, `max_wait_seconds` 60) → save
    `reel.media_id`. Unclear result → §2.5, never a second publish call before reconciliation.
 8. Verify `INSTAGRAM_GET_IG_MEDIA` (`id,permalink,timestamp,media_product_type,media_type,username,caption`):
-   `REELS`, right username, caption matches. Save permalink/time → `PUBLISHED`.
+   `REELS`, right username, caption matches. Save permalink/time → `PUBLISHED`. Then `label_readback(reel.media_id)`
+   → `reel.ai_label.readback`; `is_ai_generated` must be `true` (V2.3). False, null or an error = `AI_LABEL_INCIDENT`
+   in the Log and a message to setup; never republish to fix it.
 9. `Reels` row: Status `Published`, Actual Publish time, Published Post URL, Instagram Media ID.
 10. **Reel as a Story** (when the slot file has `story.drive_file_id`; user rule 2026-10-21: every reel is
     also shared to the Story). Right after the reel is verified: re-check Kill Switch; `share_public`
-    the story MP4; `INSTAGRAM_POST_IG_USER_MEDIA` with `media_type: STORIES`, `video_url:
-    public_image_url(story_id)` → save `story.container_id` (`CONTAINER_CREATED`); poll
+    the story MP4; `create_container('story', {'media_type': 'STORIES', 'video_url': public_image_url(story_id)})`
+    (ig_publish.py, AI label on) → save `story.container_id` and `story.ai_label` (`CONTAINER_CREATED`); poll
     `INSTAGRAM_GET_POST_STATUS` until `FINISHED` (max ~8 min); `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH`
     → `story.media_id`; verify `INSTAGRAM_GET_IG_MEDIA` (`media_product_type` `STORY`, username);
+    `label_readback(story.media_id)` → `story.ai_label.readback` (must be `true`);
     save permalink, published_at, expires_at (+24 h), `PUBLISHED`. Stories accept 3–60 s video: the
     story file is the reel cut to ≤ 60 s at a sentence boundary + the end card (REEL_PREPARE makes it:
     `REEL-NNN-story.mp4`). A failed story never re-publishes the reel. Add a `Stories` row (Story ID
