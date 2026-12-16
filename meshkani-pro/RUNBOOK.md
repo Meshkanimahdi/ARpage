@@ -106,7 +106,22 @@ Mahdi, 2026-12-16: «واقعاً ریلزهای آخری به شدت آشغال
 - The same story ran twice under two slugs (REEL-099 `openai-math-proof-claims`, REEL-102 `openai-math-proof-update`).
 - Nothing in the system reacted to the views: the same looks kept coming for 12 days.
 
+**Probable main cause of the reach collapse (found 2026-12-16):** on 2 Dec 2026 Meta made **undisclosed realistic
+AI images, video and audio ineligible for recommendations**, and accounts that keep posting it can lose recommendation
+eligibility as a whole (REEL-081 itself reported it: techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-
+realistic-ai-generated-content). Every reel carries a realistic ElevenLabs voice and many carry photoreal plates, and all
+were published with `is_ai_generated: false`. The floor fell from ~1,300 to ~200 the next day (23 of 28 reels ≥ 1k
+views 13 Nov–2 Dec; 1 of 22 since 3 Dec); account reach fell from 24–32k a day (17–20 Nov) to 2–3k; new followers from
+90–177 a day to 9–21. Labelled AI content keeps its eligibility; cartoons and animation need no label.
+
 **Rules (all blocking):**
+0. **AI disclosure on everything we publish (from the next publish).** Instagram API changelog 2026-06-22: «Set the new
+   `is_ai_generated` parameter to `true` when creating a media container to apply the AI info label. For carousels, set
+   `is_ai_generated` on the carousel container only.» `INSTAGRAM_POST_IG_USER_MEDIA` does not take the field, so create
+   every container (reel, carousel parent, story) with `proxy_execute('POST', '/me/media', 'instagram', body={...,
+   'is_ai_generated': True})` (tested 2026-12-16: container created), then publish with
+   `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` as before. After publishing, `GET /{media_id}?fields=is_ai_generated` must be
+   `true`; if not, log it and tell setup. The label cannot be added to old posts through the API.
 1. **The house cover = the Buffett cover, for every reel (and carousel slide 1 in 4:5).** `node news-reel/cover_house.mjs
    covers.json` (`news-reel/cover_house.html`):
    - a full-bleed **real photo of the story's subject** (official press photo, Wikimedia Commons, the company's own
