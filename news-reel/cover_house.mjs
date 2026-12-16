@@ -13,7 +13,10 @@ const V = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const b = await chromium.launch({executablePath: process.env.CHROME || undefined}); const p = await b.newPage({viewport: {width: 1080, height: 1920}});
 let failed = 0;
 for (const v of V) {
-  const bg = v.bg.startsWith('http') || v.bg.startsWith('/') ? v.bg : '/' + path.relative(repo, path.resolve(v.bg));
+  // bg: an http(s) URL, a file path (absolute or relative to the cwd) or a path from the repo root
+  const abs = fs.existsSync(v.bg) ? path.resolve(v.bg) : path.join(repo, v.bg);
+  const bg = v.bg.startsWith('http') ? v.bg : '/' + path.relative(repo, abs);
+  if (!v.bg.startsWith('http') && (!fs.existsSync(abs) || path.relative(repo, abs).startsWith('..'))) { console.log(v.id, 'ISSUES: background file not found inside the repo:', v.bg); failed++; continue; }
   const H = v.h || 1920; await p.setViewportSize({width: 1080, height: H});
   const u = `http://127.0.0.1:${srv.address().port}/news-reel/cover_house.html?` + new URLSearchParams({bg, l1: v.l1 || '', l2: v.l2 || '', chip: v.chip || '', credit: v.credit || '', fy: String(v.fy ?? 35), a: v.a || '', h: String(H)});
   await p.goto(u); await p.evaluate(() => window.ok); await p.waitForTimeout(200);

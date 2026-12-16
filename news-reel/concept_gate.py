@@ -30,6 +30,9 @@ BARS = {'reel': {'headline_clarity': 6, 'hook_plan': 6, 'cover_plan': 6, 'story_
         'post': {'headline_clarity': 6, 'cover_plan': 6, 'story_appeal': 6, 'save_value': 6, 'share_value': 6}}
 
 
+sys.path.insert(0, str(HERE))
+
+
 def words(s):
     return len(re.sub(r'[*|]', ' ', s or '').split())
 
@@ -74,6 +77,30 @@ def lint(d, kind, hist_path):
         rep = [x for x in _h[-45:] if str(x.get('theme') or '').lower() == th or (len(_k(th)) == 3 and _k(x.get('theme')) == _k(th))]
         if rep and not st.get('update'):
             f.append(f"theme «{th}» was already covered in {rep[-1].get('reel')}: no story twice unless there is a real update (then say what is new in story.update) — §000")
+    # RUNBOOK V2.2 (2026-12-16): the same story by meaning, not by title. entities / event / claim against the last 45
+    # reels and the day's other items; a match needs a sourced update or a written reason per matched reel.
+    if kind == 'reel':
+        for k_ in ('entities', 'event', 'claim'):
+            if not st.get(k_): f.append(f'story.{k_} missing: canonical names in Latin, what happened (3-6 words), the main claim — RUNBOOK V2.2')
+        if st.get('entities'):
+            import dedupe as _dd
+            today_items = [dict(x, reel=x.get('content_id') or x.get('reel') or 'today') for x in (c.get('today_items') or [])]
+            hits = _dd.repeats(st, _h[-45:] + today_items, last=45 + len(today_items))
+            upd = st.get('update') or {}; why = st.get('not_a_repeat') or {}
+            upd_ok = isinstance(upd, dict) and all(upd.get(k_) for k_ in ('previous_fact', 'new_fact', 'source'))
+            for reel_, reason_ in hits:
+                if upd_ok or why.get(reel_): continue
+                f.append(f"same story as {reel_} ({reason_}): give story.update {{previous_fact, new_fact, source}} with a new angle and cover, or story.not_a_repeat[\"{reel_}\"] = why it is a different story — RUNBOOK V2.2")
+            if st.get('update') and not upd_ok: f.append('story.update must be {previous_fact, new_fact, source} — RUNBOOK V2.2')
+        if len(st.get('nearest') or []) < 3 and len(_h) >= 3:
+            f.append('story.nearest missing: the 3 closest past reels, one line each on why this is not a repeat — RUNBOOK V2.2')
+        # RUNBOOK V2.6: why this topic. Five candidates from the 72-hour scan, one selected, each with its reason.
+        cands = c.get('candidates') or []
+        if len(cands) < 5: f.append(f'{len(cands)} candidates recorded: list at least 5 from the 72-hour live scan (claim, evidence_url, event_date, source_date, why_iran, decision, reason) — RUNBOOK V2.6')
+        for i_, cd in enumerate(cands):
+            miss_ = [k_ for k_ in ('claim', 'evidence_url', 'event_date', 'source_date', 'why_iran', 'decision', 'reason') if not cd.get(k_)]
+            if miss_: f.append(f'candidate {i_ + 1} missing {miss_}')
+        if cands and sum(1 for cd in cands if cd.get('decision') == 'selected') != 1: f.append('exactly one candidate must have decision: selected')
     heat = st.get('heat')
     if heat not in ('hot', 'fresh'): f.append('story.heat must be hot (everyone is talking about it now, anchor ≤ 3 days) or fresh (anchor ≤ 7 days) — §000')
     try:

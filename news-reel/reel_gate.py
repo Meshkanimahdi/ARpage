@@ -166,6 +166,22 @@ def main():
             sha = hashlib.sha256(bp.read_bytes()).hexdigest()[:16]; boards_sha.append(sha)
             if sha in old_sha: fails.append(f'image board {b} was already used by an earlier reel: generate new frames for this reel (RUNBOOK §00.25)')
 
+    # 4a3. independent review of the first three seconds (RUNBOOK V2.5, 2026-12-16; the skip rate rose from 39 % to 50 %)
+    hp = d / 'critic_hook.json'
+    if not hp.exists(): fails.append('no critic_hook.json: run hook_frames.py and the independent hook critic (RUNBOOK V2.5)')
+    else:
+        hk = json.loads(hp.read_text()); info['hook_review'] = {k: hk.get(k) for k in ('subject_in_frame0', 'message_clear_by_3s', 'first_answer_s')}
+        hs_ = (hk.get('scores') or {}).get('hook_score')
+        if not isinstance(hs_, (int, float)) or hs_ < 7: fails.append(f'hook_score {hs_} (first three seconds) is under 7')
+        if hk.get('subject_in_frame0') is not True: fails.append('the subject is not on screen in frame 0')
+        if hk.get('message_clear_by_3s') is not True: fails.append('the question or message is not clear within 3 s')
+        fa_ = hk.get('first_answer_s')
+        if not isinstance(fa_, (int, float)): fails.append('critic_hook.json first_answer_s missing (timecode of the first useful answer)')
+        elif fa_ > 8: fails.append(f'the first useful answer comes at {fa_} s (max 8)')
+        rt_ = hk.get('routing') or {}
+        if str(rt_.get('content_id')) != str(story.get('content_id')) or rt_.get('phase') != 'hook':
+            fails.append('critic_hook.json belongs to another content or phase (routing mismatch, RUNBOOK V2.1)')
+
     # 4b. topic cooldown (user rule 2026-10-26: robots/workers two days running): the field must differ from the
     # last 4 reels (≈ 36 h), and from the posts of the last 2 days when the run passes them in story.json → recent_fields
     fld = story.get('field', '')
@@ -232,7 +248,7 @@ def main():
     out = {'pass': not fails, 'fails': fails, 'hard_fails': hard_fails, 'score_fails': score_fails,
            'low_score_publish_allowed': not hard_fails, 'info': info,
            'history_entry': {'reel': story.get('content_id', ''), 'date': story.get('date', ''), 'prompt': pid, 'engine': eng,
-                             'category': cat, 'field': story.get('field', ''), 'voice': story.get('voice', ''), 'voice_gender': vg, 'engine_new': bool(story.get('engine_new')), 'photo_led': (info.get('photo_probe') or {}).get('photo_led_share'), 'visual_mode': vm, 'boards': boards_sha, 'mix': (story.get('mix') or (story.get('story') or {}).get('mix', '')), 'ai_anchor': (story.get('ai_anchor') or {}).get('url', ''), 'series': (story.get('series') or {}).get('name', ''), 'series_part': (story.get('series') or {}).get('part'), 'sfx': sorted(sx_now), 'life': story.get('life'), 'theme': story.get('theme', ''), 'heat': story.get('heat', ''), 'cover_pos': (json.loads(rep_p.read_text()).get('pos') if rep_p.exists() else ''),
+                             'category': cat, 'field': story.get('field', ''), 'voice': story.get('voice', ''), 'voice_gender': vg, 'engine_new': bool(story.get('engine_new')), 'photo_led': (info.get('photo_probe') or {}).get('photo_led_share'), 'visual_mode': vm, 'boards': boards_sha, 'entities': (story.get('story') or story).get('entities') or [], 'event': (story.get('story') or story).get('event', ''), 'claim': (story.get('story') or story).get('claim', ''), 'mix': (story.get('mix') or (story.get('story') or {}).get('mix', '')), 'ai_anchor': (story.get('ai_anchor') or {}).get('url', ''), 'series': (story.get('series') or {}).get('name', ''), 'series_part': (story.get('series') or {}).get('part'), 'sfx': sorted(sx_now), 'life': story.get('life'), 'theme': story.get('theme', ''), 'heat': story.get('heat', ''), 'cover_pos': (json.loads(rep_p.read_text()).get('pos') if rep_p.exists() else ''),
                              **({f'cover_{k}': json.loads(rep_p.read_text()).get(k, '') for k in ('kicker', 'sub', 'twist', 'style', 'accent')} if rep_p.exists() else {})}}
     (d / 'gate.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(json.dumps(out, ensure_ascii=False))

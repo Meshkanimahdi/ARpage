@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""Eight cover candidates from two 4-panel boards (RUNBOOK §00.23, user rule 2026-11-04).
+"""Eight house-cover candidates: 4 wordings on 2 photos (RUNBOOK §00.23, §0000 rule 1, V2.2).
 
-  python3 meshkani-pro/scripts/cover_candidates.py --boards b1.png b2.png --out work/cover_x --cover-json cover.json
-Crops every board into its 4 vertical panels (9:16 from the centre), renders news-reel/cover.html on each with
-one of 4 headlines from cover.json "headlines" (2 backgrounds per headline), and writes <out>/cover_candidates.jpg (4x2 contact sheet) plus <out>/cand_N/cover.jpg.
+  python3 meshkani-pro/scripts/cover_candidates.py --cover-json cover.json --out work/story/cover_cands [--h 1350]
+cover.json:
+  {"photos":    [{"file": "raw/buffett.jpg", "bg_kind": "photo", "bg_source": "https://commons.wikimedia.org/…",
+                  "credit": "Photo: Mark Hirschey · CC BY-SA 2.0 · Wikimedia Commons", "fy": 30}, {…second photo…}],
+   "headlines": [{"l1": "وارن بافت درگذشت؛", "l2": "سه درسش برای تو", "chip": "۱۹۳۰ – ۲۰۲۶"}, ×4 different angles],
+   "accent": "#F3B630"}
+bg_kind = photo (a real photo with its licence or press source) | photoreal (a photoreal panel; never shown as a
+record of the event). Renders news-reel/cover_house.html through cover_house.mjs: candidate k uses headline (k-1)//2
+on photo (k-1)%2. Writes <out>/cand_N.jpg (+ .report.json) and <out>/cover_candidates.jpg (4 x 2, numbered).
+Exit 5 when any candidate breaks the template (too long, a label, a missing credit or source).
 """
 import argparse, json, subprocess, sys
 from pathlib import Path
@@ -12,49 +19,35 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent.parent.parent
 
 
-def panels(board, n=4):
-    im = Image.open(board).convert('RGB'); W, H = im.size; pw = W // n
-    out = []
-    for i in range(n):
-        p = im.crop((i * pw, 0, (i + 1) * pw, H))
-        # trim black gutters: shave 1.5 % each side, then crop to 9:16 from the centre
-        w, h = p.size; m = int(w * 0.015); p = p.crop((m, 0, w - m, h)); w, h = p.size
-        th = int(w * 16 / 9)
-        if th <= h: y = (h - th) // 2; p = p.crop((0, y, w, y + th))
-        else: tw = int(h * 9 / 16); x = (w - tw) // 2; p = p.crop((x, 0, x + tw, h))
-        out.append(p.resize((1080, 1920), Image.LANCZOS))
-    return out
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--boards', nargs='+', required=True); ap.add_argument('--out', required=True); ap.add_argument('--cover-json', required=True)
+    ap.add_argument('--cover-json', required=True); ap.add_argument('--out', required=True); ap.add_argument('--h', type=int, default=1920)
     a = ap.parse_args(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    cj = json.loads(Path(a.cover_json).read_text()); covers = []
-    # user rule 2026-11-05 (REEL-039): the 8 candidates vary the WORDING as well as the background. cover.json carries
-    # "headlines": [{"title", "kicker"}, ×4] (one per angle W / N / H / controversial); candidate k gets headline (k-1)//2.
-    heads = cj.get('headlines') or []
-    if len(heads) < 4: sys.exit('cover.json needs "headlines": 4 different {title, kicker} (angles W, N, H, controversial) — RUNBOOK §00.23')
-    k = 0
-    for b in a.boards:
-        for p in panels(b):
-            k += 1; d = out / f'cand_{k}'; d.mkdir(exist_ok=True)
-            p.save(d / 'bg.jpg', quality=92); c = {x: y for x, y in cj.items() if x != 'headlines'}; c['bg'] = 'bg.jpg'
-            c.update(heads[min((k - 1) // 2, len(heads) - 1)])
-            (d / 'cover.json').write_text(json.dumps(c, ensure_ascii=False))
-            r = subprocess.run(['node', str(HERE / 'news-reel' / 'cover_render.mjs'), f'--dir={d}'], capture_output=True, text=True)
-            if r.returncode != 0: print(f'cand_{k}:', (r.stdout + r.stderr)[-300:], file=sys.stderr)
-            covers.append(d / 'cover.jpg')
-    tw, th = 540, 960; cols = 4; rows = (len(covers) + cols - 1) // cols
-    sheet = Image.new('RGB', (cols * tw + (cols + 1) * 12, rows * th + (rows + 1) * 12 + rows * 40), (18, 18, 18))
-    dr = ImageDraw.Draw(sheet)
+    cj = json.loads(Path(a.cover_json).read_text()); base = Path(a.cover_json).resolve().parent
+    photos, heads = cj.get('photos') or [], cj.get('headlines') or []
+    if len(photos) != 2: sys.exit('cover.json needs "photos": exactly 2 (file, bg_kind, bg_source, credit)')
+    if len(heads) != 4: sys.exit('cover.json needs "headlines": 4 different {l1, l2, chip}')
+    if len({(h.get('l1'), h.get('l2')) for h in heads}) < 4: sys.exit('the 4 headlines must differ')
+    jobs = []
+    for k in range(8):
+        h, p = heads[k // 2], photos[k % 2]
+        f = Path(p['file']); f = f if f.is_absolute() else base / f
+        jobs.append({'id': f'cand_{k + 1}', 'bg': str(f), 'bg_kind': p.get('bg_kind', ''), 'bg_source': p.get('bg_source', ''), 'credit': p.get('credit', ''),
+                     'fy': p.get('fy', 35), 'l1': h.get('l1', ''), 'l2': h.get('l2', ''), 'chip': h.get('chip', ''), 'a': cj.get('accent', ''), 'h': a.h,
+                     'out': str(out / f'cand_{k + 1}.jpg')})
+    (out / 'jobs.json').write_text(json.dumps(jobs, ensure_ascii=False, indent=1))
+    r = subprocess.run(['node', str(HERE / 'news-reel' / 'cover_house.mjs'), str(out / 'jobs.json')], capture_output=True, text=True)
+    print(r.stdout.strip() or r.stderr[-400:])
+    tw, th = 432, int(432 * a.h / 1080); cols = 4
+    sheet = Image.new('RGB', (cols * tw + (cols + 1) * 12, 2 * th + 3 * 12 + 2 * 40), (18, 18, 18)); dr = ImageDraw.Draw(sheet)
     try: font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 30)
     except Exception: font = ImageFont.load_default()
-    for i, c in enumerate(covers):
-        if not c.exists(): continue
+    for i, j in enumerate(jobs):
+        if not Path(j['out']).exists(): continue
         x = 12 + (i % cols) * (tw + 12); y = 12 + (i // cols) * (th + 12 + 40)
-        sheet.paste(Image.open(c).resize((tw, th), Image.LANCZOS), (x, y + 40)); dr.text((x + 8, y + 4), str(i + 1), fill=(255, 212, 0), font=font)
-    sheet.save(out / 'cover_candidates.jpg', quality=90); print(out / 'cover_candidates.jpg', len(covers), 'candidates')
+        sheet.paste(Image.open(j['out']).resize((tw, th), Image.LANCZOS), (x, y + 40)); dr.text((x + 8, y + 4), str(i + 1), fill=(255, 212, 0), font=font)
+    sheet.save(out / 'cover_candidates.jpg', quality=90); print(out / 'cover_candidates.jpg')
+    sys.exit(5 if r.returncode != 0 else 0)
 
 
 if __name__ == '__main__':

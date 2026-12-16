@@ -186,3 +186,55 @@ def account_day(day_utc_start):
                                  'period': 'day', 'metric_type': 'total_value', 'since': since, 'until': until}, account=ACC)
     if err: return {}
     return {it['name']: (it.get('total_value') or {}).get('value') for it in res['data'].get('data', [])}
+
+
+# ---- 24 / 48 / 72 hour observations (RUNBOOK V2.4, 2026-12-16) ------------------------------------------------------
+WIN_TAB = 'Windows'
+WIN_HEAD = ['Day', 'Content ID', 'Slot Tehran', 'Media ID (prefix IG-)', 'Window h', 'Actual age h', 'Views', 'Reach', 'Nonfollower reach',
+            'Avg watch s', 'Duration s', 'Shares', 'Saves', 'AI readback', 'Cover evidence', 'Run ID', 'Critic run ID', 'Notes',
+            'Skip rate %', 'Type', 'Collected (Tehran)']
+
+
+def _win_tab():
+    meta = _data(_sx("GET", _BASE, params={'fields': 'sheets.properties.title'}))
+    if WIN_TAB not in [s['properties']['title'] for s in meta.get('sheets', [])]:
+        _sx("POST", _BASE + ":batchUpdate", body={'requests': [{'addSheet': {'properties': {'title': WIN_TAB}}}]})
+    if not vals(f"'{WIN_TAB}'!A1:U1"): put(f"'{WIN_TAB}'!A1", [WIN_HEAD])
+
+
+def record_windows(run_id='', tol=2.0, days=4):
+    """Append one row per item and window (24, 48, 72 h) when the item's real age is within `tol` hours of the window
+    and that (media, window) is not recorded yet. A window that was missed is never filled in later. Per-item
+    non-follower reach is not in the API (NA); null stays empty, never 0. Returns the rows added."""
+    _win_tab()
+    have = {(r[3], str(r[4])) for r in vals(f"'{WIN_TAB}'!A2:E5000") if len(r) >= 5}
+    CID, DUR, _ = slot_index(); now = dt.datetime.now(dt.timezone.utc); add = []
+    for m in list_media(days):
+        t0, teh_s = teh(m['timestamp']); age = (now - t0).total_seconds() / 3600
+        w = next((x for x in (24, 48, 72) if abs(age - x) <= tol), None)
+        mid = 'IG-' + str(m['id'])
+        if not w or (mid, str(w)) in have: continue
+        reel = m.get('media_product_type') == 'REELS'
+        ins = _ins(m['id'], (RM + ',reels_skip_rate') if reel else CM) or _ins(m['id'], RM if reel else CM) or {}
+        g, e = run_composio_tool('INSTAGRAM_GET_IG_MEDIA', {'ig_media_id': m['id'], 'fields': 'id,is_ai_generated'}, account=ACC)
+        ai = ((g or {}).get('data') or {}).get('is_ai_generated') if not e else None
+        num = lambda k: ins.get(k) if ins.get(k) is not None else ''
+        aw = ins.get('ig_reels_avg_watch_time')
+        add.append([teh_s[:10], CID.get(str(m['id']), 'manual'), teh_s[11:16], mid, w, round(age, 2), num('views'), num('reach'), 'NA',
+                    (round(aw / 1000, 2) if aw is not None else ''), (DUR.get(str(m['id'])) or ''), num('shares'), num('saved'),
+                    ('' if ai is None else str(bool(ai)).lower()), '', run_id, '', '', num('reels_skip_rate'),
+                    ('reel' if reel else 'carousel'), tnow()])
+    if add:
+        n = len(vals(f"'{WIN_TAB}'!A1:A5000")) + 1
+        put(f"'{WIN_TAB}'!A{n}", add)
+    return add
+
+
+def windows_json():
+    """The Windows tab as the list look_guard.py reads (--windows)."""
+    out = []
+    for r in vals(f"'{WIN_TAB}'!A2:U5000"):
+        r = r + [''] * (21 - len(r))
+        if r[19] != 'reel' or r[6] == '': continue
+        out.append({'content_id': r[1], 'media_id': r[3], 'window_h': r[4], 'age_h': r[5], 'views': r[6], 'reach': r[7]})
+    return out
