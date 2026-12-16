@@ -17,6 +17,14 @@ Daily schedule (Tehran, user rule **2026-11-10**, replaces the 2026-10-24 table)
 | **21:00** | reel + its story | 18:45, 19:45 |
 | **22:10, every 3 days** | PIVOT_REVIEW (§6b): deep page analysis; no virality → find why and pivot | — |
 
+**Read §V2 and §0000 first (2026-12-16): they override older lines here AND in the stored scheduled-task prompts.**
+The prepare prompts stored before 16 Dec still say «the motion style comes from the skill» and «a designed thumbnail
+cover with the headline system and grid variety». Those two lines are superseded: real pictures lead the reel
+(`visual_mode` image or mix, §0000 rule 2), the cover is the house cover (`cover_house.mjs`, §0000 rule 1), every
+container is created with the AI label (`ig_publish.py`, V2.3), and the V2 controls apply (critic routing, repeat
+check, hook review, decision log, 24/48/72 h windows, look guard). The new prompt texts are in
+`meshkani-pro/TRIGGER_PROMPTS_V2.md`; only this publisher conversation can store them (when Mahdi asks here).
+
 **Topic rules (Mahdi 2026-11-10, blocking):** «ریلز صدای جعلی قبلا منتشر شده، پس تکراریه… تو تاپیک‌ها مورد دیگر انتخاب کن».
 Every reel and carousel topic comes from the sheet tab `Topic Bank` (ticked first, else a Proposed row), never a topic the
 page already covered (check the Reels and Carousel Posts tabs: same subject = repeat, even with a new angle; e.g. voice-clone
@@ -1762,6 +1770,17 @@ narrator talks, nothing attractive in the picture").
 11. `unshare_public` every shared file. Log row.
 
 ---
+
+### 5.w Windows and look guard (RUNBOOK V2.4, 2026-12-16)
+At the end of every publish run (09:00, 12:00, 21:00), after the Performance refresh: workbench
+`record_windows(run_id)` (analytics.py; appends the 24 / 48 / 72 h rows of items that are at that age now).
+In the daily ANALYTICS run, after `record_windows()`: save `windows_json()` as `work/windows.json`, download
+`motion_history.json`, then `python3 news-reel/look_guard.py --history motion_history.json --windows work/windows.json
+--blocked news-reel/blocked_looks.json --apply`; commit and push `blocked_looks.json` when it changed, copy the
+`applied` lines to the Log, and when the exit code is 2 write the diagnosis (what the failed reels had in common:
+topic stake, first three seconds, cover, look, slot) to the Log and to setup before the next prepare.
+Also record the day's account split: `/me/insights?metric=reach,views&period=day&metric_type=total_value&
+breakdown=follow_type` for yesterday (UTC day) → `Insights` tab columns Follower reach / Non-follower reach.
 
 ### 5.x Refresh the Performance tab after every publish (user rule 2026-11-02)
 Mahdi: «با انتشار هر پست، استوری یا ریلز کل تب آپدیت بشه». At the end of every PUBLISH and REEL_PUBLISH run
