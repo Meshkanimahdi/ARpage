@@ -68,7 +68,7 @@ def pack(src, out, slot, run, content, revision, phase, kind):
         r = (json.loads(f.read_text()).get('routing') or {})
         verdicts.append({'file': f.name, 'phase': r.get('phase'), 'revision': r.get('revision'), 'critic': r.get('critic'), 'dispatch_id': r.get('dispatch_id')})
     man = {'slot_id': slot, 'run_id': run, 'content_id': content, 'revision': revision, 'phase': phase, 'kind': kind,
-           'packed_utc': dt.datetime.utcnow().isoformat(timespec='seconds') + 'Z', 'complete': not missing and not leaked, 'missing': missing,
+           'packed_utc': dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec='seconds') + 'Z', 'complete': not missing and not leaked, 'missing': missing,
            'withheld_for_secrets': leaked, 'redactions': redactions, 'verdicts': verdicts, 'files': files}
     (dest / 'manifest.json').write_text(json.dumps(man, ensure_ascii=False, indent=1))
     return dest, man

@@ -32,7 +32,7 @@ def add(path, provider, model, stage, run_id, content_id, attempt, request_id, u
     if request_id:
         for r in rows:
             if r['provider'] == provider and r.get('request_id') == request_id: return r, False
-    e = {'ts_utc': (now or dt.datetime.utcnow()).isoformat(timespec='seconds') + 'Z', 'provider': provider, 'model': model, 'stage': stage, 'run_id': run_id,
+    e = {'ts_utc': (now or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)).isoformat(timespec='seconds') + 'Z', 'provider': provider, 'model': model, 'stage': stage, 'run_id': run_id,
          'content_id': content_id or 'shared', 'attempt': int(attempt), 'request_id': request_id or None, 'usage': {'unit': unit, 'qty': qty},
          'currency': 'credits' if basis == 'credits' else currency, 'amount': amount, 'cost_basis': basis, 'outcome': outcome, 'note': note}
     Path(path).parent.mkdir(parents=True, exist_ok=True)

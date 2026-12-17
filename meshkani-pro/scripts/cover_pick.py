@@ -6,7 +6,7 @@
 fp.json = one fingerprint, or {"photos": [fingerprint of picture 1, fingerprint of picture 2]} (the winner's picture is used).
 Exit 0 = final cover and cover_decision.json written; 2 = bad input; 3 = too close to recent covers; 5 = template issue.
 """
-import argparse, json, math, subprocess, sys
+import argparse, json, math, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
 
@@ -81,18 +81,30 @@ def compare(fp, history):
     return fails, closest, diff
 
 
-def visual(new, prevs, min_pal):
-    """Palette distance of the picture area (4:5 grid crop) to each previous cover."""
-    N = grid_check.profile(new, True)
+def picture_area(path, tmp):
+    """The picture part of a cover: the upper 60 percent of its 4:5 grid crop, above the headline fade that every house cover shares."""
+    im = Image.open(path).convert('RGB'); w, h = im.size; th = w * 5 // 4
+    if h > th: top = (h - th) // 2; im = im.crop((0, top, w, top + th))
+    im = im.crop((0, 0, im.width, int(im.height * .6)))
+    out = Path(tmp) / (Path(path).stem + '_pic.jpg'); im.save(out, quality=92)
+    g = im.convert('L').resize((17, 16), Image.LANCZOS).tobytes()
+    return grid_check.profile(out, False), [g[r * 17 + c + 1] > g[r * 17 + c] for r in range(16) for c in range(16)]
+
+
+def visual(new, prevs, min_pal, min_struct):
+    """Compare the picture area with each previous cover: palette distance, and structure difference that survives a recolour."""
     rows, bad = [], []
-    for f in prevs:
-        P = grid_check.profile(f, True)
-        d = grid_check.pal_dist(N, P)
-        r = {'prev': Path(f).name, 'palette_dE': round(d, 1)}
-        if d < min_pal:
-            r['why'] = 'palette too close'
-            bad.append(r)
-        rows.append(r)
+    with tempfile.TemporaryDirectory() as t:
+        N, NS = picture_area(new, t)
+        for f in prevs:
+            P, PS = picture_area(f, t)
+            d = grid_check.pal_dist(N, P); st = sum(x != y for x, y in zip(NS, PS)) / len(NS)
+            r = {'prev': Path(f).name, 'palette_dE': round(d, 1), 'structure_diff': round(st, 3)}
+            why = [w for w, hit in (('same picture re-used or recoloured', st < min_struct), ('palette too close', d < min_pal)) if hit]
+            if why:
+                r['why'] = '; '.join(why)
+                bad.append(r)
+            rows.append(r)
     return rows, bad
 
 
@@ -100,7 +112,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cands', required=True); ap.add_argument('--scores', required=True); ap.add_argument('--fingerprint', required=True)
     ap.add_argument('--history', required=True); ap.add_argument('--out', required=True); ap.add_argument('--prev', nargs='*', default=[])
-    ap.add_argument('--owner-pick', type=int); ap.add_argument('--content-id', default=''); ap.add_argument('--min-pal', type=float, default=12.0)
+    ap.add_argument('--owner-pick', type=int); ap.add_argument('--content-id', default=''); ap.add_argument('--min-pal', type=float, default=6.0); ap.add_argument('--min-struct', type=float, default=0.30)
     ap.add_argument('--append-history', action='store_true')
     a = ap.parse_args()
     cd = Path(a.cands); out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
@@ -135,7 +147,7 @@ def main():
         if im.size != (1080, H): rep.setdefault('issues', []).append(f'rendered {im.size}, expected (1080, {H})')
         if H == 1920: im.crop((0, 285, 1080, 1635)).save(out.parent / 'cover_grid.jpg', quality=92)
         Image.open(out).resize((270, int(270 * H / 1080)), Image.LANCZOS).save(out.parent / 'cover_small.jpg', quality=88)
-    rows, vbad = visual(out, a.prev, a.min_pal) if r.returncode == 0 and a.prev else ([], [])
+    rows, vbad = visual(out, a.prev, a.min_pal, a.min_struct) if r.returncode == 0 and a.prev else ([], [])
     fp.update({'id': a.content_id, 'compared_ids': [h.get('id') for h in hist[-9:]], 'closest': closest, 'difference': diff, 'winner_id': int(winner)})
     code = 5 if rep.get('issues') else (3 if fails or vbad or errors else 0)
     dec = {'ok': code == 0, 'exit': code, 'content_id': a.content_id, 'winner': int(winner), 'owner_pick': a.owner_pick, 'best_by_score': int(best) if best else None,

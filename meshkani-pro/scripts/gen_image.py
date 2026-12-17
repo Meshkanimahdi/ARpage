@@ -152,9 +152,9 @@ def main():
     }
     Path(str(out) + ".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     if meta["cost_usd"] is None:
-        log("ok", "unknown", request_id=resp.get("id"), note=args.reason or args.kind)
+        log("ok", "unknown", request_id=resp.get("id") or meta["sha256"][:24], note=args.reason or args.kind)
     else:
-        log("ok", "billed", meta["cost_usd"], resp.get("id"), args.reason or args.kind)
+        log("ok", "billed", meta["cost_usd"], resp.get("id") or meta["sha256"][:24], args.reason or args.kind)
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.open("a") as fh:
         fh.write(json.dumps({"out": str(out), "kind": args.kind, "cost_usd": meta["cost_usd"], "override": args.override_reason}, ensure_ascii=False) + "\n")

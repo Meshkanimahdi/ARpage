@@ -119,8 +119,10 @@ Keep imagery free of rendered text. No decorative UI cards, charts as cover art,
    --history cover_history.json --prev work/grid/*.jpg --out <pkg>/cover.jpg --content-id <id> [--owner-pick N] --append-history`.
    It takes the best total (or the owner's pick, never a rejected candidate), compares the fingerprint with the
    last nine entries of cover_history.json (same picture source in the nine, or the previous cover's scene,
-   palette or accent, or fewer than two changes among camera, angle, light and setting = exit 3), measures the
-   palette distance of the 4:5 crop to the nine previous grid images, renders the winner through
+   palette or accent, or fewer than two changes among camera, angle, light and setting = exit 3), compares the
+   picture area (upper 60 percent of the 4:5 crop, above the shared headline fade) with the nine previous grid
+   images (a structure difference under 0.30 means the same picture re-used or recoloured, a palette distance
+   under 6 means the colours repeat; either = exit 3), renders the winner through
    `cover_house.mjs` and writes cover.jpg, cover_report.json, cover_grid.jpg (centred 4:5 preview),
    cover_small.jpg and cover_decision.json (scores, rejected reasons, winner, compared_ids, closest three,
    difference, image_calls_for_colour). On exit 5 shorten copy or fix framing; on exit 3 change the picture at

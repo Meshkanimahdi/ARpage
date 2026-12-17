@@ -30,7 +30,7 @@ def dispatch(d, want, critic, session):
     p = Path(d) / DISPATCH
     book = json.loads(p.read_text()) if p.exists() else {}
     rec = dict(want, critic=critic, requested_by=session, dispatch_id=secrets.token_hex(8),
-               issued_utc=dt.datetime.utcnow().isoformat(timespec='seconds') + 'Z')
+               issued_utc=dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec='seconds') + 'Z')
     book[_key(want['phase'], want['revision'])] = rec
     p.write_text(json.dumps(book, ensure_ascii=False, indent=1))
     return rec
