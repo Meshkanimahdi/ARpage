@@ -173,14 +173,14 @@ function scene(b, t) {
   switch (s.type) {
     case 'hook': {
       r += `<div class="ab" style="inset:0;overflow:hidden"><img src="${IMG(s.img)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:45% 58%;transform:scale(${mix(1.5, 1.17, sm(pr(ts, 0, 3.2))).toFixed(4)}) translate(${mix(-48, 48, pr(ts, 0, b.b)).toFixed(1)}px,${(Math.sin(ts * 1.7) * 22).toFixed(1)}px) rotate(${(Math.sin(ts * 1.1) * .8).toFixed(2)}deg)"></div>`;
-      r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 300px;transform:scale(${(1 + .035 * Math.sin(ts * 2.6)).toFixed(4)}) translateY(${(Math.sin(ts * 1.9) * 8).toFixed(1)}px)">${cutType(S.hook_lines || [S.headline], 200, 112, mix(.7, 1, pr(ts, 0, .5)), t)}</div>`;
+      r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 350px;transform:scale(${(1 + .035 * Math.sin(ts * 2.6)).toFixed(4)}) translateY(${(Math.sin(ts * 1.9) * 8).toFixed(1)}px)">${cutType(S.hook_lines || [S.headline], 250, 112, mix(.7, 1, pr(ts, 0, .5)), t)}</div>`;
       for (let q = 0; q < 9; q++) { const sp = .35 + hs(q, 41) * .5, ph = hs(q, 42), u = (ts * sp * .16 + ph) % 1, bx = 1180 - u * 1300, by = 1290 + hs(q, 43) * 420 - Math.sin(u * Math.PI) * 60, rot = ts * (40 + hs(q, 44) * 80) * (q % 2 ? 1 : -1);
         r += `<div class="ab" style="left:${bx.toFixed(0)}px;top:${by.toFixed(0)}px;width:${(46 + hs(q, 45) * 30).toFixed(0)}px;height:${(30 + hs(q, 46) * 22).toFixed(0)}px;background:#F7F5EF;background-image:linear-gradient(160deg,rgba(255,255,255,.6),rgba(0,0,0,.07));box-shadow:0 10px 10px rgba(0,0,0,.28);transform:rotate(${rot.toFixed(0)}deg)"></div>`; }
-      r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 880px;transform:translateY(${(Math.sin(ts * 2.4) * 12).toFixed(1)}px) rotate(${(Math.sin(ts * 1.8) * 2).toFixed(2)}deg)">${gather(idCopy(600, 380), 240, 770, 600, 380, 6, 4, ts, 3, [560, 1080, 640, 160])}</div>`;
-      r += chip(250, 1188, 'تصویرسازی', '#FFFDF7', 'var(--ink)', 32, pr(ts, 1.6, 2.0), false, 0);
-      r += chip(560, 1180, 'از یه عکس؟', 'var(--ink)', '#FFFDF7', 56, pr(ts, .6, 1.0) * (1 - pr(ts, b.b - 1.8, b.b - 1.6)), false, -4);
-      r += chip(100, 545, 'ChatGPT', 'var(--acc)', '#FFFDF7', 58, 1 - pr(ts, b.b - 1.8, b.b - 1.6), true, -3);
-      r += chip(100, 650, 'ادعا، تأیید نشده', 'var(--red)', '#FFFDF7', 56, 1, false, 2);
+      r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 880px;transform:translateY(${(Math.sin(ts * 2.4) * 12).toFixed(1)}px) rotate(${(Math.sin(ts * 1.8) * 2).toFixed(2)}deg)">${gather(idCopy(600, 380), 240, 810, 600, 380, 6, 4, ts, 3, [560, 1090, 640, 150])}</div>`;
+      r += chip(250, 1215, 'تصویرسازی', '#FFFDF7', 'var(--ink)', 32, 1, false, 0);
+      r += chip(560, 1215, 'از یه عکس؟', 'var(--ink)', '#FFFDF7', 56, pr(ts, .6, 1.0) * (1 - pr(ts, b.b - 1.8, b.b - 1.6)), false, -4);
+      r += chip(100, 595, 'ChatGPT', 'var(--acc)', '#FFFDF7', 58, 1 - pr(ts, b.b - 1.8, b.b - 1.6), true, -3);
+      r += chip(100, 700, 'ادعا، تأیید نشده', 'var(--red)', '#FFFDF7', 56, 1, false, 2);
       r += chip(380, 1330, s.promise || '۲ کارِ ساده', 'var(--acc)', '#FFFDF7', 64, pr(ts, b.b - 1.6, b.b - 1.2), false, 2);
       return r;
     }
@@ -207,7 +207,7 @@ function scene(b, t) {
       const n = Math.floor(cl(pr(ts, A + .3, b.b)) * 70);
       for (let i = 0; i < n; i++) { const fx = bx + 90 + hs(i, 1) * 420, fy = by + 330 + ((F(t) * 7 + i * 37) % 120) * (i < n - 8 ? 0 : 1) + hs(i, 2) * 420; r += `<div class="ab" style="left:${fx.toFixed(0)}px;top:${fy.toFixed(0)}px;width:26px;height:16px;background:#FFFDF7;border:2px solid #CFC9BC;transform:rotate(${(hs(i, 3) * 90).toFixed(0)}deg)"></div>`; }
       r += chip(130, 300, '۴ برگه‌ی *آزمایشی*'.replace(/\*/g, ''), 'var(--ink)', '#FFFDF7', 56, ki(0), false, -3);
-      r += chip(560, 1250, 'ضربدری، تیکه‌های ریز', 'var(--acc)', '#FFFDF7', 52, ki(1), false, 3);
+      r += chip(140, 1250, 'ضربدری، تیکه‌های ریز', 'var(--acc)', '#FFFDF7', 52, ki(1), false, 3);
       r += stamp('فقط ۱ عکس', 760, 500, 88, kw(11, .6), 'var(--blue)', 6);
       return r;
     }
