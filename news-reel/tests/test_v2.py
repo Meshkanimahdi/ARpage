@@ -31,22 +31,19 @@ ok('same source URL is flagged', 'REEL-098' in flagged({'entities': ['X'], 'even
 # ---------------------------------------------------------------- 2. critic routing
 with tempfile.TemporaryDirectory() as t:
     t = Path(t); want = {'slot_id': '2026-12-17|12:00', 'run_id': 'RUN-A', 'content_id': 'REEL-105', 'revision': '2', 'phase': 'concept'}
-    good = {'routing': dict(want, critic='critic-concept'), 'verdict': 'pass', 'scores': {'clarity': 8, 'hook': 7}}
-    (t / 'critic_concept.json').write_text(json.dumps(good))
-    ok('critic: the matching verdict is accepted', critic_check.check(t / 'critic_concept.json', want)[0] == 0)
+    d = critic_check.dispatch(t, want, 'critic-concept', 'session_A')
+    good = {'routing': dict(want, critic='critic-concept', dispatch_id=d['dispatch_id'], requested_by='session_A'), 'verdict': 'pass', 'scores': {'headline_clarity': 8, 'hook': 7}}
+    def chk(v): (t / 'critic_concept.json').write_text(json.dumps(v)); return critic_check.check(t / 'critic_concept.json', want, 'session_A')[0]
+    ok('critic: the matching verdict is accepted', chk(good) == 0)
     other = json.loads(json.dumps(good)); other['routing']['run_id'] = 'RUN-B'
-    (t / 'critic_concept.json').write_text(json.dumps(other))
-    ok('critic: a verdict of another run is rejected', critic_check.check(t / 'critic_concept.json', want)[0] == 4)
+    ok('critic: a verdict of another run is rejected', chk(other) == 4)
     stale = json.loads(json.dumps(good)); stale['routing']['revision'] = '1'
-    (t / 'critic_concept.json').write_text(json.dumps(stale))
-    ok('critic: a verdict of an older revision is rejected', critic_check.check(t / 'critic_concept.json', want)[0] == 4)
-    partial = {'routing': dict(want, critic='c'), 'verdict': 'pass'}
-    (t / 'critic_concept.json').write_text(json.dumps(partial))
-    ok('critic: a verdict without scores is rejected', critic_check.check(t / 'critic_concept.json', want)[0] == 4)
-    ok('critic: a missing verdict is rejected, not passed', critic_check.check(t / 'nope.json', want)[0] == 4)
+    ok('critic: a verdict of an older revision is rejected', chk(stale) == 4)
+    partial = {'routing': good['routing'], 'verdict': 'pass'}
+    ok('critic: a verdict without scores is rejected', chk(partial) == 4)
+    ok('critic: a missing verdict is rejected, not passed', critic_check.check(t / 'nope.json', want, 'session_A')[0] == 4)
     bad = json.loads(json.dumps(good)); bad['verdict'] = 'fail'
-    (t / 'critic_concept.json').write_text(json.dumps(bad))
-    ok('critic: a matching fail stays a fail', critic_check.check(t / 'critic_concept.json', want)[0] == 3)
+    ok('critic: a matching fail stays a fail', chk(bad) == 3)
 
 # ---------------------------------------------------------------- 3. look guard
 def hist(n, cat='UI', vm='motion', start=1):

@@ -19,6 +19,7 @@ Checks (any failure = exit 3, reasons in <dir>/gate.json):
      the engine file name starts with that id (a prompt may not borrow another prompt's engine); neither the
      id nor the engine was used in the last 10 reels of the history; the category differs from the previous reel;
   5. critic: <dir>/critic.json from an independent reviewer (RUNBOOK §4.4) with every score ≥ 7.
+  6. V3: cover_decision.json from cover_pick.py for this cover file; run.json and critic_dispatch.json bind the concept, hook and reel verdicts to this run's reviewers and session.
 On success it prints the history entry to append after publishing.
 """
 import argparse, hashlib, json, subprocess, sys
@@ -102,6 +103,13 @@ def main():
                 fails.append(f"cover {fk} «{v}» repeats a recent reel's cover (RUNBOOK §00.20)")
         if hist and rep.get('pos') and rep.get('pos') != 'center' and hist[-1].get('cover_pos') == rep.get('pos'):  # 2026-11-03: every cover is centred (§00.20), so position no longer varies
             fails.append(f"cover headline position '{rep.get('pos')}' repeats the previous reel's")
+    dp = d / 'cover_decision.json'
+    if not dp.exists(): fails.append('no cover_decision.json: pick the cover with cover_pick.py (8 candidates, independent scores, comparison with the last 9 covers) — RUNBOOK V3.1')
+    else:
+        dc = json.loads(dp.read_text()); info['cover_decision'] = {k: dc.get(k) for k in ('winner', 'owner_pick', 'best_by_score', 'scored_by')}
+        if not dc.get('ok'): fails.append('cover_decision.json is not ok: ' + '; '.join((dc.get('too_similar') or []) + (dc.get('template_issues') or []) + [v.get('why', '') + ' ' + v.get('prev', '') for v in dc.get('visual_too_close') or []]))
+        if len(dc.get('totals') or {}) + len(dc.get('rejected') or {}) != 8: fails.append('cover_decision.json does not account for all 8 candidates')
+        if cover.exists() and dc.get('cover_md5') != md5(cover): fails.append('cover_decision.json belongs to another cover file (md5 mismatch)')
     if cover.exists() and reel.exists():
         fr, diff = is_frame_of(cover, reel, d / 'qa' / 'gate')
         info['cover_vs_frames'] = diff
@@ -181,6 +189,16 @@ def main():
         rt_ = hk.get('routing') or {}
         if str(rt_.get('content_id')) != str(story.get('content_id')) or rt_.get('phase') != 'hook':
             fails.append('critic_hook.json belongs to another content or phase (routing mismatch, RUNBOOK V2.1)')
+
+    rp_ = d / 'run.json'
+    if not rp_.exists(): fails.append('no run.json {slot_id, run_id, content_id, revision, session_id}: reviewer identity cannot be checked (RUNBOOK V3.4)')
+    else:
+        import critic_check
+        rn = json.loads(rp_.read_text())
+        for ph, fn in (('concept', 'critic_concept.json'), ('hook', 'critic_hook.json'), ('reel', 'critic.json')):
+            want = {'slot_id': rn.get('slot_id'), 'run_id': rn.get('run_id'), 'content_id': rn.get('content_id'), 'revision': rn.get('revision'), 'phase': ph}
+            code, why = critic_check.check(d / fn, want, rn.get('session_id'))
+            if code == 4: fails.append(f'{fn}: ' + '; '.join(why))
 
     # 4b. topic cooldown (user rule 2026-10-26: robots/workers two days running): the field must differ from the
     # last 4 reels (≈ 36 h), and from the posts of the last 2 days when the run passes them in story.json → recent_fields

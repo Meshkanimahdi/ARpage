@@ -55,3 +55,52 @@ def label_readback(media_id):
             'published_utc': b.get('timestamp'), 'product_type': b.get('media_product_type'),
             'checked_utc': _dt.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
             'error': (str(err)[:300] if err else None) or (str(b.get('error'))[:300] if b.get('error') else None)}
+
+
+def publish_once(item, kind, fields, save, create=None, publish=None, find_live=None, readback=None):
+    """Publish one item at most once (RUNBOOK V3.4, 2.5). `item` is the slot file's dict for it; `save()` persists the slot
+    file after every step. A lost answer or a repeated task is reconciled against the live feed, never sent again."""
+    create = create or create_container
+    readback = readback or label_readback
+    item.setdefault('incidents', [])
+
+    def label(mid):
+        rb = readback(mid)
+        item.setdefault('ai_label', {})['readback'] = rb
+        if kind in LABELLED and (rb.get('error') or rb.get('is_ai_generated') is not True) and 'AI_LABEL_INCIDENT' not in item['incidents']:
+            item['incidents'].append('AI_LABEL_INCIDENT')
+        save()
+        return item
+
+    def reconcile():
+        mid = find_live(item) if find_live else None
+        if mid:
+            item.update(media_id=str(mid), status='PUBLISHED', reconciled=True); save()
+            return label(mid)
+        item['status'] = 'NEEDS_RECONCILIATION'
+        if 'PUBLISH_RESULT_UNKNOWN' not in item['incidents']: item['incidents'].append('PUBLISH_RESULT_UNKNOWN')
+        save()
+        return item
+
+    if item.get('status') == 'PUBLISHED' and item.get('media_id'):
+        return item
+    if item.get('status') in ('PUBLISH_SENT', 'NEEDS_RECONCILIATION'):
+        return reconcile()
+    if not item.get('container_id'):
+        ev = create(kind, fields)
+        item['ai_label'] = {'request': ev}
+        if ev.get('error') or not ev.get('container_id'):
+            item['status'] = 'FAILED_CONTAINER'; save()
+            return item
+        item.update(container_id=ev['container_id'], status='CONTAINER'); save()
+    item['status'] = 'PUBLISH_SENT'; save()
+    try:
+        r = publish(item['container_id'])
+    except Exception as e:
+        item['publish_error'] = str(e)[:200]
+        r = None
+    mid = (r or {}).get('id')
+    if not mid:
+        return reconcile()
+    item.update(media_id=str(mid), status='PUBLISHED'); save()
+    return label(mid)

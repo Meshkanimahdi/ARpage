@@ -1,6 +1,6 @@
 # Daily story reel — creative and production spec (user decisions, 2026-10-21)
 
-**Goal:** two reels every day, at 09:00 and 15:00 Tehran (user 2026-10-21), each grabbing attention in the first second, keeps people
+**Goal:** two reels every day, at 12:00 and 21:00 Tehran (RUNBOOK §V3; first set 2026-10-21), each grabbing attention in the first second, keeps people
 watching to the end (watch time, completion, rewatches) and makes them comment — built from a
 **trending, verified AI story** and told as a short story. 30–150 s by topic (RUNBOOK §4.0 rule 3), one narrator, **the on-screen text
 is the narration, word by word**. Approved reference: REEL-002 (Hinton, «لوله‌کش شو»), inspired by

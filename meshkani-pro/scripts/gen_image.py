@@ -18,6 +18,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cost_ledger
+
 CONFIG = json.loads((Path(__file__).resolve().parent.parent / "config.json").read_text())
 IMG = CONFIG["images"]
 
@@ -56,6 +59,11 @@ def main():
     ap.add_argument("--ledger", default=os.environ.get("IMG_LEDGER", "work/image_ledger.jsonl"))
     ap.add_argument("--max-calls", type=int, default=2)
     ap.add_argument("--override-reason", default="")
+    ap.add_argument("--cost-ledger", default=os.environ.get("COST_LEDGER", "work/cost_ledger.jsonl"))
+    ap.add_argument("--content", default=os.environ.get("CONTENT_ID", ""))
+    ap.add_argument("--run", default=os.environ.get("RUN_ID", ""))
+    ap.add_argument("--stage", default="image")
+    ap.add_argument("--reason", default="", help="why this image call is needed; a colour or type change is refused")
     args = ap.parse_args()
 
     if not os.environ.get("OPENROUTER_API_KEY"):
@@ -69,6 +77,11 @@ def main():
               "image of this package in one sheet (--kind board/postboard/storyboard3) and crop it; pass "
               "--override-reason only for a logged exception.", file=sys.stderr)
         return 7
+
+    allowed, why = cost_ledger.regen_check(cost_ledger.read(args.cost_ledger), args.content or "shared", args.reason)
+    if not allowed:
+        print(why, file=sys.stderr)
+        return 8
 
     prompt = Path(args.prompt_file).read_text()
     spec = IMG[args.kind]
@@ -88,20 +101,29 @@ def main():
                 dict(base, aspect_ratio=spec["fallback_aspect_ratio"])]
     last_err = None
     resp = used = None
+    tries = 0
+
+    def log(outcome, basis, amount=None, request_id=None, note=""):
+        cost_ledger.add(args.cost_ledger, "openrouter", args.model, args.stage, args.run, args.content, tries, request_id,
+                        "image", 1, basis, outcome, amount, "USD", note)
+
     for body in attempts:
         for retry in range(3):
+            tries += 1
             try:
                 resp, used = call(body), body
                 break
             except urllib.error.HTTPError as e:
                 detail = e.read().decode(errors="replace")[:600]
                 last_err = f"HTTP {e.code}: {detail}"
+                log("error", "unknown", note=f"HTTP {e.code}")
                 if e.code in (429, 500, 502, 503, 524, 529):
                     time.sleep(10 * (retry + 1))
                     continue
                 break
             except (urllib.error.URLError, TimeoutError) as e:
                 last_err = f"network: {e}"
+                log("error", "unknown", note="network error, charge not known")
                 time.sleep(10 * (retry + 1))
         if resp:
             break
@@ -129,6 +151,10 @@ def main():
         "created": resp.get("created"),
     }
     Path(str(out) + ".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    if meta["cost_usd"] is None:
+        log("ok", "unknown", request_id=resp.get("id"), note=args.reason or args.kind)
+    else:
+        log("ok", "billed", meta["cost_usd"], resp.get("id"), args.reason or args.kind)
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.open("a") as fh:
         fh.write(json.dumps({"out": str(out), "kind": args.kind, "cost_usd": meta["cost_usd"], "override": args.override_reason}, ensure_ascii=False) + "\n")

@@ -8,6 +8,7 @@ For each image: 5 dominant colours (k-means in Lab), mean lightness, light/dark 
 (where the bright, dark and saturated masses sit). Too similar = the palette distance to a previous image is below
 the threshold, or palette AND layout are both close, or the same light/dark key as each of the last 2 items.
 --crop45 compares the 4:5 grid crop that Instagram shows on the profile.
+--house (RUNBOOK V3.1): for covers from cover_house.mjs, which all carry the same dark lower fade; the light/dark alternation rule is skipped.
 """
 import argparse, json, sys
 from pathlib import Path
@@ -51,6 +52,7 @@ def pal_dist(p, q):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--new', required=True); ap.add_argument('--prev', nargs='+', default=[])
     ap.add_argument('--crop45', action='store_true'); ap.add_argument('--min-pal', type=float, default=18.0)
+    ap.add_argument('--house', action='store_true', help='house covers share the dark lower fade: skip the light/dark alternation rule')
     a = ap.parse_args()
     N = profile(a.new, a.crop45); rows, bad = [], []
     for i, f in enumerate(a.prev):
@@ -62,7 +64,7 @@ def main():
         elif pd < a.min_pal * 1.6 and ld < .08: r['why'] = 'palette and layout both close'
         if 'why' in r: bad.append(r)
         rows.append(r)
-    if len(a.prev) >= 2 and all(r['same_light_key'] for r in rows[:2]):
+    if not a.house and len(a.prev) >= 2 and all(r['same_light_key'] for r in rows[:2]):
         bad.append({'prev': 'last 2', 'why': 'same light/dark key as the last two items — alternate the grid rhythm'})
     rep = {'new': a.new, 'light': round(N['light'], 1), 'palette_lab': np.round(N['pal'], 1).tolist(), 'compared': rows, 'too_similar': bad, 'ok': not bad}
     # contact sheet: new first, then the previous items

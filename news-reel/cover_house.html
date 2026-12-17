@@ -3,12 +3,12 @@
    سبک الگو باشه»). One look for every reel cover:
    - a full-bleed REAL photo of the story's subject (official / press / Wikimedia) or a photoreal panel of a real-looking
      person or scene; the face or subject in the upper half (fy = object-position y, %);
-   - a small yellow chip with a date or a number (optional, ≤ 4 words), e.g. «۱۹۳۰ – ۲۰۲۶», «۴۰۰٪ گرون‌تر»;
+   - a small chip in the accent colour with a date or a number (optional, ≤ 4 words), e.g. «۱۹۳۰ – ۲۰۲۶»;
    - line 1 in white: the subject + the event («وارن بافت درگذشت؛»);
-   - line 2 in yellow: the viewer's stake («سه درسش برای تو»);
+   - line 2 in the story's accent colour: the viewer's stake («سه درسش برای تو»);
    - MESHKANI.PRO small under the headline; the photo credit tiny at the bottom; nothing else (no icons, UI, grids,
      dots, «?» art, extra lines or colours).
-   Query: bg, l1, l2, chip?, credit?, fy? (default 35), a? (accent, default #F3B630) */
+   Query: bg, l1, l2, chip?, credit?, fy? (default 35), a (accent, six-digit hex chosen per story, RUNBOOK V3.1) */
 @font-face{font-family:V;font-weight:900;src:url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2),url(/meshkani-pro/specials/gheybat/assets/fonts/Vazirmatn-Black.ttf)}
 @font-face{font-family:V;font-weight:900;src:url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-900-normal.woff2),url(/meshkani-pro/specials/gheybat/assets/fonts/Vazirmatn-Black.ttf);unicode-range:U+0000-00FF}
 @font-face{font-family:VB;font-weight:700;src:url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-700-normal.woff2),url(/meshkani-pro/specials/gheybat/assets/fonts/Vazirmatn-Bold.ttf)}
@@ -34,7 +34,7 @@ if(Q.get('a'))document.documentElement.style.setProperty('--a',Q.get('a'));
 const l1=Q.get('l1')||'', l2=Q.get('l2')||'', chip=Q.get('chip')||'', cr=Q.get('credit')||'';
 $('l1').textContent=l1; $('l2').textContent=l2; $('cr').textContent=cr;
 if(chip)$('chip').textContent=chip; else $('chip').remove();
-if(!l1||!l2)ISSUES.push('house cover needs two lines: l1 (subject + event, white) and l2 (the viewer\'s stake, yellow)');
+if(!l1||!l2)ISSUES.push('house cover needs two lines: l1 (subject + event, white) and l2 (the viewer\'s stake, accent colour)');
 if(/[❓❔?؟]\s*$/.test(l2)&&l2.length<6)ISSUES.push('line 2 is only a question mark');
 if(/هوش[\s‌]*مصنوعی|از دید/.test(l1+l2+chip))ISSUES.push('no «هوش مصنوعی» / «از دید…» label on a cover (RUNBOOK §00.20)');
 if(/[\u{1F300}-\u{1FAFF}]/u.test(l1+l2+chip))ISSUES.push('no emoji on the cover');
@@ -50,7 +50,7 @@ window.ok=(async()=>{
   if(r.bottom>1720*K+(H<1920?60:0))ISSUES.push(`headline block ends at y ${Math.round(r.bottom)} (> ${Math.round(1720*K)}): shorten the lines`);
   const words=(l1+' '+l2).trim().split(/\s+/).length;
   if(words>9)ISSUES.push(`${words} words in the headline (max 9)`);
-  window.REPORT={style:'house',renderer:'cover_house',accent:Q.get('a')||'#F3B630',font_px:fs,render_px:fs,pos:'house',top:Math.round(r.top),bottom:Math.round(r.bottom),
+  window.REPORT={style:'house',renderer:'cover_house',accent:Q.get('a')||'',font_px:fs,render_px:fs,pos:'house',top:Math.round(r.top),bottom:Math.round(r.bottom),
     lines:2,words,title:l1+' | '+l2,chip,height:H,safe_band:[Math.round(1100*K),Math.round(1720*K)+(H<1920?60:0)]};
 })();
 </script></body></html>

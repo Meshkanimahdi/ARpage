@@ -10,6 +10,7 @@
 // alignment of the plain text → trim → fixed brisk tempo. Writes <dir>/timeline.json and voice/trim/<id>.wav.
 // Key: env Elevenlabs_API_KEY (audio only, never printed). Model: eleven_v4 (user rule).
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import {execFileSync} from 'node:child_process';
+import {logVoice} from './cost_log.mjs';
 import {latinize, latinTerms} from './fa_lexicon.mjs';
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
 const dir = path.resolve(args.dir), TEMPO = +(args.tempo || 1.2);   // the brisk pace the user approved (2026-10-21)
@@ -71,6 +72,7 @@ async function tts(text, seed, out, lang = 'fa', voice = S.voice) {
       headers: {'xi-api-key': key, 'Content-Type': 'application/json'},
       body: JSON.stringify({text, model_id: MODEL, ...(lang ? {language_code: lang} : {}), seed,
         voice_settings: {stability: S.stability ?? 0.38, similarity_boost: 0.85, use_speaker_boost: true}})});
+    logVoice(r, {model: MODEL, stage: 'voice', text, key: out});
     if (!r.ok) throw new Error(`TTS ${r.status} ${(await r.text()).slice(0, 200)}`);
     fs.writeFileSync(out, Buffer.from(await r.arrayBuffer()));
   }, 'tts');

@@ -17,40 +17,22 @@ Daily schedule (Tehran, user rule **2026-11-10**, replaces the 2026-10-24 table)
 | **21:00** | reel + its story | 18:45, 19:45 |
 | **22:10, every 3 days** | PIVOT_REVIEW (§6b): deep page analysis; no virality → find why and pivot | — |
 
-**Read §V2 and §0000 first (2026-12-16): they override older lines here AND in the stored scheduled-task prompts.**
-The prepare prompts stored before 16 Dec still say «the motion style comes from the skill» and «a designed thumbnail
-cover with the headline system and grid variety». Those two lines are superseded: real pictures lead the reel
-(`visual_mode` image or mix, §0000 rule 2), the cover is the house cover (`cover_house.mjs`, §0000 rule 1), every
-container is created with the AI label (`ig_publish.py`, V2.3), and the V2 controls apply (critic routing, repeat
-check, hook review, decision log, 24/48/72 h windows, look guard). The new prompt texts are in
-`meshkani-pro/TRIGGER_PROMPTS_V2.md`; only this publisher conversation can store them (when Mahdi asks here).
+**Operational revision V3 · 2026-12-16 · proposed for rollout.** Apply §0 controls, account checks, locks,
+approval boundaries and budgets throughout. For creative and analytic conflicts use §V3, then §V2, §0000, §000,
+then earlier instructions. The opening schedule controls. Replace stored prompts using TRIGGER_PROMPTS_V3.md
+after staging validation. Until the installed version is checked, mark scheduler adoption unverified.
 
 **Topic rules (Mahdi 2026-11-10, blocking):** «ریلز صدای جعلی قبلا منتشر شده، پس تکراریه… تو تاپیک‌ها مورد دیگر انتخاب کن».
-Every reel and carousel topic comes from the sheet tab `Topic Bank` (ticked first, else a Proposed row), never a topic the
-page already covered (check the Reels and Carousel Posts tabs: same subject = repeat, even with a new angle; e.g. voice-clone
-calls were REEL-034 and POST-031). `Week Plan` rows are drawn from Topic Bank IDs. Mark the row Used after READY.
+Run the live scan first (§000). Record the winner in Topic Bank, or use a verified eligible bank entry
+when nothing is hot. Check both reels and posts, require a documented new fact for updates per §V2.2,
+and mark Used after READY. Week Plan is advisory.
 **Pronunciation (Mahdi 2026-11-10):** a Persian word the voice may misread goes in `news-reel/fa_respell.json` in Finglish
 (Latin) for the TTS side only, e.g. نجارها → `najjarha` (it was read NEJJARHA). Listen to every job/group name.
 **Covers (Mahdi 2026-11-10):** a realistic photo with a headline on it, not a graphic YouTube-style thumbnail: little
 or no pills/boxes/strokes; when the reel calls out a group (e.g. «نجارها»), the cover shows a real-looking person of that
 group (hands/back/three-quarter, no real person's likeness) and the group's name is in the headline.
-**Cover text placement (Mahdi 2026-11-18, blocking):** «تیتر کاورها رو اینقدر پایین یا خیلی بالا ننویس تو طراحی، بعضی‌ها دیگه
-خیلی به لبه‌ها نزدیکه». On the grid of REEL-056…061 the headlines sat at the very top or bottom (cover_real.html put them at
-top 300 px or bottom 230 px), under the view counter and partly outside the 4:5 crop. Now the headline and the handle are one
-block inside the **safe band: y 500–1420 (26 %–74 % of the height), 90 px from the sides**, `pos` = center (default) | upper |
-lower inside that band, ≥ 120 px, ≤ 3 lines. Render every realistic cover with `node news-reel/cover_real.mjs covers.json`
-(writes `cover_report.json`; exit 5 = shorten the headline, never move it to an edge); write the background prompt so the
-subject's face is not in the band where the text goes. `reel_gate.py` fails a cover outside the band or with a hand-written
-report. The same band applies to carousel slide 1 and to the 8 cover candidates (§00.23).
-**Headline type varies (Mahdi 2026-11-18, blocking):** «تیترها همه با یه فونت و یه استایل نباشه که یکنواخت باشه». Every cover on
-the grid had the same Vazirmatn-black headline with one gold word. `cover_real` now has six headline styles (`style` in the
-covers list): `bold` (Vazirmatn 900, coloured accent word), `poster` (Lalezar display), `serif` (Markazi, accent word
-underlined), `kufi` (Noto Kufi 900, highlighter band on the accent word), `tech` (Changa 800 with a short accent rule above),
-`soft` (El Messiri, a small first line and a big accent line). Rules: the style is **not one of the last 3 covers'**, the
-accent colour differs from the previous cover's, and the style fits the story (serif/soft for human and family stories,
-poster/tech/bold for money, jobs and hard news, kufi for warnings). Among the 8 candidates (§00.23) use at least 3 styles.
-Legibility first: if a style makes the headline harder to read on that photo, take another. `reel_gate.py` checks the rotation
-(history: `cover_style`, `cover_accent`).
+**Cover policy:** §V3.1 governs every reel and carousel opening. The old rotation of six headline styles,
+fixed gold accent and freely moving headline stack are retired. Keep the REEL-080 visual hierarchy.
 **Topics that win (Mahdi 2026-11-13, blocking):** «برو تو موضوع‌های جذاب‌تر… همش داری زندگی رو وصل می‌کنی به چت‌بات‌ها؛
 دنبال موضوعاتی باش مثل اون‌هایی که ریچ خوبی گرفتند و فالوور آوردند». The page's real hits (Performance tab): «همه می‌دونن… ولی
 یه هوش مصنوعی می‌پرسه: از کجا؟» (296k reach, 45.8k shares), «خودتو برای جنگ آماده کردی؟» (144k, 33k), «شغلت امن بمونه… لوله‌کش
@@ -95,6 +77,149 @@ Where this file and that brief disagree, the brief's safety rules win: never
 publish twice, never publish late, never publish unverified content.
 
 ---
+
+## V3. Production and learning
+
+### V3.1 One recognizable cover, a new scene for each story
+
+**Owner direction, 16 Dec.** Use REEL-080 as the composition reference. Its portrait, gold and dark palette
+belong to that story. Preserve full-bleed photography, a clear focal point in the upper frame, a restrained
+lower fade, small factual chip when helpful (up to four words), a white event line, a second line in one
+topic-specific accent for the audience stake, MESHKANI.PRO and the required credit. Two lines, nine words
+total maximum, accurate and readable at phone size. Use the same type hierarchy and lockup across the grid.
+Keep imagery free of rendered text. No decorative UI cards, charts as cover art, random portraits or badges.
+
+1. Write the story before choosing colours. Inspect the last nine grid items. Record the closest three, their
+   palettes and camera treatments. Choose a meaningful subject, action, environment, camera distance, light,
+   dominant colour and accent. Change the scene AND palette for the next story. A recolour of yesterday's
+   image or a new face pasted into the same scene fails. Vary at least two of framing, viewpoint, light and
+   environment from the immediate predecessor. Preserve real product colours and accurate identities.
+2. Source two genuinely different treatments of the same verified story. A can show the subject close up.
+   B can show it being used or the consequence in context. Use eligible, credited photos first. Where allowed,
+   generate photoreal editorial illustrations using §1.5.1 references. Never invent a documentary event or
+   use a synthetic likeness as proof. Respect existing budgets. Reuse eligible assets before new paid calls.
+3. Choose a palette from the scene. Examples only: a consumer device in cool graphite with an ice-blue accent,
+   family energy costs in a dusk kitchen with warm apricot, a science story in deep teal with mint.
+   If a neighbouring cover already has that mood, change light and framing at source. No fixed sector colours.
+   Check the accent against the actual fade and dark chip lettering. Reject low contrast or colour-only emphasis.
+4. Supply cover.json with two photos (file, bg_kind, bg_source, credit, fy), four different headlines
+   (l1, l2, chip) and an explicit six-digit hexadecimal accent: one `accent` for the story, or one per photo
+   (`photos[].accent`) when the two pictures need two colours. Both render in the same local run. The renderer
+   has no default colour: a missing accent, or one under 4.5:1 against the fade, is a template issue (exit 5).
+   Never count duplicates or request extra image generation for a colour change:
+   `cost_ledger.py regen-check` refuses a second image call whose reason is colour, accent, type or wording (exit 8).
+5. Run `python3 meshkani-pro/scripts/cover_candidates.py --cover-json cover.json --out work/cover_cands`
+   (add `--h 1350` for carousel slide 1). Require eight valid reports, check all eight and their 4:5 crops.
+   Keep four wordings × two images. An independent reviewer (dispatched as phase `cover`, V3.4) scores each of the
+   eight 0–10 on clarity, stake, relevance, legibility and distinct, or rejects it with a reason, in scores.json
+   {scored_by, candidates: {"1": {...} … "8": {...}}}. Keep owner selection rights. Do not waive factual or rights checks.
+6. Write fp.json: the design fingerprint {subject, scene, camera, angle, light, setting, palette, accent, source}
+   of each picture ({"photos": [A, B]}). Then run
+   `python3 meshkani-pro/scripts/cover_pick.py --cands work/cover_cands --scores scores.json --fingerprint fp.json
+   --history cover_history.json --prev work/grid/*.jpg --out <pkg>/cover.jpg --content-id <id> [--owner-pick N] --append-history`.
+   It takes the best total (or the owner's pick, never a rejected candidate), compares the fingerprint with the
+   last nine entries of cover_history.json (same picture source in the nine, or the previous cover's scene,
+   palette or accent, or fewer than two changes among camera, angle, light and setting = exit 3), measures the
+   palette distance of the 4:5 crop to the nine previous grid images, renders the winner through
+   `cover_house.mjs` and writes cover.jpg, cover_report.json, cover_grid.jpg (centred 4:5 preview),
+   cover_small.jpg and cover_decision.json (scores, rejected reasons, winner, compared_ids, closest three,
+   difference, image_calls_for_colour). On exit 5 shorten copy or fix framing; on exit 3 change the picture at
+   source. Never edit a report to pass. `reel_gate.py` fails without an ok cover_decision.json for the cover file.
+   cover_history.json lives beside motion_history.json; until it holds nine house covers the `--prev` images
+   carry the comparison. `grid_check.py --house` replaces the old light/dark alternation rule for house covers.
+   Fixed house typography is exempt from old layout-rotation rules. Existing visual QA and budget caps remain.
+
+### V3.2 The opening and the cover are separate decisions
+
+Run V2.5 without sound and then with narration. Compare the cover's promise to the first useful answer.
+Show the subject immediately. Pick real or photoreal scenes with overlays only where useful. Archive the
+actual hook frames and first_answer_s. Track 3-second skips, watch seconds, duration, watch ratio and shares
+per 1k reach independently. Never infer a retention curve from an average. Low skip alone cannot select a winner.
+
+### V3.3 Refresh memory before it drives a decision
+
+ANALYTICS builds a staged snapshot from current media, Performance, Windows and motion_history, keyed by
+media ID and type. Join creative history by verified content ID. Exclude manual media, tests and duplicate
+observations from automated benchmarks. Keep missing fields null. Log unmatched IDs. Separate UTC account
+days from Tehran slots. Report absolute follower and non-follower reach alongside reported shares of reach.
+Do not force segment totals to equal unique reach. Never assign an account split to an individual reel.
+
+Recompute reels_latest, medians_14d, leaders, laggards and part2_candidates together. The 14-day descriptive
+window spans the previous 14 complete Tehran dates. Include n, start, end, measured_at and age basis.
+Use matched 48h Windows for decisions, independently of latest-value descriptions. Keep the newest published ID
+and the newest measured ID separately. Verify both against the inventory. Never fill a missed window with a
+later total. Leave an unavailable comparison null. Preserve historical daily and pivot blocks for audit.
+Validate a staged copy, reload it and retain the last good version before updating the existing Drive file.
+A failed refresh or missing run marks recommendations unavailable. Log the reason and use verified live research
+under §000. Do not allow stale recommendations to select topics or bypass blocks.
+
+Code: `news-reel/memory_guard.py`. ANALYTICS calls `refresh_memory(run_id)` (analytics.py): `build()` makes the
+schema 3 view, `commit()` replaces insights.json only when the staged file validates and reloads identically,
+keeps the last good copy and writes a status record. Every PREPARE and TOPIC BANK run first calls
+`memory_guard.py usable --insights insights.json --inventory inventory.json`: exit 0 = recommendations may be
+read; exit 6 = the view is missing, older than 30 h, of the old format or behind the inventory. Exit 6 is not
+a stop: production continues from live research and no recommendation, leader list or sequel nomination from
+that file is used. A view without schema 3 (the file of 16 Dec, reels_latest at REEL-040) is never usable.
+
+For every recommendation record id, evidence_ids, created_at, expires_at (within 48h), hypothesis, KPI,
+comparison group, owner and state. PREPARE records accepted, rejected or deferred plus reason. Re-check against
+the current inventory, existing sequels, same-day items, V2 novelty rules and creative holds. A trigger only
+nominates a story. Require a sourced new fact. Retire used or expired nominations. Store the resulting content ID
+and review outcomes at 24/48/72 h. PIVOT_REVIEW records continue, revise, stop or insufficient evidence.
+Older plans, historical lessons and pending proposals never override these checks.
+
+Code: `memory_guard.py rec new | decide | outcome | review | expire | active --ledger recommendations.json`.
+`decide` refuses a missing reason, an accepted decision without the produced content id and anything past
+expires_at. `outcome` compares with content of the same age and keeps a missing value or a zero baseline as
+unknown. Two accepted runs of one pattern in a row under half the same-age baseline at 48 h stop the pattern
+automatically for 14 days (`auto_stop`); a stopped pattern cannot be recommended again inside that time. The
+decision and its outcomes are copied into the content's package as decision.json.
+
+### V3.4 Evidence and costs
+
+Save concept.json, decision record, final source list, redacted critic requests and verdicts, hook sheet,
+cover candidates, render reports, run metadata and sanitized publication evidence in the existing private
+package. Keep versions by slot/run/content/revision/phase. Bind the expected critic and requesting session
+from the dispatch record. Compare both on return before accepting the V2 routing check. Reject a mismatched
+identity, unrecognized phase, missing required score, boolean, nonfinite or out-of-range value. Apply phase
+thresholds separately. If automatic binding is unavailable, require documented independent verification before
+READY. Keep controls, deadlines and reconciliation intact. Never republish to repair a missing log.
+
+Code. Before each review: `critic_check.py dispatch --dir <pkg> --phase <concept|post|preflight|reel|hook|cover>
+--slot … --run … --content … --revision N --critic <reviewer id> --session <this session id>` writes
+critic_dispatch.json and prints the routing block (with dispatch_id and requested_by) that goes into the
+request and must come back in the verdict. Check with the same ids plus `--session`: exit 0 accepted, 3 fail or
+under the threshold (headline_clarity 7, hook_score 7, first answer by 8 s), 4 rejected. The package's run.json
+{slot_id, run_id, content_id, revision, session_id} lets `reel_gate.py` repeat the check for the concept, hook
+and reel verdicts. Without a dispatch record only independent_verification.json {run_id, content_id, revision,
+phase, verified_by, method} is accepted, and the result is labelled manual.
+`python3 news-reel/evidence_pack.py --dir <pkg> --out <evidence root> --slot … --run … --content … --revision N
+--phase prepare|publish --kind reel|carousel` copies the decision file set to
+`<slot>/<run>/<content>/r<N>/<phase>/` with a sha256 manifest, removes signed links, keys, tokens and e-mail
+addresses, and exits 7 when a required item is missing (9 when a secret could not be removed). READY needs exit 0.
+Publishing goes through `publish_once()` (ig_publish.py): the state is saved before the publish call; a lost or
+unclear answer is reconciled against the live feed and recorded as PUBLISH_RESULT_UNKNOWN, never sent again.
+
+For each paid attempt record provider, model, stage, run, content, attempt, provider request ID, usage units,
+currency, amount, cost_basis (billed, estimate, credits or unknown) and outcome. Deduplicate by provider and
+request ID. Include errors and retries. Track shared session costs separately. Reconcile like periods and keys.
+Unattributed differences stay unallocated. No assumed dollar conversion or automatic top-up. Reuse verified
+artifacts on retry. Apply existing caps and provider permissions. No secrets, signed links or personal data in logs.
+
+Code: `meshkani-pro/scripts/cost_ledger.py` (`add`, `report`, `regen-check`), one JSONL line per attempt in
+`<pkg>/cost_ledger.jsonl`. `gen_image.py` (`--content --run --stage --reason`) and the voice scripts
+(`cost_log.mjs`, env COST_LEDGER, CONTENT_ID, RUN_ID) write it themselves, failed calls included. A call
+whose price the provider did not return is `unknown`, never a guess. `report` totals by content, model, service
+and stage with billed USD, estimates, credits and unknown calls in separate columns, counts failed attempts and
+re-runs, keeps shared session cost under `shared`, and lists the account-against-ledger difference per provider,
+key and period as unattributed.
+
+### V3.5 Rollout
+
+Stage in isolation with no external publication or changes to live controls. Test acceptance and rejection
+paths in the work order. Verify the installed task bodies by readback. Preserve the prior version for rollback.
+Enforcement requiring new code must be demonstrated before sign-off. Keep the current cadence and all V2
+safeguards. No archive, appeal, purchase, change of account settings or new publication authority is granted.
 
 ## V2. Controlled recovery supplement (team review of 2026-12-16, merged by setup; read with §0000, which it tightens)
 
@@ -184,7 +309,7 @@ confirm a restriction.
 0. **AI disclosure on everything we publish (from the next publish).** Instagram API changelog 2026-06-22: «Set the new
    `is_ai_generated` parameter to `true` when creating a media container to apply the AI info label. For carousels, set
    `is_ai_generated` on the carousel container only.» `INSTAGRAM_POST_IG_USER_MEDIA` does not take the field, so create
-   every container (reel, carousel parent, story) with `proxy_execute('POST', '/me/media', 'instagram', body={...,
+   each reel, carousel parent and story (never flag individual children) via create_container() per §V2.3, internally using `proxy_execute('POST', '/me/media', 'instagram', body={...,
    'is_ai_generated': True})` (tested 2026-12-16: container created), then publish with
    `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` as before. After publishing, `GET /{media_id}?fields=is_ai_generated` must be
    `true`; if not, log it and tell setup. The label cannot be added to old posts through the API.
@@ -318,7 +443,7 @@ on a real AI development. The §00 "viewer's own life" rule had turned "life imp
 - Enforced: `concept_gate.py` (ai_anchor, mix, age, the advice-drift cap, the 4-in-7 news share);
   `reel_gate.py` history records `mix` and `ai_anchor`.
 
-## 00. North star — read first, it overrides everything below (user rule 2026-11-01)
+## 00. North star — subject to §V3, §V2, §0000 and §000 (user rule 2026-11-01)
 Mahdi: «تقریباً تمام فالوورهای پیج از همون دو ریلز اومدن… نتیجه‌ای که فعلاً از همین سه پست می‌گیریم باید این باشه که
 پست‌هایی دست‌به‌دست میشه، ذخیره میشن و ویو می‌خورن که یه نقشی در زندگی روزمره‌ی مردم داشته باشند».
 The evidence (live, 2026-11-01): «همه می‌دونن…» 311k views / 39k shares, «لوله‌کش شو؟» 116k / 9.5k, «خودتو برای جنگ
@@ -386,7 +511,7 @@ routine in Iran — told so that people **send it to someone they care about**.
      "what would you do / how to be ready".
    **11b. One week between parts (user rule 2026-11-04).** Mahdi: «قسمت بعد هر سریال رو یک هفته بعد بساز که پست اول
    کمی کامنت بگیره». Part N+1 of any series goes out **7 days after part N, same weekday and same slot** (part 1
-   Tuesday 15:00 → part 2 the next Tuesday 15:00), never sooner, so part N has a full week to gather comments and
+   Tuesday 12:00 → part 2 the next Tuesday 12:00), never sooner, so part N has a full week to gather comments and
    votes. The vote count is read on the morning of part N+1's prepare. Part 1's end card and caption name the day
    («قسمت ۲: سه‌شنبهٔ بعد، ساعت ۱۵»). In between, other series and standalone reels fill the slots; a week can
    run several series side by side, each on its own weekday and slot. `concept_gate.py` fails a part dated less
@@ -472,21 +597,14 @@ routine in Iran — told so that people **send it to someone they care about**.
      standing topic family: at least 2 reels a week show a concrete automation a viewer's business could use.
    - **Model cover (Mahdi, 2026-11-03):** headline «۳.۵ ساعت کار در ازای فقط ۱ دلار», kicker «درآمد یک ایرانی»: two
      real numbers against each other, plain words, no label (HEADLINES.md angle N).
-   - **All cover text in the centre, kicker very big (user rule 2026-11-03, overrides every older «pos»/headline-position
-     rule).** Mahdi: «تمامی نوشتارهای روی کاور ازین به بعد در مرکز کاور باشه نه اطرافش و حاشیه… درآمد یک ایرانی رو هم
-     بزرگترش کن خیلی بزرگ». Kicker, headline, sub, twist, logo and brand sit together as ONE centred stack in the
-     middle of the cover (inside the 4:5 grid crop), never at the top, bottom or edges. The kicker (the 2–3 words
-     naming whose life it is, e.g. «درآمد یک ایرانی») is very big: about 110–130 px (`kicker_px`, default 112), close
-     to the headline's size. `cover.html` always uses this centred layout and ignores `pos`; covers differ by
-     background, palette and light key, not by text position. Model cover: REEL-032 v2 (kicker «درآمد یک ایرانی»,
-     headline «۳.۶ ساعت کار | در ازای فقط *۱ دلار*»).
+   - **Cover hierarchy:** use §V3.1. Keep the text clear of the face, the product and the grid crop.
    - **Hook, not summary (Mahdi, 2026-11-03):** REEL-034 should have been «اگه بچت پشت تلفن نباشه چی؟», not «صدای
      بچه‌ات بود، ولی خودش نبود». Every cover is controversial with a strong hook: a what-if that puts the viewer in
      the danger (HEADLINES.md angle W), a hard number contrast (angle N) or the viewer's own stake (angle H).
      Never give away the twist on the cover; the critic scores a summary or spoiler cover below 6 on
      `cover_stop_power`.
    - **Series names are story names** («خاموشی»، «۲۰۰ تومن آخر»), never «از دید…» or anything with «هوش مصنوعی».
-   - Enforced: `cover.html` (cover_render fails), `concept_gate.py` (lint) and `reel_gate.py` (repeats).
+   - Check the actual house render report and the thumbnail against §V3.1.
 21. **Characters and personas: every voice and every image fits who is speaking (user rule 2026-11-03).** Mahdi:
    «تو ریلز آخر یه گندی زدی، جایی که گفتی بچه پشت تلفن می‌گه… به جای صدای یه دختر بچه از صدای یه مرد استفاده کردی،
    باید کاراکترشناسی و پرسونا رو هم در سناریوهات برای تولید صدا یا تصویر مد نظر قرار بدی».
@@ -529,37 +647,17 @@ routine in Iran — told so that people **send it to someone they care about**.
      (counter ticks for numbers, glass pings for cards, bass drop for the reveal), never pasted from the last reel.
    - **Motion engine per reel:** the engine is the next unused prompt in the rotation list, with that prompt's
      own moves and transitions; `reel_gate.py` already rejects an engine that is > 60 % the code of a recent one.
-   - **Carousel slide 1 is a cover:** one centred text stack like the reel cover (§00.20), `pos: center` in
-     `slides.json`; `slide.html` refuses `top` on a hook slide. No slide leaves more than half the frame empty of
-     purpose: either the photo's subject fills it, or a number/kicker/label sits there.
+   - Carousel slide 1 uses the 1080×1350 house output directly. Never add a second headline or footer over it.
    - Enforced: `reel_gate.py` (`hard_fails`, voice gender, SFX set, history entry now carries `voice_gender` and
      `sfx`), `concept_gate.py` (`--history` mandatory for reels; category differs from the previous reel),
      `slide.html` (hook = center).
-23. **Eight cover candidates in one frame (user rule 2026-11-04).** Mahdi: «وقتی کاور می‌زنی ۸ تا تو یه قاب تصویر بزن
-   و هر ۸ تا متفاوت باشه تا بهترین نمره بیاره». Every reel cover and every carousel slide 1 starts from **8
-   different background candidates**, not one:
-   - **Two board calls** (`gen_image.py --kind board`, 3840×2160), each prompted as **four vertical panels side
-     by side with black gutters, every panel a different scene, subject, palette, light and composition**, no
-     text in the image. That is the package's whole image budget (§00.14: two calls), so the panels are also
-     the plates for the reel when they fit the story.
-   - Crop each panel to 9:16 (`meshkani-pro/scripts/cover_candidates.py`), render the same headline on all 8
-     with `cover_render.mjs`, and lay them out as one contact sheet `cover_candidates.jpg` (4×2).
+23. **Eight covers per item.** Use §V3.1. Four editorial angles × two images. Keep the composition of the
+   type fixed. Do not spend on eight separate image calls.
    - The independent critic scores all 8 on `cover_stop_power` and `headline_clarity` in one pass; the best
      becomes the cover, the sheet and the scores go in the slot JSON. When Mahdi asks, the sheet is sent to him
      and he picks; his pick wins over the score.
-   - Eight near-copies (same scene, slightly different angle) do not count: the critic rejects a sheet whose
-     panels are not clearly different, and the prompt is rewritten.
-   - **The wording varies too (user rule 2026-11-05).** Mahdi on REEL-039: «بعد از این همه تذکر و قوانین این ریلز آخر
-     چرا کاورش اینقدر باید جمله‌بندیش افتضاح باشه». Its 8 candidates all carried one weak line («بچه‌ت فقط حفظ
-     می‌کنه؟», a vague question with no stake) and a kicker whose number had no meaning («تا ۲۰۳۰: ۳۹٪») and broke
-     over two lines. So `cover.json` carries **`headlines`: 4 different {title, kicker}**, one per angle: W
-     (what-if, «اگه درس بچه‌ت باطل بشه چی؟»), N (number contrast, «۱۲ سال درس، برای شغلی که نمی‌مونه»), H (the
-     viewer's stake, «بچه‌ت برای دیروز درس می‌خونه») and one controversial claim («حفظ کردن دیگه شغل نمیاره»);
-     each headline is rendered on 2 backgrounds. The critic picks among wordings, not only pictures.
-   - **Stranger test on the wording:** the critic writes, in one line, what a stranger understands from the cover
-     in one second; if it does not name the stake (whose money/job/child, what happens), the headline fails.
-   - **Kicker = one line**, a number always with its noun and time («۳۹٪ مهارت‌ها تا ۲۰۳۰ عوض می‌شه», never «تا
-     ۲۰۳۰: ۳۹٪»). `cover.html` keeps it on one line and fails it below 56 px.
+   - Ask the critic to paraphrase the event and the viewer stake in one sentence. Reject generic headlines,
+     unsupported claims and imagery inconsistent with the source. Compare both backgrounds against recent covers.
    - **No real faces in generated plates:** the critic checks every panel for portraits, posters or banknotes of
      real people (the image model adds them to Iranian classrooms and money); such a panel is dropped.
 
@@ -763,13 +861,9 @@ except one log row `DUPLICATE_RUN_STOPPED`.
 
 ---
 
-## 1. PREPARE phase (main 10:30 / 16:30, retry 11:05 / 17:05 Tehran)
+## 1. PREPARE phase (carousel 09:00 Tehran, main 06:30, retry 07:30)
 
-**Post cadence: superseded 2026-11-10 — one carousel every day at 09:00 (see the schedule table at the top).** Old rule (2026-10-27): one carousel every other day, at 12:00 only. Mahdi: «فعلا تو برنامه پست
-اسلایدی بشه روز در میون یه دونه». The 18:00 PREPARE/PUBLISH tasks are disabled. A day is a post day when the
-number of days since 2026-10-27 (Tehran date) is even (2026-10-29, 10-31, 11-02, …); on any other day the 12:00
-PREPARE, retry and PUBLISH write one log row "off day (carousel every other day)" and stop. The DAY_SUMMARY row
-(§2.6) is written by the 21:00 REEL_PUBLISH instead.
+One carousel every day. DAY_SUMMARY belongs to the 21:00 reel publish task.
 
 **Carousel format (user rule 2026-10-27, overrides §1.3–§1.5 where they differ).** Mahdi approved all five
 fixes from the carousel analysis (26 carousels: median reach 38, about 3 % of followers; 1 save and 4 shares in
@@ -781,8 +875,7 @@ total; reels median 1,429): «پیشنهادات همش خوب بود، همه �
 2. **Topics from the reel winners' family:** jobs, money, everyday life, a named group of people («اگه آشپزی…»,
    «آرایشگرها…», HEADLINES.md angle G). No corporate/B2B deal news (banks, defence, pharma partnerships, utilities)
    unless it changes the viewer's own job or money.
-3. **Slide roles:** slide 1 is a big hook cover in the reel-cover style (one plain line, ≥ 4–7 words, a real face,
-   product or object, strong contrast; the headline system and clear-before-clever apply); slide 2 delivers a
+3. **Slide roles:** slide 1 follows §V3.1 in 4:5. Slide 2 delivers a
    useful item at once (no context or date slide); slides 3–8 one item each, readable without the caption;
    the last slide asks for the save or the send: «ذخیره کن تا یادت نره» / «برای یه [شغل/دوست] بفرست». The
    caption's first line is the same hook, never a news-wire opening («X روز ۲۱ اکتبر اعلام کرد…»).
@@ -976,14 +1069,11 @@ so the page must never look uniform. Before designing a cover or slide 1:
    `id,media_product_type,thumbnail_url,media_url,timestamp`; covers via `thumbnail_url`, carousels via
    their first child, or the Drive files named in the slot files). Download them to `work/grid/`, then
    Read them as one contact sheet.
-2. Pick a clearly different look from the last 3 grid items, and different from all of the last 9 in its
-   combination of palette and layout type. The look covers palette (dominant hues), light key
-   (dark ↔ light), layout type (big photo with a bottom headline, split screen, centred object on flat
-   colour, typographic poster, collage, close-up face…), and type style (the headline is always centred, §00.20). Alternate the
-   light key so the grid has rhythm. Record the choice in the slot file as
-   `design_fingerprint {palette[hex], key, layout, headline_pos}`.
+2. Apply §V3.1 to both formats. Preserve the REEL-080 type hierarchy and brand placement. Check the combination
+   of photographic subject, environment, camera, lighting and palette against the last nine covers. Keep the
+   nearest three comparisons in design_fingerprint. A typography rotation never counts as visual variety.
 3. Check it: `python3 meshkani-pro/scripts/grid_check.py --new <cover.jpg or slide1.jpg> --prev work/grid/*.jpg --crop45`.
-   Exit 3 means it is too similar: change the palette, key or layout, then regenerate or re-render (at
+   Exit 3 means it is too similar: change the scene, camera or palette, then regenerate or re-render (at
    most twice). Read the `_vs_grid.jpg` sheet before READY.
 
 **Slide-1 headline:** use the headline system in `meshkani-pro/HEADLINES.md` (12 candidates,
@@ -1185,7 +1275,7 @@ plays the track from k × 8 s. The image stays exactly the approved slide, with 
 
 ---
 
-## 2. PUBLISH phase (starts 12:00 Tehran, post days only)
+## 2. PUBLISH phase (08:57 start, carousel 09:00 Tehran daily)
 
 ### 2.1 Preconditions
 1. Setup (§0.1), control (§0.2), lock `__publish` (§0.4).
@@ -1285,7 +1375,7 @@ Before any retry of a publish call:
 
 ---
 
-## 4. REEL_PREPARE phase — daily story reels (09:00: main 06:30, retry 07:30 · 15:00: main 12:45, retry 13:45 · 21:00: main 18:45, retry 19:45; all the same day)
+## 4. REEL_PREPARE phase (12:00 main 09:45, retry 10:45 · 21:00 main 18:45, retry 19:45 Tehran)
 
 > **Outdated wording in scheduled prompts:** if the PHASE message still says "from
 > today's two published news (12:00 then 21:00)", "a different narrator per news" or "only the posts'
@@ -1450,9 +1540,8 @@ narrator talks, nothing attractive in the picture").
    tagged, and log the permission in the Reels row.
 00. Read `meshkani-pro/REQUESTS.md` first. A request for this slot overrides the rotation choices below
     (topic area, angle, look, shape) but none of the safety / fact / budget rules.
-0. Three reels a day (09:00, 15:00, 21:00): each must differ from the day's earlier reels and the 21:00 reel from the next morning's; the 15:00 reel must differ from the same day's 09:00 reel (read its slot file
-   `creative` + topic) in story, angle, shape, look preset and voice (prefer the other gender), and the
-   09:00 reel from the previous day's 21:00 reel; the 21:00 reel differs from both of that day's earlier reels. Never the same story twice in a day.
+0. Two reels a day. Compare with the preceding reel and the same day's carousel. Vary story, angle, scene,
+   voice and palette within the house design. Do not repeat the same event that day.
    Shape 9 «Look-alikes, decoded» (STORY_SPEC §2, look `soft-ui`, user rule 2026-10-22): when 3–5
    similar AI products / models / agents are in the news (launches in the same week, a viral "which one"
    debate), make one of the week's reels in this format — about 1–2 a week, never two days running.
@@ -1631,39 +1720,12 @@ narrator talks, nothing attractive in the picture").
    `reel.json` must show the planned length, 30–150 s (§4.0), −15.5…−12 LUFS, true peak ≤ −1 dBFS; H.264 1080×1920 30 fps + AAC.
 3. **Attention gate (§4.0 rule 6, blocking):** `python3 news-reel/reel_qa.py work/story/reel.mp4`; exit 3 → fix
    and re-render. Read `work/story/qa/contact.jpg` second by second against the narration.
-3b. **Designed cover (user rule 2026-10-23).** Every reel gets its own cover, not a video frame. It works
-   like a YouTube thumbnail: very eye-catching and on trend, with a headline that makes the viewer stop.
-   - Background: one `python3 meshkani-pro/scripts/gen_image.py --kind story` image (≈ $0.05), written
-     with the §8.2 prompt-engineering checklist. It shows one strong focal subject in the upper 60% with
-     dramatic light and a clear emotion; the lower 40% stays dark or calm for the headline. No text,
-     letters, numbers or logos in the image. Pass the real product photo as `--ref` when there is one.
-   - `work/story/cover.json`:
-     - `bg`
-     - `logo`: the real logo, §4.3 step 2 — only of the story's main subject (the company, lab or product the
-       news is about). A technology merely used inside the story (e.g. the model an experiment ran on) is
-       named in the reel, not put on the cover (user question 2026-10-24 on REEL-007's Claude chip).
-     - `logo_label`: the brand name, if the logo is an icon only
-     - `kicker`: 1–3 words, such as «فوری», «مطالعه‌ی Science», «بی‌سابقه»
-     - `title`: 3–7 words in Persian; one or two `*accent*` words; at most one `|` line break
-     - `sub`: optional, ≤ 6 words
-     - `accent` / `ink`: colours
-   - **Headline position varies (user rule 2026-10-24):** `cover.json → pos` is `top`, `middle` or `bottom`
-     (optionally `align: right`). Never the same position as the previous reel cover; plan it before the
-     background, and write the background prompt so the calm area sits where the headline goes. Record `pos`
-     in the slot file.
+3b. **House cover:** use §V3.1. Design the cover independently of the opening shot. Preserve the subject's
+   appearance with verified product references and clear photographic provenance.
    - **Clear before clever (user rule 2026-10-24):** a viewer who has not seen the news must understand the
      headline at once. No unexplained nicknames or riddles («اردک‌ها» for robots, «۳۰ ساعت تنها چی‌کار
      می‌کنه؟» without a subject); speak to the viewer («اگه تو… چی‌کار می‌کنی؟») or name the real thing.
-   - **The cover is its own design, never the video's look (user rule 2026-10-26).** It is the first hook, so it is
-     always a premium photoreal thumbnail aimed at the reel's audience (for a female audience: a real, attractive,
-     on-topic person or product, warm rich colour, beauty-campaign light), with a big plain headline and the real
-     logo. Even when the reel is riso, paper, clay, kinetic type or UI, the cover is not drawn in that style.
-     One `gen_image.py --kind story` background (≈ $0.05).
-   - **Big headline (user rule 2026-10-25):** the headline is rendered at 120–150 px (raised 2026-10-27) and has at most 9 words
-     (4–7 read best); `cover_render.mjs` exits 5 when it cannot fit, so shorten it. It writes
-     `cover_report.json` (font, words, position, md5) which the gate checks.
-   - Render with `node news-reel/cover_render.mjs --dir=work/story`, which writes `cover.jpg` and the 4:5
-     preview `cover_grid.jpg`. Exit 5 means a missing image or a headline that is too long; shorten it.
+   - Use cover_house.mjs for the final output. The report must belong to the winning asset.
    - **Headline system (user rule 2026-10-24, mandatory):** follow `meshkani-pro/HEADLINES.md`.
      - Write 12 candidates across 6 angles and score them with `scripts/headline_score.py`.
      - No «هوش مصنوعی» (AI) or similar AI words on the cover. Use personal stakes, power names,
@@ -1675,16 +1737,8 @@ narrator talks, nothing attractive in the picture").
      for example «هوش مصنوعی *۲ برابر* پزشک‌ها؟» ("AI *twice* as good as doctors?") or
      «Walmart درش رو باز کرد، *Amazon* بست» ("Walmart opened its door, *Amazon* closed it"). Every word
      must be true to `allowed_claims`: a question for anything uncertain, never a false promise.
-   - **Grid variety:** apply the rule in §1.5 (last 9 grid items, `grid_check.py`, `design_fingerprint`).
-     The cover must differ clearly in colour and design type from the previous covers and slides.
-   - Read both `cover.jpg` and `cover_grid.jpg`:
-     - the headline is readable at phone-thumbnail size and the logo is crisp;
-     - nothing important falls outside the 4:5 grid crop;
-     - the cover differs from the last 3 covers (layout, colour, kicker).
-
-     Regenerate the background at most twice. Record `cover` {prompt, title, kicker, logo source} in
-     the slot file and the Reels Notes column. Insights (§6) track whether a cover's headline type wins
-     reach.
+   - Apply §V3.1 visual review and §1.5 grid check. Log the chosen visual direction and alternatives.
+     Record selection in the slot and Reels Notes. Interpret reach with topic, slot and hook as confounders.
 4. `python3 news-reel/story_cut.py --dir work/story` → `story.mp4` (≤ 60 s) for the Story share.
 5. **Independent critic (user rule 2026-10-25, blocking).** You never grade your own reel. Launch a fresh
    subagent (Agent tool, general-purpose, no shared context) and give it only: `cover.jpg`, `cover_grid.jpg`,
@@ -1715,7 +1769,7 @@ narrator talks, nothing attractive in the picture").
    tell the idea with attribution; the closing question + «👇»; `منبع: <name>، <date>`; photo credit
    line if a real photo is used; 4–6 hashtags. No URLs.
 3. `Reels` row (find-or-append, `USER_ENTERED`), A–T: Content ID · Reel Topic (`<field> | <idea>`) ·
-   `Ready` · Production · Scheduled `<date> <09:00|15:00>:00` · blank · Source URLs · News Text (the idea, 2–3
+   `Ready` · Production · Scheduled `<date> <12:00|21:00>:00` · blank · Source URLs · News Text (the idea, 2–3
    sentences) · **Reel Script** (all beats' text, numbered) · **Motion Graphics Prompt** (per beat: bg +
    visual type + elements) · Duration · Video Drive URL · Final Caption · blank · Source Post IDs
    («—» unless based on a post) · Voices · **Music Prompt** · **Image Edit Prompts** (the element-sheet
@@ -1727,20 +1781,20 @@ narrator talks, nothing attractive in the picture").
    gets the adapted prompt from `motion_prompt.md`.
    Notes column: `angle=… shape=… preset=… voice=… tempo=… motion=<id>`. Log row (§3).
 
-## 5. REEL_PUBLISH phase (starts 08:57 → 09:00, and 14:57 → 15:00 Tehran)
+## 5. REEL_PUBLISH phase (11:57 → 12:00 and 20:57 → 21:00 Tehran)
 
 1. Setup (§0.1), control (§0.2), slot `tehran.py reel publish`, lock `__reel_publish`.
 2. Reel slot file by status: `READY` → continue; `RESEARCHING…QA` → wait like §2.1; `PUBLISHING` /
    `NEEDS_RECONCILIATION` → reconcile only (§2.5 rules, container status + latest media); `PUBLISHED`
    → stop; missing / `FAILED` / `SKIPPED_*` → log, stop.
-3. Cap: at most 3 reels a day and never two for the same slot (slot files + live media). Identity and publishing limit as §2.1
+3. Cap: at most 2 reels a day and never two for the same slot (slot files + live media). Identity and publishing limit as §2.1
    (limit ≥ 1). Duplicate guard: last 10 media — a REELS item with this caption → record it, done.
 3b. **Publish-time gate (user rule 2026-10-25, blocking).** Download the reel MP4 and the cover JPG from Drive
    (the exact files you will publish), the package's `story.json`, `cover_report.json` and `critic.json`, and
    `_automation/motion_history.json` (`config.json → google.motion_history_id`); run `python3 news-reel/reel_gate.py --dir <pkg> --history
    motion_history.json --reel <reel.mp4> --cover <cover.jpg>`. Exit 3 → status `SKIPPED_QA`, log the reasons,
    do not publish. After a verified publish, append `gate.history_entry` to `motion_history.json` on Drive.
-4. `tehran.py wait-until <slot>` (09:00 or 15:00); `check-deadline <slot_key>` must exit 0. `DRY_RUN` → stop here.
+4. `tehran.py wait-until <slot>` (12:00 or 21:00); `check-deadline <slot_key>` must exit 0. `DRY_RUN` → stop here.
 5. `share_public` the MP4 and the cover. Re-check Kill Switch. Workbench `create_container('reel', {'media_type':
    'REELS', 'video_url': public_image_url(video_id), 'cover_url': public_image_url(cover_id), 'caption': <raw #>,
    'share_to_feed': True})` (`meshkani-pro/workbench/ig_publish.py`; it adds `is_ai_generated: true`, which the Composio
@@ -1797,7 +1851,7 @@ logged and never blocks or delays publishing.
 reach, saves per 1k reach and the account's follower change on its publish day (followers_count from
 `INSTAGRAM_GET_USER_INFO` each morning, kept in `_automation/followers.json`); rank by shares/1k first. Write
 `insights.json → life_topics` (topic families with the best shares/1k and follower gain, e.g. job safety,
-prices, family safety) and `part2_candidates` (any reel past 20k views in 24 h, §00 point 4).
+prices, family safety) and `part2_candidates` (review nomination only under §V3.3, if past 20k views in 24 h, §00 point 4).
 
 Goal: measure what the audience really does with every post, story and reel, then turn it into
 `_automation/insights.json`, which steers the next PREPARE and REEL_PREPARE runs. Read-only on Instagram.
@@ -1821,17 +1875,17 @@ No publishing, no comments, no DMs, no account changes.
    - stories, while they are under 24 h old: `views, reach, replies, shares, navigation, follows,
      profile_visits, total_interactions`. A 06:00 run catches every story posted since yesterday 06:00.
 
-   Measure each item at its 24 h mark, then again at 72 h and 7 days. Keep the latest value and the age it
-   was measured at.
+   Record 24/48/72 h windows for feed media per §5.w, plus a separate seven-day observation if available.
+   Use actual age. Keep stories separate and retain the <24 h capture.
 4. **Account.** `INSTAGRAM_GET_USER_INFO` (`followers_count`) and `INSTAGRAM_GET_USER_INSIGHTS` (`period:
    day`, `metric_type: total_value`, yesterday 00:00–24:00 Tehran, as Unix times): `reach, views,
    accounts_engaged, total_interactions, profile_views, follows_and_unfollows`. Empty metrics are valid.
 5. **Sheet.**
    - Tab `Performance` (create it with this header if it is missing): one row per media id, updated in
-     place (find by Media ID). Columns A–Y: Media ID · Content ID · Type · Published (Tehran) · Permalink ·
+     place (find by Media ID). Preserve A–AC. Core columns A–Y: Media ID · Content ID · Type · Published (Tehran) · Permalink ·
      Field · Topic · Format/Shape · Angle · Look · Motion Prompt · Voice · Hook · Age (h) · Views · Reach ·
      Likes · Comments · Shares · Saves · Interactions · Avg Watch (s) · Retention % · Follows/Profile Visits ·
-     Score.
+     Score. Preserve Z/AA for shares/saves per 1k reach, AB reserved and AC refresh stamp.
    - Tab `Insights` (create it if missing): one row per day. Columns: Date · Followers · Δ Followers ·
      Account Reach · Views · Accounts Engaged · Profile Views · Best item · Worst item · Top 3 lessons
      (Persian) · Changes applied for the next days.
@@ -1891,7 +1945,7 @@ Runs at 22:10 Tehran on days 1, 4, 7 … of the month (after the 21:00 publish).
 
 ## 3. Reporting — sheet tab `Automation Log`
 
-Append one row per phase end and per error (reel phases: Slot `YYYY-MM-DD|09:00` or `|15:00`, Phase `REEL_PREPARE`/`REEL_PUBLISH`, cost column = clean-plate cost), columns A–H:
+Append one row per phase end and per error (reel phases: Slot `YYYY-MM-DD|12:00` or `|21:00`, Phase `REEL_PREPARE`/`REEL_PUBLISH`, cost column = clean-plate cost), columns A–H:
 `Logged At (Tehran) | Slot | Phase | Status | Content ID | Details | Image Cost (USD) | Run ID`.
 Details are short, plain Persian or English, no secrets or temporary links.
 The `Performance` and `Insights` tabs (§6) are the analytics view. No other notification channel is used.

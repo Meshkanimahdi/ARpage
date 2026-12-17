@@ -225,8 +225,11 @@ def record_windows(run_id='', tol=2.0, days=4):
                     ('' if ai is None else str(bool(ai)).lower()), '', run_id, '', '', num('reels_skip_rate'),
                     ('reel' if reel else 'carousel'), tnow()])
     if add:
-        n = len(vals(f"'{WIN_TAB}'!A1:A5000")) + 1
-        put(f"'{WIN_TAB}'!A{n}", add)
+        now_rows = vals(f"'{WIN_TAB}'!A1:E5000")
+        seen = {(r[3], str(r[4])) for r in now_rows[1:] if len(r) >= 5}
+        add = [r for r in add if (r[3], str(r[4])) not in seen]
+    if add:
+        put(f"'{WIN_TAB}'!A{len(now_rows) + 1}", add)
     return add
 
 
@@ -237,4 +240,57 @@ def windows_json():
         r = r + [''] * (21 - len(r))
         if r[19] != 'reel' or r[6] == '': continue
         out.append({'content_id': r[1], 'media_id': r[3], 'window_h': r[4], 'age_h': r[5], 'views': r[6], 'reach': r[7]})
+    return out
+
+
+# ---- analytic memory (RUNBOOK V3.3, 2026-12-17) ----------------------------------------------------------------------
+def memory_items(days=30):
+    """Feed items in the shape memory_guard.build() reads: one per media id, latest values, an unknown value stays None."""
+    now = dt.datetime.now(dt.timezone.utc); media = list_media(days); CID, DUR, _ = slot_index()
+    known = {x[0]: x[1] for x in vals("'Performance'!A2:B400") if len(x) > 1 and x[1]}
+    with ThreadPoolExecutor(8) as ex: res = list(ex.map(ins_of, media))
+    out = []
+    for m, x in zip(media, res):
+        t, tt = teh(m['timestamp']); mid = str(m['id']); aw = x.get('ig_reels_avg_watch_time')
+        typ = 'reel' if m.get('media_product_type') == 'REELS' else ('carousel' if m.get('media_type') == 'CAROUSEL_ALBUM' else (m.get('media_type') or '').lower())
+        out.append({'media_id': mid, 'content_id': CID.get(mid) or known.get(mid) or '', 'type': typ, 'published_tehran': tt,
+                    'age_h': round((now - t).total_seconds() / 3600, 1), 'views': x.get('views'), 'reach': x.get('reach'), 'shares': x.get('shares'),
+                    'saves': x.get('saved'), 'avg_watch_s': (aw / 1000 if aw is not None else None), 'duration_s': DUR.get(mid)})
+    return out
+
+
+def memory_windows():
+    out = []
+    for r in vals(f"'{WIN_TAB}'!A2:U5000"):
+        r = r + [''] * (21 - len(r))
+        out.append({'content_id': r[1], 'media_id': r[3], 'window_h': r[4], 'age_h': r[5], 'views': r[6], 'reach': r[7], 'shares': r[11], 'saves': r[12],
+                    'skip_rate': r[18], 'run_id': r[15], 'type': r[19]})
+    return out
+
+
+def refresh_memory(mg, history, recs, consumed=(), account_days_utc=(), daily=None, workdir='/tmp', good_file=None):
+    """Rebuild insights.json with memory_guard (mg = its namespace) and replace the Drive file only when the staged view validates
+    and reads back identically. Blocks of the old format move to audit_history unchanged; blocks added to a schema 3 file by other runs (pivot) stay. Returns the status."""
+    import os
+    now = dt.datetime.now(dt.timezone.utc); items = memory_items()
+    doc = mg['build'](items, memory_windows(), history, recs, now, account_days_utc, consumed)
+    old_text = read_text(INSIGHTS_FILE)
+    try: old = json.loads(old_text)
+    except ValueError: old = {}
+    same = old.get('schema') == doc['schema']
+    audit = dict(old.get('audit_history') or {}) if same else dict(old)
+    if daily: audit.update(daily)
+    if same: doc.update({k: v for k, v in old.items() if k not in doc})
+    doc['audit_history'] = audit
+    staged, live, good = (os.path.join(workdir, n) for n in ('insights.staged.json', 'insights.json', 'insights.good.json'))
+    open(staged, 'w').write(json.dumps(doc, ensure_ascii=False, indent=1)); open(live, 'w').write(old_text)
+    ok, why = mg['commit'](staged, live, good, items, now)
+    out = {'recommendations_available': ok, 'reasons': why, 'measured_at': doc['measured_at'], 'newest': doc['inventory'], 'drive_updated': False}
+    if not ok: return out
+    if good_file and mg['validate'](old, items, now)[0]: write_text(good_file, old_text)
+    write_text(INSIGHTS_FILE, open(live).read())
+    try: back = json.loads(read_text(INSIGHTS_FILE))
+    except ValueError: back = None
+    out['drive_updated'] = back == json.loads(open(live).read())
+    if not out['drive_updated']: out.update(recommendations_available=False, reasons=['the Drive copy read back differs from the validated view'])
     return out
