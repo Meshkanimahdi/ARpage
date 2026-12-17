@@ -175,12 +175,12 @@ function scene(b, t) {
       r += `<div class="ab" style="inset:0;overflow:hidden"><img src="${IMG(s.img)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:45% 58%;transform:scale(${mix(1.5, 1.17, sm(pr(ts, 0, 3.2))).toFixed(4)}) translate(${mix(-48, 48, pr(ts, 0, b.b)).toFixed(1)}px,${(Math.sin(ts * 1.7) * 22).toFixed(1)}px) rotate(${(Math.sin(ts * 1.1) * .8).toFixed(2)}deg)"></div>`;
       r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 350px;transform:scale(${(1 + .035 * Math.sin(ts * 2.6)).toFixed(4)}) translateY(${(Math.sin(ts * 1.9) * 8).toFixed(1)}px)">${cutType(S.hook_lines || [S.headline], 250, 112, mix(.7, 1, pr(ts, 0, .5)), t)}</div>`;
       for (let q = 0; q < 9; q++) { const sp = .35 + hs(q, 41) * .5, ph = hs(q, 42), u = (ts * sp * .16 + ph) % 1, bx = 1180 - u * 1300, by = 1290 + hs(q, 43) * 420 - Math.sin(u * Math.PI) * 60, rot = ts * (40 + hs(q, 44) * 80) * (q % 2 ? 1 : -1);
-        r += `<div class="ab" style="left:${bx.toFixed(0)}px;top:${by.toFixed(0)}px;width:${(46 + hs(q, 45) * 30).toFixed(0)}px;height:${(30 + hs(q, 46) * 22).toFixed(0)}px;background:#F7F5EF;background-image:linear-gradient(160deg,rgba(255,255,255,.6),rgba(0,0,0,.07));box-shadow:0 10px 10px rgba(0,0,0,.28);transform:rotate(${rot.toFixed(0)}deg)"></div>`; }
+        r += `<div class="ab" style="left:${bx.toFixed(0)}px;top:${by.toFixed(0)}px;width:${(46 + hs(q, 45) * 30).toFixed(0)}px;height:${(30 + hs(q, 46) * 22).toFixed(0)}px;background:#F4F2EC;background-image:radial-gradient(rgba(40,44,48,.08) 1px,transparent 1.4px),linear-gradient(160deg,rgba(255,255,255,.6),rgba(0,0,0,.09));background-size:4px 4px,100% 100%;clip-path:polygon(0 6%,18% 0,40% 5%,63% 0,84% 4%,100% 0,97% 30%,100% 58%,96% 100%,72% 95%,50% 100%,27% 94%,0 100%,4% 64%,0 36%);filter:drop-shadow(0 10px 8px rgba(0,0,0,.3));transform:rotate(${rot.toFixed(0)}deg)"></div>`; }
       r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 880px;transform:translateY(${(Math.sin(ts * 2.4) * 12).toFixed(1)}px) rotate(${(Math.sin(ts * 1.8) * 2).toFixed(2)}deg)">${gather(idCopy(600, 380), 240, 810, 600, 380, 6, 4, ts, 3, [560, 1090, 640, 150])}</div>`;
       r += chip(250, 1215, 'تصویرسازی', '#FFFDF7', 'var(--ink)', 32, 1, false, 0);
       r += chip(560, 1215, 'از یه عکس؟', 'var(--ink)', '#FFFDF7', 56, pr(ts, .6, 1.0) * (1 - pr(ts, b.b - 1.8, b.b - 1.6)), false, -4);
-      r += chip(100, 595, 'ChatGPT', 'var(--acc)', '#FFFDF7', 58, 1 - pr(ts, b.b - 1.8, b.b - 1.6), true, -3);
-      r += chip(100, 700, 'ادعا، تأیید نشده', 'var(--red)', '#FFFDF7', 56, 1, false, 2);
+      r += chip(100, 575, 'ChatGPT', 'var(--acc)', '#FFFDF7', 58, 1 - pr(ts, b.b - 1.8, b.b - 1.6), true, -3);
+      r += chip(100, 678, 'ادعا، تأیید نشده', 'var(--red)', '#FFFDF7', 56, 1, false, 2);
       r += chip(380, 1330, s.promise || '۲ کارِ ساده', 'var(--acc)', '#FFFDF7', 64, pr(ts, b.b - 1.6, b.b - 1.2), false, 2);
       return r;
     }
@@ -229,10 +229,10 @@ function scene(b, t) {
       kinds.forEach((kd, i) => {
         const x = i % 2 ? 560 : 100, y = 350 + Math.floor(i / 2) * 500, cw = 420, chh = kd === 'id' ? 270 : 420, kk = i === 3 ? pr(ts, starts[i] - 1.1, starts[i] - .05) : pr(ts, starts[i] - .3, starts[i] + .7);
         r += confetti(sheetInner(cw, chh, kd), x, y + (420 - chh) / 2, cw, chh, 7, 6, kk, t, 11 + i, .8);
-        if (kk >= 1) r += svg(pencil([[x + 30, y + 455], [x + 60, y + 485], [x + 120, y + 420]], pr(ts, starts[i] + .7, starts[i] + 1), t, 'var(--green)', 12, 20 + i)) + chip(x + 150, y + 430, labels[i], '#FFFDF7', 'var(--ink)', 36, 1, false, 0);
+        if (kk >= 1) r += svg(pencil([[x + 30, y + 455], [x + 60, y + 485], [x + 120, y + 420]], pr(ts, starts[i] + (i === 3 ? 0 : .7), starts[i] + (i === 3 ? .3 : 1)), t, 'var(--green)', 12, 20 + i)) + chip(x + 150, y + 430, labels[i], '#FFFDF7', 'var(--ink)', 36, 1, false, 0);
       });
-      r += chip(300, 200, '≈ ۲۰ دقیقه پردازش', 'var(--acc)', '#FFFDF7', 64, ki(0), false, -2);
-      r += chip(380, 340, 'به گفته‌ی خودش', 'var(--ink)', '#FFFDF7', 40, pr(ts, A, A + .4), false, 2);
+      r += chip(400, 200, '≈ ۲۰ دقیقه پردازش', 'var(--acc)', '#FFFDF7', 64, ki(0), false, -2);
+      r += chip(60, 222, 'به گفته‌ی خودش', 'var(--ink)', '#FFFDF7', 40, pr(ts, A, A + .4), false, 2);
       return r;
     }
     case 'stamp': {
