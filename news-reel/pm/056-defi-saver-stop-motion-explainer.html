@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro — paper stop-motion explainer (prompt 056)</title>
+<!-- Skill motion-graphy-2026, prompt 056 "DeFi Saver stop-motion explainer" (STOP), built as its own engine.
+     Look from the prompt: hand-made stop-motion, paper textures, pencil lines that boil from frame to frame, 12 frames
+     per second, one action per shot, anticipation and follow-through, key poses held, colour follows the mood; banned:
+     glows, lens flares, generic gradients, clip art, everything moving at once.
+     Page standards: 1080x1920, Persian narration (eleven_v4) with a word-by-word caption, library music, this reel's own
+     generated photo panels (visual_mode image) cut into paper and re-joined.
+     Data: story.json beats[{id, text, scene{type, img, img2}}], hook_lines, end_text, end_sub, handle, acc; raw/<pN>.jpg.
+     Scene types: hook claim shred photo assemble stamp bin step1 step2 send. Pure seek(t): no CSS animation, no timers,
+     no Math.random; paper and pencil move on a 12 fps clock. -->
+<style>
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-600-normal.woff2); }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --paper: #F4EFE4; --ink: #1D1B18; --pencil: #3B3A37; --acc: #E4572E; --red: #D7332B; --green: #2E8B57; --blue: #2F5DA8; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  #root { position: absolute; inset: 0; overflow: hidden; background: var(--paper); font-family: V; font-weight: 900; color: var(--ink); }
+  #cam { position: absolute; inset: 0; transform-origin: 540px 860px; }
+  #stage { position: absolute; inset: 0; }
+  .ab { position: absolute; }
+  .pc { position: absolute; background: #FFFDF7; box-shadow: 0 8px 0 rgba(29,27,24,.16); }
+  #sub { position: absolute; left: 50px; right: 50px; top: 1468px; height: 140px; display: flex; align-items: center; justify-content: center; }
+  #sub .pill { padding: 8px 30px 16px; background: var(--ink); color: #FFFDF7; font: 900 56px/1.3 V; white-space: nowrap; border-radius: 6px; box-shadow: 0 7px 0 rgba(0,0,0,.18); }
+  #sub .w { display: inline-block; margin: 0 .12em; }
+</style>
+</head>
+<body>
+<div id="root"><div id="cam"><div id="stage"></div></div><div id="sub"></div></div>
+<script>
+const Q = new URLSearchParams(location.search), DIR = Q.get('dir') || '/work/story/';
+const U = s => s.startsWith('/') ? s : DIR + s, $ = id => document.getElementById(id);
+const IMG = n => U('raw/' + (n.includes('.') ? n : n + '.jpg'));
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, pr = (t, a, b) => cl((t - a) / (b - a));
+const F = t => Math.floor(t * 12 + 1e-6), T12 = t => F(t) / 12;
+const hs = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+const ex = k => 1 - Math.pow(2, -10 * cl(k));
+const spring = k => { k = cl(k); return 1 - Math.exp(-6 * k) * Math.cos(9 * k); };
+const pose = k => k <= 0 ? 0 : k < .25 ? -.08 * Math.sin(k / .25 * Math.PI) : k < .8 ? ex((k - .25) / .55) * 1.06 : mix(1.06, 1, (k - .8) / .2);
+const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const ISSUES = []; let S, TL, B = [], END = 0;
+
+const svg = (inner, w = 1080, h = 1920) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;left:0;top:0;overflow:visible">${inner}</svg>`;
+// a pencil line that boils: its points shift a little on every second 12 fps frame
+function pencil(pts, k, t, col = 'var(--pencil)', w = 9, seed = 1) {
+  if (k <= 0) return '';
+  const f = Math.floor(F(t) / 2), j = (i, a) => (hs(f + seed * 13, i * 2 + a) - .5) * 5;
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'} ${(p[0] + j(i, 0)).toFixed(1)} ${(p[1] + j(i, 1)).toFixed(1)}`).join(' ');
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - cl(k)).toFixed(3)}"/>`;
+}
+const circlePts = (cx, cy, rx, ry, n = 28) => Array.from({length: n + 3}, (_, i) => { const a = -Math.PI / 2 + i / n * Math.PI * 2.08; return [cx + rx * Math.cos(a) * (1 + .03 * Math.sin(i * 1.7)), cy + ry * Math.sin(a)]; });
+// paper ground: flat colour plus a fibre noise that boils at 6 fps; the colour follows the mood of the beat
+function ground(t, col) {
+  const s = Math.floor(t * 6) % 5;
+  return `<div class="ab" style="inset:0;background:${col}"></div>` + svg(`<filter id="fb${s}"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="${s + 2}"/><feColorMatrix values="0 0 0 0 .32  0 0 0 0 .28  0 0 0 0 .22  0 0 0 .42 0"/></filter><rect width="1080" height="1920" filter="url(#fb${s})" opacity=".55"/>`);
+}
+// paper-cut words: each word its own scrap of paper, slightly turned, that lands with a squash
+function cutType(lines, y, size, k, t, opt = {}) {
+  let r = '', wi = 0;
+  lines.forEach((ln, li) => {
+    const words = ln.split(' ');
+    const row = words.map(w => { const i = wi++, kk = pose(cl(k * 1.6 - i * .12)), acc = /\*/.test(w), rot = (hs(i, 7) - .5) * 5 + (hs(F(t) >> 2, i) - .5) * 1.2;
+      return `<span style="display:inline-block;margin:0 8px;padding:${size * .06}px ${size * .2}px ${size * .14}px;background:${acc ? 'var(--acc)' : (opt.bg || '#FFFDF7')};color:${acc ? '#FFFDF7' : 'var(--ink)'};box-shadow:0 ${size * .07}px 0 rgba(0,0,0,.2);transform:translateY(${((1 - Math.max(0, kk)) * 60).toFixed(0)}px) rotate(${rot.toFixed(1)}deg) scale(${(kk <= 0 ? 0 : mix(.6, 1, cl(kk)) * (1 + (kk > 1 ? (kk - 1) : 0))).toFixed(3)},${(kk <= 0 ? 0 : mix(.6, 1, cl(kk)) * (1 - (kk > 1 ? (kk - 1) * 1.5 : 0))).toFixed(3)});opacity:${kk > 0 ? 1 : 0}">${w.replace(/\*/g, '')}</span>`; }).join('');
+    r += `<div class="ab" style="left:0;right:0;top:${y + li * size * 1.38}px;text-align:center;font:900 ${size}px/1.15 V;white-space:nowrap">${row}</div>`;
+  });
+  return r;
+}
+const chip = (x, y, html, bg, col, size, k, ltr, rot = -2) => { const e = pose(k); return e <= 0 ? '' : `<div ${ltr ? 'dir="ltr"' : ''} class="ab" style="left:${x}px;top:${y}px;padding:${size * .14}px ${size * .42}px ${size * .26}px;background:${bg};color:${col};font:900 ${size}px V;white-space:nowrap;box-shadow:0 ${size * .1}px 0 rgba(0,0,0,.2);transform:rotate(${rot}deg) scale(${e.toFixed(3)})">${html}</div>`; };
+// rubber stamp: anticipation (lifts), slam (squash), settle; ink slightly uneven
+function stamp(txt, cx, cy, size, k, col = 'var(--red)', rot = -8) {
+  if (k <= 0) return '';
+  const s = k < .3 ? mix(1.9, 1.7, k / .3) : k < .45 ? mix(1.7, .88, (k - .3) / .15) : mix(.88, 1, ex((k - .45) / .4)), o = k < .3 ? .25 : 1;
+  return `<div class="ab" style="left:${cx}px;top:${cy}px;transform:translate(-50%,-50%) rotate(${rot}deg) scale(${s.toFixed(3)},${(s * (k > .3 && k < .5 ? .9 : 1)).toFixed(3)});opacity:${o};border:${size * .09}px solid ${col};border-radius:${size * .12}px;padding:${size * .05}px ${size * .3}px ${size * .16}px;color:${col};font:900 ${size}px V;white-space:nowrap;mix-blend-mode:multiply">${txt}</div>`;
+}
+// a photo print with a white paper border, dropped in with follow-through
+function print(n, x, y, w, h, k, t, rot = 0, z = 1, o = '50% 50%') {
+  const e = pose(k); if (e <= 0) return '';
+  return `<div class="pc" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:16px;box-sizing:border-box;transform:translateY(${((1 - Math.min(1, e)) * 260).toFixed(0)}px) rotate(${(rot + (1 - Math.min(1, e)) * 6).toFixed(2)}deg) scale(${(e > 1 ? 1 + (e - 1) * .5 : 1).toFixed(3)})"><div style="width:100%;height:100%;overflow:hidden"><img src="${IMG(n)}" style="width:100%;height:100%;object-fit:cover;transform:scale(${z.toFixed(3)});transform-origin:${o}"></div></div>`;
+}
+const full = (n, t, a, b, z0 = 1.12, z1 = 1.0, o = '50% 40%') => `<div class="ab" style="inset:0;overflow:hidden"><img src="${IMG(n)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(${mix(z0, z1, pr(T12(t), a, b)).toFixed(4)});transform-origin:${o}"></div>`;
+// a generic ID-card silhouette (no real design): grey card, empty photo square, bars instead of writing
+const copyInner = (w, h) => `<div style="position:absolute;inset:0;background:#E9E7E1;background-image:radial-gradient(rgba(0,0,0,.10) 1px,transparent 1.4px),linear-gradient(180deg,rgba(255,255,255,.35),rgba(0,0,0,.04));background-size:7px 7px,100% 100%">${cardInner(w, h, 'rgba(160,166,172,.72)')}</div>`;
+const post = (n, x, y, w, h, k, t, rot) => { const e = pose(k); if (e <= 0) return ''; return `<div class="pc" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:0;transform:translateY(${((1 - Math.min(1, e)) * 260).toFixed(0)}px) rotate(${rot}deg)"><div style="position:absolute;right:28px;top:28px;width:84px;height:84px;border-radius:50%;background:#B9BDC2"></div><div style="position:absolute;right:132px;top:38px;width:240px;height:24px;background:#8E949B;border-radius:5px"></div><div style="position:absolute;right:132px;top:78px;width:150px;height:18px;background:#C9C4B8;border-radius:5px"></div>${[0, 1].map(i => `<div style="position:absolute;right:28px;top:${140 + i * 38}px;width:${w * [.8, .55][i]}px;height:20px;background:#D9D4C8;border-radius:5px"></div>`).join('')}<div style="position:absolute;left:28px;right:28px;top:230px;bottom:28px;overflow:hidden;background:#222"><img src="${IMG(n)}" style="width:100%;height:100%;object-fit:cover;filter:brightness(.82)"><div style="position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,253,247,.88)"></div><div style="position:absolute;left:50%;top:50%;margin:-30px 0 0 -14px;border-left:52px solid var(--ink);border-top:30px solid transparent;border-bottom:30px solid transparent"></div></div></div>`; };
+const cardInner = (w, h, tone = '#B9BDC2') => `<div style="position:absolute;inset:0;background:${tone};border-radius:${w * .05}px;border:4px solid #8E949B;box-sizing:border-box"><div style="position:absolute;right:${w * .07}px;top:${h * .18}px;width:${w * .26}px;height:${h * .58}px;background:#E4E6E8;border-radius:6px"></div>${[0, 1, 2, 3].map(i => `<div style="position:absolute;left:${w * .08}px;top:${h * (.22 + i * .16)}px;width:${w * [.5, .42, .46, .3][i]}px;height:${h * .07}px;background:#8E949B;border-radius:4px"></div>`).join('')}</div>`;
+const sheetInner = (w, h, kind) => {
+  const bars = n => Array.from({length: n}, (_, i) => `<div style="position:absolute;left:${w * .1}px;top:${h * (.22 + i * .09)}px;width:${w * (.5 + .3 * hs(i, kind.length))}px;height:${h * .025}px;background:#C9C4B8;border-radius:3px"></div>`).join('');
+  if (kind === 'id') return cardInner(w, h);
+  if (kind === 'dog') return `<div style="position:absolute;inset:0;background:#FFFDF7;border:4px solid #CFC9BC;box-sizing:border-box"><div style="position:absolute;left:12%;top:12%;right:12%;bottom:12%;background:#E9C893"></div><div style="position:absolute;left:34%;top:30%;width:32%;height:38%;border-radius:45% 45% 40% 40%;background:#8A5A2E"></div><div style="position:absolute;left:28%;top:26%;width:14%;height:22%;border-radius:50%;background:#5E3B1C;transform:rotate(-20deg)"></div><div style="position:absolute;right:28%;top:26%;width:14%;height:22%;border-radius:50%;background:#5E3B1C;transform:rotate(20deg)"></div></div>`;
+  return `<div style="position:absolute;inset:0;background:#FFFDF7;border:4px solid #CFC9BC;box-sizing:border-box"><div style="position:absolute;left:${w * .1}px;top:${h * .07}px;width:${w * .45}px;height:${h * .06}px;background:${kind === 'tax' ? '#7E9CC4' : '#C47E5A'};border-radius:3px"></div>${bars(kind === 'tax' ? 7 : 5)}${kind === 'inv' ? `<div style="position:absolute;right:${w * .1}px;bottom:${h * .1}px;width:${w * .3}px;height:${h * .08}px;border:4px solid #C47E5A"></div>` : ''}</div>`;
+};
+// cross-cut confetti: the element is cut into cols x rows bits that fly in from a scattered pile; k = 0 pile, 1 whole
+function confetti(inner, x, y, w, h, cols, rows, k, t, seed = 1, spread = 1) {
+  let r = ''; const tw = w / cols, th = h / rows, kt = cl(k);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const n = j * cols + i, ki = ex(cl(kt * 1.7 - hs(n, seed) * .7)), sx = (hs(n, seed + 1) - .5) * w * 1.3 * spread, sy = (hs(n, seed + 2) - .2) * h * 1.4 * spread, sr = (hs(n, seed + 3) - .5) * 80;
+    const jt = ki < 1 ? (hs(F(t), n) - .5) * 3 : 0;
+    r += `<div style="position:absolute;left:${(i * tw + sx * (1 - ki) + jt).toFixed(1)}px;top:${(j * th + sy * (1 - ki)).toFixed(1)}px;width:${(tw + .6).toFixed(1)}px;height:${(th + .6).toFixed(1)}px;overflow:hidden;transform:rotate(${(sr * (1 - ki)).toFixed(1)}deg);box-shadow:${ki < .98 ? '0 3px 0 rgba(0,0,0,.18)' : 'none'}"><div style="position:absolute;left:${-i * tw}px;top:${-j * th}px;width:${w}px;height:${h}px">${inner}</div></div>`;
+  }
+  return `<div class="ab" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${r}</div>`;
+}
+
+window.ready = (async () => {
+  S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json();
+  END = TL.total; if (S.acc) document.documentElement.style.setProperty('--acc', S.acc);
+  const shown = t => t.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').replace(/\|/g, ' ').trim().split(/\s+/);
+  for (const bt of S.beats) {
+    const L = TL.lines[bt.id]; if (!L) { ISSUES.push('no timing for ' + bt.id); continue; }
+    const raw = shown(bt.text); let on = false;
+    const words = raw.map(w => { if (w.startsWith('*')) on = true; const k = on || /\*/.test(w); if (/\*[.…،؛!؟?:]*$/.test(w)) on = false; return {w: w.replace(/\*/g, ''), k}; });
+    if (words.length !== L.words.length) ISSUES.push(`beat ${bt.id}: ${words.length} shown words, ${L.words.length} timed words`);
+    const wt = j => { const i = Math.round(cl(j / Math.max(1, words.length - 1)) * (L.words.length - 1)); return (L.words[i] || [L.start])[0]; };
+    const kis = words.map((w, i) => w.k && (i === 0 || !words[i - 1].k) ? i : -1).filter(i => i >= 0);
+    B.push({bt, sc: bt.scene || {}, L, words, wt, kt: kis.map(wt)});
+  }
+  B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start; });
+  const imgs = [...new Set(S.beats.flatMap(b => [(b.scene || {}).img, (b.scene || {}).img2]).filter(Boolean))].map(IMG);
+  await Promise.all(imgs.map(src => new Promise(r => { const im = new Image(); im.onload = r; im.onerror = () => { ISSUES.push('missing image ' + src); r(); }; im.src = src; })));
+  await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'کارت ملی OpenAI')));
+  const OPEN = {hook: 'tap', claim: 'hit', shred: 'counter_tick', photo: 'tap', assemble: 'counter_tick', stamp: 'hit', bin: 'sweep_soft', step1: 'tap', step2: 'sweep_soft', send: 'riser'};
+  const HITS = S.sfx_hits || ['tap', 'counter_tick', 'sweep_soft'];
+  const SC = [];
+  for (const b of B) {
+    const pts = [b.a, ...b.kt.filter(h => h > b.a + .9 && h < b.b - .9)];
+    (b.sc.extra_hits || []).forEach(j => { const h = b.wt(j); if (h > b.a + .9 && h < b.b - .9) pts.push(h); });
+    const ps = [...new Set(pts.map(x => +x.toFixed(2)))].sort((p, q) => p - q);
+    ps.forEach((p, i) => SC.push({t0: p, t1: i + 1 < ps.length ? ps[i + 1] : b.b, type: b.sc.type, bg: b.bt.id + (i ? '.' + i : ''), sfx: [[p + (i ? 0 : .05), i ? HITS[SC.length % HITS.length] : (OPEN[b.sc.type] || 'tap'), i ? .32 : .3]]}));
+  }
+  SC.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .2, 'hit', .45]]});
+  window.SCENES = SC;
+  for (const s of SC) if (s.t1 - s.t0 > 3.2) ISSUES.push(`idea ${s.bg} holds ${(s.t1 - s.t0).toFixed(1)} s (> 3): add a hit`);
+  window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
+  seek(0);
+})();
+
+function seek(t) {
+  if (!B.length) return;
+  let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
+  const endOn = t >= TL.end_start, b = B[bi];
+  let sc = (window.SCENES || [])[0] || {t0: 0, t1: 1}; (window.SCENES || []).forEach(s => { if (t >= s.t0) sc = s; });
+  const ts = T12(t), kick = Math.exp(-9 * Math.max(0, ts - sc.t0)) * .05, push = .03 * pr(ts, sc.t0, sc.t1);
+  $('cam').style.transform = `scale(${(1 + push + kick).toFixed(4)})`;
+  const h = endOn ? endCard(t, t - TL.end_start) : scene(b, t);
+  const st = $('stage'); if (st._h !== h) { st._h = h; st.innerHTML = h; }
+  caption(b, t, endOn);
+}
+
+function scene(b, t) {
+  const s = b.sc, A = b.a, ts = T12(t), w = j => b.wt(j), kw = (j, d = .5) => j === undefined ? 0 : pr(ts, b.wt(j) - .05, b.wt(j) - .05 + d);
+  const ki = i => b.kt[i] === undefined ? 0 : pr(ts, b.kt[i] - .08, b.kt[i] + .45);
+  let r = '';
+  switch (s.type) {
+    case 'hook': {
+      r += full(s.img, t, 0, b.b, 1.16, 1.02, '40% 55%');
+      r += `<div class="ab" style="left:0;right:0;top:0;height:560px;background:rgba(244,239,228,.0)"></div>`;
+      r += cutType(S.hook_lines || [S.headline], 200, 112, mix(.7, 1, pr(ts, 0, .5)), t);
+      const kc = ts < .35 ? 0 : ts < 1.2 ? mix(0, .7, ex((ts - .35) / .85)) : .7;
+      r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;filter:drop-shadow(0 14px 10px rgba(0,0,0,.28))">${confetti(copyInner(520, 330), 280, 760, 520, 330, 8, 5, kc, t, 3, .9)}</div>`;
+      r += chip(130, 1150, 'کارت ملی؟', 'var(--ink)', '#FFFDF7', 54, pr(ts, 1.0, 1.4), false, -4);
+      return r;
+    }
+    case 'claim': {
+      r += ground(t, '#EDE6D6');
+      r += post(s.img, 90, 260, 600, 820, pr(ts, A, A + .5), t, -3);
+      r += stamp('ادعا', 790, 470, 150, ki(0));
+      r += chip(440, 1120, 'کارآموزِ سابقِ OpenAI', '#FFFDF7', 'var(--ink)', 52, kw(2), false, 2);
+      r += chip(120, 1250, 'GPT-6.3 Astra', 'var(--ink)', '#FFFDF7', 58, kw(8), true, -3);
+      r += svg(pencil([[720, 1205], [680, 1245], [630, 1285]], kw(8, .6), t, 'var(--pencil)', 9, 6));
+      r += cutType(['*سرهم* کرده؟'], 1330, 84, ki(1), t);
+      return r;
+    }
+    case 'shred': {
+      r += ground(t, '#E4E9EC');
+      const bx = 240, by = 640;
+      for (let i = 0; i < 4; i++) {
+        const k0 = pr(ts, A + .1 + i * .8, A + .9 + i * .8), down = k0 <= 0 ? 0 : k0 < .2 ? -.06 : ex((k0 - .2) / .8);
+        if (k0 < 1) r += `<div class="pc" style="left:${bx + 120 + i * 8}px;top:${(220 + i * 14 + down * 360).toFixed(0)}px;width:360px;height:470px;clip-path:inset(0 0 ${(cl(down) * 100).toFixed(0)}% 0);transform:rotate(${((hs(i, 2) - .5) * 6).toFixed(1)}deg)">${sheetInner(360, 470, ['id', 'tax', 'inv', 'dog'][i])}</div>`;
+      }
+      r += `<div class="ab" style="left:${bx}px;top:${by}px;width:600px;height:300px;background:#5F6770;border-radius:26px;box-shadow:0 12px 0 rgba(0,0,0,.22)"><div style="position:absolute;left:90px;right:90px;top:34px;height:26px;background:#1D1B18;border-radius:13px"></div><div style="position:absolute;left:40px;top:120px;width:70px;height:70px;border-radius:50%;background:${Math.floor(ts * 6) % 2 ? '#9BD27A' : '#6FA654'}"></div></div>`;
+      r += `<div class="ab" style="left:${bx + 40}px;top:${by + 300}px;width:520px;height:520px;background:#BFC6CD;border-radius:0 0 30px 30px;box-shadow:0 12px 0 rgba(0,0,0,.18)"></div>`;
+      const n = Math.floor(cl(pr(ts, A + .3, b.b)) * 70);
+      for (let i = 0; i < n; i++) { const fx = bx + 90 + hs(i, 1) * 420, fy = by + 330 + ((F(t) * 7 + i * 37) % 120) * (i < n - 8 ? 0 : 1) + hs(i, 2) * 420; r += `<div class="ab" style="left:${fx.toFixed(0)}px;top:${fy.toFixed(0)}px;width:26px;height:16px;background:#FFFDF7;border:2px solid #CFC9BC;transform:rotate(${(hs(i, 3) * 90).toFixed(0)}deg)"></div>`; }
+      r += chip(130, 300, '۴ برگه‌ی *آزمایشی*'.replace(/\*/g, ''), 'var(--ink)', '#FFFDF7', 56, ki(0), false, -3);
+      r += chip(560, 1340, 'ضربدری · P-4', 'var(--acc)', '#FFFDF7', 52, ki(1), false, 3);
+      return r;
+    }
+    case 'photo': {
+      r += ground(t, '#E9E3D3');
+      const fl = ki(0), flash = fl > 0 && fl < .25;
+      r += print(s.img, 120, 230, 840, 1100, pr(ts, A, A + .45), t, 2, 1.08, '50% 30%');
+      if (flash) r += `<div class="ab" style="inset:0;background:#FFFDF7;opacity:.85"></div>`;
+      r += stamp('فقط ۱ عکس', 540, 1250, 104, fl, 'var(--blue)', -5);
+      r += chip(110, 140, 'ChatGPT', 'var(--ink)', '#FFFDF7', 64, kw(b.words.length - 3), true, -2);
+      r += svg(pencil([[420, 230], [560, 300], [650, 420]], kw(b.words.length - 3, .7), t, 'var(--acc)', 10, 7));
+      return r;
+    }
+    case 'assemble': {
+      r += `<div class="ab" style="inset:-30px;overflow:hidden"><img src="${IMG(s.img)}" style="width:100%;height:100%;object-fit:cover;filter:blur(14px) brightness(1.05) saturate(.7)"></div>`;
+      r += `<div class="ab" style="inset:0;background:rgba(244,239,228,.55)"></div>`;
+      const kinds = ['id', 'tax', 'inv', 'dog'], labels = ['کارت (نمونه)', 'فرم مالیات', 'فاکتور', 'عکس سگ'];
+      const starts = (s.card_words || [14, 17, 19, 21]).map(j => w(Math.min(j, b.words.length - 1)));
+      kinds.forEach((kd, i) => {
+        const x = i % 2 ? 560 : 100, y = 380 + Math.floor(i / 2) * 520, cw = 420, chh = kd === 'id' ? 270 : 420, kk = pr(ts, starts[i] - .3, starts[i] + .7);
+        r += confetti(sheetInner(cw, chh, kd), x, y + (420 - chh) / 2, cw, chh, 7, 6, kk, t, 11 + i, .8);
+        if (kk >= 1) r += svg(pencil([[x + 30, y + 455], [x + 60, y + 485], [x + 120, y + 420]], pr(ts, starts[i] + .7, starts[i] + 1), t, 'var(--green)', 12, 20 + i)) + chip(x + 150, y + 430, labels[i], '#FFFDF7', 'var(--ink)', 36, 1, false, 0);
+      });
+      r += chip(300, 200, '≈ ۲۰ دقیقه پردازش', 'var(--acc)', '#FFFDF7', 64, ki(0), false, -2);
+      r += chip(380, 312, 'به گفته‌ی خودش', 'var(--ink)', '#FFFDF7', 40, pr(ts, A, A + .4), false, 2);
+      return r;
+    }
+    case 'stamp': {
+      r += ground(t, '#E6DED0');
+      r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 560px;transform:scale(${mix(1, 1.07, pr(ts, A, b.b)).toFixed(4)})">${stamp('فقط یه دمو', 540, 560, 170, ki(0), 'var(--red)', -7)}</div>`;
+      r += `<div class="pc" style="left:110px;top:196px;width:480px;height:140px;transform:rotate(-2deg);opacity:${pr(ts, A + .3, A + .7)}"><div style="position:absolute;right:30px;top:34px;width:76px;height:76px;border-radius:50%;background:#B9BDC2"></div><div style="position:absolute;right:130px;top:40px;width:150px;height:22px;background:#8E949B;border-radius:4px"></div><div style="position:absolute;right:130px;top:82px;width:110px;height:18px;background:#C9C4B8;border-radius:4px"></div><div style="position:absolute;left:30px;top:40px;font:900 40px V;color:var(--ink)">یه پست</div></div>`;
+      const rows = [['کسی تکرارش کرده؟', 'نه'], ['OpenAI تأیید کرده؟', 'نه']];
+      rows.forEach(([q, a], i) => {
+        const kk = i ? ki(1) : kw(Math.round(b.words.length * .45)), y = 900 + i * 230;
+        if (kk > 0) r += `<div class="pc" style="left:110px;top:${y}px;width:860px;height:170px;transform:rotate(${(i ? 1.5 : -1.5)}deg) translateX(${((1 - ex(kk)) * (i ? -900 : 900)).toFixed(0)}px)"><div style="position:absolute;right:40px;top:44px;font:900 56px V">${q}</div><div style="position:absolute;left:196px;top:44px;font:900 56px V;color:var(--red)">${a}</div><div style="position:absolute;left:60px;top:30px;width:110px;height:110px;border:6px solid var(--pencil);border-radius:10px"></div></div>`;
+        r += svg(pencil([[190, y + 45], [270, y + 140]], pr(ts, (i ? b.kt[1] || A + 2 : w(Math.round(b.words.length * .45))) + .5, (i ? b.kt[1] || A + 2 : w(Math.round(b.words.length * .45))) + .8), t, 'var(--red)', 14, 30 + i) + pencil([[270, y + 45], [190, y + 140]], pr(ts, (i ? b.kt[1] || A + 2 : w(Math.round(b.words.length * .45))) + .7, (i ? b.kt[1] || A + 2 : w(Math.round(b.words.length * .45))) + 1), t, 'var(--red)', 14, 32 + i));
+      });
+      return r;
+    }
+    case 'bin': {
+      r += ground(t, '#DCE3DE');
+      r += print(s.img, 150, 560, 780, 900, pr(ts, A, A + .45), t, -2, 1.05, '50% 45%');
+      const kd = kw(Math.round(b.words.length * .1), 1.2), drop = kd <= 0 ? -1 : kd < .25 ? -1 - .1 * Math.sin(kd / .25 * Math.PI) : -1 + ex((kd - .25) / .75) * 1.0;
+      r += `<div class="ab" style="left:380px;top:${(560 + drop * 380).toFixed(0)}px;width:320px;height:204px;transform:rotate(${(-12 + kd * 30).toFixed(1)}deg);opacity:${kd > 0 && kd < .98 ? 1 : 0}">${cardInner(320, 204)}</div>`;
+      r += cutType(['کپیِ *درسته*؟'], 200, 96, ki(0), t);
+      r += cutType(['*کجا می‌ندازی*؟'], 350, 96, ki(1), t);
+      r += svg(pencil(circlePts(540, 1000, 360, 300), ki(1), t, 'var(--acc)', 12, 40));
+      return r;
+    }
+    case 'step1': {
+      r += ground(t, '#F1EAD9');
+      r += print(s.img2 || s.img, 620, 1000, 380, 420, pr(ts, A + .2, A + .6), t, 5, 1.1);
+      r += `<div class="pc" style="left:80px;top:220px;width:920px;height:720px;transform:rotate(-1.2deg)">${[0, 1, 2, 3, 4, 5].map(i => `<div style="position:absolute;left:0;right:0;top:${150 + i * 95}px;height:3px;background:rgba(47,93,168,.22)"></div>`).join('')}<div style="position:absolute;right:120px;top:0;bottom:0;width:4px;background:rgba(215,51,43,.35)"></div>
+        <div style="position:absolute;right:150px;top:60px;font:900 70px V;color:var(--ink)">قدمِ ۱</div></div>`;
+      const line = 'روی هر کپی: تاریخ + دلیل', kk = pr(ts, A + .3, b.b - .3), n = Math.round([...line].length * cl(kk * 1.3));
+      r += `<div class="ab" style="right:230px;top:${220 + 260}px;font:900 76px V;color:var(--blue);transform:rotate(-1.2deg)">${[...line].slice(0, n).join('')}</div>`;
+      r += svg(pencil([[330, 860], [420, 830], [520, 860], [620, 830], [720, 860], [820, 835]], ki(0), t, 'var(--acc)', 12, 50));
+      r += print(s.img, 80, 1000, 460, 420, pr(ts, A, A + .45), t, -4, 1.2, '70% 40%');
+      return r;
+    }
+    case 'step2': {
+      r += full(s.img, t, A, b.b, 1.08, 1.0, '50% 45%');
+      r += `<div class="pc" style="left:80px;top:200px;width:920px;height:330px;transform:rotate(1deg) translateY(${((1 - ex(pr(ts, A, A + .5))) * -500).toFixed(0)}px)"><div style="position:absolute;right:60px;top:40px;font:900 62px V">قدمِ ۲: کپیِ قدیمی</div><div style="position:absolute;right:60px;top:150px;font:900 76px V;color:var(--blue)">خیس کن، خمیر کن</div></div>`;
+      r += `<div class="pc" style="left:120px;top:560px;width:330px;height:300px;transform:rotate(-6deg);clip-path:polygon(0 0,100% 0,100% 40%,62% 52%,100% 64%,100% 100%,0 100%);opacity:${pr(ts, A + .4, A + .7)}">${sheetInner(330, 300, 'tax')}</div>`;
+      r += svg(pencil([[110, 560], [470, 880]], kw(Math.round(b.words.length * .45), .5), t, 'var(--red)', 16, 60) + pencil([[470, 560], [110, 880]], kw(Math.round(b.words.length * .45) + 1, .5), t, 'var(--red)', 16, 61));
+      r += stamp('خیس ✓', 760, 980, 92, ki(0), 'var(--green)', 6);
+      return r;
+    }
+    case 'send': {
+      r += full(s.img, t, A, b.b, 1.0, 1.1, '50% 55%');
+      r += cutType(['بفرست برای اونی که', 'کپی‌هاشو *درسته* می‌ریزه سطل'], 200, 72, pr(ts, A, A + .6), t);
+      const ka = pr(ts, A + .4, A + 1.2);
+      r += svg(pencil([[220, 760], [420, 690], [640, 720], [820, 640]], ka, t, 'var(--acc)', 14, 70) + (ka >= 1 ? pencil([[770, 620], [825, 640], [790, 695]], 1, t, 'var(--acc)', 14, 71) : ''));
+      r += chip(380, 860, 'ارسال', 'var(--acc)', '#FFFDF7', 64, ki(0), false, -3);
+      return r;
+    }
+  }
+  ISSUES.push('unknown scene ' + s.type); return '';
+}
+
+function endCard(t, u) {
+  const us = T12(u), q = (S.end_text || '').split(' ');
+  let r = ground(t, '#F4EFE4'), z = '';
+  z += cutType(S.end_lines || [q.slice(0, 2).join(' '), q.slice(2).join(' ')], 470, 100, pr(us, 0, .6), t);
+  z += `<div class="ab" style="left:50px;right:50px;top:820px;text-align:center;font:600 42px/1.5 V;white-space:nowrap;opacity:${pr(us, .4, .7)}">${S.end_sub || ''}</div>`;
+  z += chip(360, 1010, (S.handle || '').replace('@', ''), 'var(--ink)', '#FFFDF7', 52, pr(us, .6, 1), true, -2);
+  const kg = pr(us, 1.4, 2.1), fall = kg < .3 ? 0 : ex((kg - .3) / .7);
+  if (kg > 0) z += `<div class="ab" style="left:${(60 + Math.sin(us * 9) * 30 * (1 - fall)).toFixed(0)}px;top:${(200 + fall * 1060).toFixed(0)}px;width:44px;height:28px;background:#FFFDF7;border:3px solid #CFC9BC;transform:rotate(${(us * 400 % 360).toFixed(0)}deg)"></div>`;
+  return r + `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 700px;transform:scale(${mix(1, 1.06, pr(u, 0, 2.6)).toFixed(4)})">${z}</div>`;
+}
+
+function caption(b, t, endOn) {
+  const sub = $('sub');
+  if (endOn || t > b.L.end + .3 || (b.i === 0 && t < 2.2)) { if (sub._k) { sub.innerHTML = ''; sub._k = null; } return; }
+  let j = 0; for (let q = 0; q < b.words.length; q++) if (t >= b.wt(q) - .04) j = q;
+  const c0 = Math.floor(j / 4) * 4, ch = b.words.slice(c0, c0 + 4), key = b.bt.id + c0;
+  if (sub._k !== key) { sub._k = key; const lat = w => /^[A-Za-z0-9.\-]+[،,.!?؟…؛]*$/.test(w.w); const gs = [];
+    ch.forEach((w, q) => { const g = gs[gs.length - 1]; if (g && lat(w) && g.l) { g.w += ' ' + w.w; g.k = g.k || w.k; } else gs.push({w: w.w, k: w.k, i: q, l: lat(w)}); });
+    sub.innerHTML = `<span class="pill">${gs.map(g => `<span class="w" data-i="${g.i}" ${g.l ? 'dir="ltr"' : ''} style="${g.k ? 'color:#F4A37F' : ''}">${g.w}</span>`).join(' ')}</span>`; }
+  sub.querySelectorAll('.w').forEach(el => { const tw = b.wt(c0 + +el.dataset.i); el.style.opacity = .3 + .7 * ex(pr(t, tw - .05, tw + .2)); });
+}
+window.seek = seek;
+</script>
+</body>
+</html>

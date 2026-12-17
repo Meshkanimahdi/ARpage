@@ -113,6 +113,12 @@ Keep imagery free of rendered text. No decorative UI cards, charts as cover art,
    Keep four wordings × two images. An independent reviewer (dispatched as phase `cover`, V3.4) scores each of the
    eight 0–10 on clarity, stake, relevance, legibility and distinct, or rejects it with a reason, in scores.json
    {scored_by, candidates: {"1": {...} … "8": {...}}}. Keep owner selection rights. Do not waive factual or rights checks.
+   V3.1 blind review: add `--orders 2 --seed <run_id>`. Each candidate gets a stable `combo_id` (picture × wording,
+   combos.json) and two shuffled order sheets (orders.json). Send each order to a different independent reviewer; each
+   rejects first (reason per rejected id), then scores the rest. Pass both files to `cover_pick.py --scores o1.json o2.json`.
+   When the winner changes with the order, or the top two totals are within 1 point of 50, a second reviewer scores the
+   tied pair and joins with `--close-review`. cover_decision.json keeps the raw scores, rejections, winner_by_order and
+   winner_combo_id. Never merge, edit or drop a reviewer's scores.
 6. Write fp.json: the design fingerprint {subject, scene, camera, angle, light, setting, palette, accent, source}
    of each picture ({"photos": [A, B]}). Then run
    `python3 meshkani-pro/scripts/cover_pick.py --cands work/cover_cands --scores scores.json --fingerprint fp.json
