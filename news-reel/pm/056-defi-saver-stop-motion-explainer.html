@@ -87,9 +87,20 @@ function print(n, x, y, w, h, k, t, rot = 0, z = 1, o = '50% 50%') {
 }
 const full = (n, t, a, b, z0 = 1.12, z1 = 1.0, o = '50% 40%') => `<div class="ab" style="inset:0;overflow:hidden"><img src="${IMG(n)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(${mix(z0, z1, pr(T12(t), a, b)).toFixed(4)});transform-origin:${o}"></div>`;
 // a generic ID-card silhouette (no real design): grey card, empty photo square, bars instead of writing
-const copyInner = (w, h) => `<div style="position:absolute;inset:0;background:#E9E7E1;background-image:radial-gradient(rgba(0,0,0,.10) 1px,transparent 1.4px),linear-gradient(180deg,rgba(255,255,255,.35),rgba(0,0,0,.04));background-size:7px 7px,100% 100%">${cardInner(w, h, 'rgba(160,166,172,.72)')}</div>`;
 const post = (n, x, y, w, h, k, t, rot) => { const e = pose(k); if (e <= 0) return ''; return `<div class="pc" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:0;transform:translateY(${((1 - Math.min(1, e)) * 260).toFixed(0)}px) rotate(${rot}deg)"><div style="position:absolute;right:28px;top:28px;width:84px;height:84px;border-radius:50%;background:#B9BDC2"></div><div style="position:absolute;right:132px;top:38px;width:240px;height:24px;background:#8E949B;border-radius:5px"></div><div style="position:absolute;right:132px;top:78px;width:150px;height:18px;background:#C9C4B8;border-radius:5px"></div>${[0, 1].map(i => `<div style="position:absolute;right:28px;top:${140 + i * 38}px;width:${w * [.8, .55][i]}px;height:20px;background:#D9D4C8;border-radius:5px"></div>`).join('')}<div style="position:absolute;left:28px;right:28px;top:230px;bottom:28px;overflow:hidden;background:#222"><img src="${IMG(n)}" style="width:100%;height:100%;object-fit:cover;filter:brightness(.82)"><div style="position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,253,247,.88)"></div><div style="position:absolute;left:50%;top:50%;margin:-30px 0 0 -14px;border-left:52px solid var(--ink);border-top:30px solid transparent;border-bottom:30px solid transparent"></div></div></div>`; };
 const cardInner = (w, h, tone = '#B9BDC2') => `<div style="position:absolute;inset:0;background:${tone};border-radius:${w * .05}px;border:4px solid #8E949B;box-sizing:border-box"><div style="position:absolute;right:${w * .07}px;top:${h * .18}px;width:${w * .26}px;height:${h * .58}px;background:#E4E6E8;border-radius:6px"></div>${[0, 1, 2, 3].map(i => `<div style="position:absolute;left:${w * .08}px;top:${h * (.22 + i * .16)}px;width:${w * [.5, .42, .46, .3][i]}px;height:${h * .07}px;background:#8E949B;border-radius:4px"></div>`).join('')}</div>`;
+const idCopy = (w, h) => `<div style="position:absolute;inset:0;background:#FAF8F2;background-image:linear-gradient(160deg,rgba(255,255,255,.6),rgba(0,0,0,.05))"><div style="position:absolute;left:${w * .06}px;top:${h * .08}px;width:${w * .88}px;height:${h * .84}px;background:linear-gradient(135deg,#BFDCD6,#D9E6F0);border:6px solid #3F4A52;border-radius:${w * .04}px;box-sizing:border-box"><div style="position:absolute;right:${w * .06}px;top:${h * .12}px;width:${w * .25}px;height:${h * .6}px;background:#F2F4F5;border:3px solid #8C969E;border-radius:6px;overflow:hidden"><div style="position:absolute;left:28%;top:16%;width:44%;height:34%;border-radius:50%;background:#55616B"></div><div style="position:absolute;left:10%;top:56%;width:80%;height:60%;border-radius:45% 45% 0 0;background:#55616B"></div></div>${[0, 1, 2, 3].map(i => `<div style="position:absolute;left:${w * .06}px;top:${h * (.16 + i * .15)}px;width:${w * [.42, .34, .38, .24][i]}px;height:${h * .065}px;background:#3F4A52;border-radius:4px"></div>`).join('')}<div style="position:absolute;left:${w * .06}px;right:${w * .06}px;bottom:${h * .08}px;height:${h * .05}px;background:repeating-linear-gradient(90deg,#6E7880 0 10px,transparent 10px 16px)"></div></div></div>`;
+function gather(inner, x, y, w, h, cols, rows, ts, seed, pile) {
+  let r = ''; const tw = w / cols, th = h / rows;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const n = j * cols + i, go = hs(n, seed) < .8, t0 = .1 + hs(n, seed + 4) * 1.9, k = go ? ex(cl((ts - t0) / .6)) : 0;
+    const px = pile[0] + (hs(n, seed + 1) - .5) * pile[2] - x, py = pile[1] + hs(n, seed + 2) * pile[3] - y;
+    const lift = go ? 0 : 26 * Math.max(0, Math.sin(ts * 2.2 + n));
+    const lx = mix(px, i * tw, k), ly = mix(py, j * th, k) - Math.sin(k * Math.PI) * 180 - lift, rot = mix((hs(n, seed + 3) - .5) * 120, 0, k), sh = k > .02 && k < .98 ? 1 : 0;
+    r += `<div style="position:absolute;left:${lx.toFixed(1)}px;top:${ly.toFixed(1)}px;width:${(tw + .8).toFixed(1)}px;height:${(th + .8).toFixed(1)}px;overflow:hidden;transform:rotate(${rot.toFixed(1)}deg) scale(${(1 + .25 * Math.sin(k * Math.PI)).toFixed(3)});box-shadow:0 ${sh ? 16 : 2}px ${sh ? 14 : 2}px rgba(0,0,0,${sh ? .38 : .2})"><div style="position:absolute;left:${-i * tw}px;top:${-j * th}px;width:${w}px;height:${h}px">${inner}</div></div>`;
+  }
+  return `<div class="ab" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${r}</div>`;
+}
 const sheetInner = (w, h, kind) => {
   const bars = n => Array.from({length: n}, (_, i) => `<div style="position:absolute;left:${w * .1}px;top:${h * (.22 + i * .09)}px;width:${w * (.5 + .3 * hs(i, kind.length))}px;height:${h * .025}px;background:#C9C4B8;border-radius:3px"></div>`).join('');
   if (kind === 'id') return cardInner(w, h);
@@ -160,13 +171,13 @@ function scene(b, t) {
   let r = '';
   switch (s.type) {
     case 'hook': {
-      r += full(s.img, t, 0, b.b, 1.16, 1.02, '40% 55%');
-      r += `<div class="ab" style="left:0;right:0;top:0;height:560px;background:rgba(244,239,228,.0)"></div>`;
+      r += `<div class="ab" style="inset:0;overflow:hidden"><img src="${IMG(s.img)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:45% 58%;transform:scale(${mix(1.34, 1.04, pr(ts, 0, 3.6)).toFixed(4)}) translate(${mix(-70, 50, pr(ts, 0, b.b)).toFixed(1)}px,${(Math.sin(ts * 1.7) * 22).toFixed(1)}px) rotate(${(Math.sin(ts * 1.1) * 1.4).toFixed(2)}deg)"></div>`;
       r += cutType(S.hook_lines || [S.headline], 200, 112, mix(.7, 1, pr(ts, 0, .5)), t);
-      const kc = ts < 1.2 ? mix(.4, .75, ex(ts / 1.2)) : .75;
-      r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;filter:drop-shadow(0 14px 10px rgba(0,0,0,.28));transform-origin:540px 925px;transform:translateY(${(Math.sin(ts * 2.4) * 14).toFixed(1)}px) rotate(${(Math.sin(ts * 1.8) * 2.5).toFixed(2)}deg) scale(${mix(.94, 1.06, pr(ts, 0, 4)).toFixed(3)})">${confetti(copyInner(520, 330), 280, 760, 520, 330, 8, 5, kc, t, 3, .9)}</div>`;
-      r += chip(130, 1150, 'کارت ملی‌ت؟', 'var(--ink)', '#FFFDF7', 54, pr(ts, 1.0, 1.4), false, -4);
-      r += chip(600, 560, 'ChatGPT', 'var(--acc)', '#FFFDF7', 60, 1, true, 3);
+      r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 880px;transform:translateY(${(Math.sin(ts * 2.4) * 12).toFixed(1)}px) rotate(${(Math.sin(ts * 1.8) * 2).toFixed(2)}deg)">${gather(idCopy(600, 380), 240, 640, 600, 380, 6, 4, ts, 3, [560, 990, 640, 220])}</div>`;
+      r += chip(560, 1150, 'از یه عکس؟', 'var(--ink)', '#FFFDF7', 56, pr(ts, 1.0, 1.4), false, -4);
+      r += chip(100, 545, 'ChatGPT', 'var(--acc)', '#FFFDF7', 58, 1, true, -3);
+      r += chip(100, 650, 'ادعا، تأیید نشده', 'var(--red)', '#FFFDF7', 56, 1, false, 2);
+      r += chip(380, 1330, s.promise || '۲ کارِ ساده', 'var(--acc)', '#FFFDF7', 64, pr(ts, b.b - 1.6, b.b - 1.2), false, 2);
       return r;
     }
     case 'claim': {
@@ -191,7 +202,8 @@ function scene(b, t) {
       const n = Math.floor(cl(pr(ts, A + .3, b.b)) * 70);
       for (let i = 0; i < n; i++) { const fx = bx + 90 + hs(i, 1) * 420, fy = by + 330 + ((F(t) * 7 + i * 37) % 120) * (i < n - 8 ? 0 : 1) + hs(i, 2) * 420; r += `<div class="ab" style="left:${fx.toFixed(0)}px;top:${fy.toFixed(0)}px;width:26px;height:16px;background:#FFFDF7;border:2px solid #CFC9BC;transform:rotate(${(hs(i, 3) * 90).toFixed(0)}deg)"></div>`; }
       r += chip(130, 300, '۴ برگه‌ی *آزمایشی*'.replace(/\*/g, ''), 'var(--ink)', '#FFFDF7', 56, ki(0), false, -3);
-      r += chip(560, 1340, 'ضربدری · P-4', 'var(--acc)', '#FFFDF7', 52, ki(1), false, 3);
+      r += chip(560, 1250, 'ضربدری، P-4', 'var(--acc)', '#FFFDF7', 52, ki(1), false, 3);
+      r += stamp('فقط ۱ عکس', 760, 500, 88, kw(11, .6), 'var(--blue)', 6);
       return r;
     }
     case 'photo': {
@@ -223,10 +235,11 @@ function scene(b, t) {
       r += `<div class="ab" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 560px;transform:scale(${mix(.96, 1.04, pr(ts, A, b.b)).toFixed(4)}) rotate(${(Math.sin(ts * 1.3) * 1.2).toFixed(2)}deg)">${stamp('فقط یه دمو', 540, 560, 140, ki(0), 'var(--red)', -7)}</div>`;
       r += `<div class="pc" style="left:110px;top:196px;width:480px;height:140px;transform:rotate(-2deg);opacity:${pr(ts, A + .3, A + .7)}"><div style="position:absolute;right:30px;top:34px;width:76px;height:76px;border-radius:50%;background:#B9BDC2"></div><div style="position:absolute;right:130px;top:40px;width:150px;height:22px;background:#8E949B;border-radius:4px"></div><div style="position:absolute;right:130px;top:82px;width:110px;height:18px;background:#C9C4B8;border-radius:4px"></div><div style="position:absolute;left:30px;top:40px;font:900 40px V;color:var(--ink)">یه پست</div></div>`;
       const rows = [['کسی تکرارش کرده؟', 'نه'], ['OpenAI تأیید کرده؟', 'نه']];
+      const cw = s.cross_words || [Math.round(b.words.length * .45), null], xt = i => cw[i] !== null && cw[i] !== undefined ? w(Math.min(cw[i], b.words.length - 1)) : (b.kt[1] || A + 2);
       rows.forEach(([q, a], i) => {
-        const kk = i ? ki(1) : kw(Math.round(b.words.length * .45)), y = 900 + i * 230;
+        const kk = pr(ts, xt(i) - 1.1, xt(i) - .6), y = 900 + i * 230;
         if (kk > 0) r += `<div class="pc" style="left:110px;top:${y}px;width:860px;height:170px;transform:rotate(${(i ? 1.5 : -1.5)}deg) translateX(${((1 - ex(kk)) * (i ? -900 : 900)).toFixed(0)}px)"><div style="position:absolute;right:40px;top:44px;font:900 56px V">${q}</div><div style="position:absolute;left:196px;top:44px;font:900 56px V;color:var(--red)">${a}</div><div style="position:absolute;left:60px;top:30px;width:110px;height:110px;border:6px solid var(--pencil);border-radius:10px"></div></div>`;
-        r += svg(pencil([[190, y + 45], [270, y + 140]], pr(ts, (i ? b.kt[1] || A + 2 : w(Math.round(b.words.length * .45))) + .5, (i ? b.kt[1] || A + 2 : w(Math.round(b.words.length * .45))) + .8), t, 'var(--red)', 14, 30 + i) + pencil([[270, y + 45], [190, y + 140]], pr(ts, (i ? b.kt[1] || A + 2 : w(Math.round(b.words.length * .45))) + .7, (i ? b.kt[1] || A + 2 : w(Math.round(b.words.length * .45))) + 1), t, 'var(--red)', 14, 32 + i));
+        r += svg(pencil([[190, y + 45], [270, y + 140]], pr(ts, xt(i) - .05, xt(i) + .2), t, 'var(--red)', 14, 30 + i) + pencil([[270, y + 45], [190, y + 140]], pr(ts, xt(i) + .1, xt(i) + .35), t, 'var(--red)', 14, 32 + i));
       });
       return r;
     }
@@ -245,10 +258,11 @@ function scene(b, t) {
       r += print(s.img2 || s.img, 620, 1000, 380, 420, pr(ts, A + .2, A + .6), t, 5, 1.1);
       r += `<div class="pc" style="left:80px;top:220px;width:920px;height:720px;transform:rotate(-1.2deg)">${[0, 1, 2, 3, 4, 5].map(i => `<div style="position:absolute;left:0;right:0;top:${150 + i * 95}px;height:3px;background:rgba(47,93,168,.22)"></div>`).join('')}<div style="position:absolute;right:120px;top:0;bottom:0;width:4px;background:rgba(215,51,43,.35)"></div>
         <div style="position:absolute;right:150px;top:60px;font:900 70px V;color:var(--ink)">قدمِ ۱</div></div>`;
-      const line = 'روی هر کپی: تاریخ + دلیل', kk = pr(ts, A + .3, b.b - .3), n = Math.round([...line].length * cl(kk * 1.3));
+      const line = 'روی هر کپی: تاریخ + دلیل', kk = pr(ts, A + .2, A + 1.4), n = Math.round([...line].length * cl(kk * 1.3));
       r += `<div class="ab" style="right:260px;top:${220 + 260}px;font:900 60px V;color:var(--blue);transform:rotate(-1.2deg)">${[...line].slice(0, n).join('')}</div>`;
-      r += svg(pencil([[330, 860], [420, 830], [520, 860], [620, 830], [720, 860], [820, 835]], ki(0), t, 'var(--acc)', 12, 50));
-      r += print(s.img, 80, 1000, 460, 420, pr(ts, A, A + .45), t, -4, 1.2, '70% 40%');
+      r += svg(pencil([[250, 585], [360, 560], [470, 585], [580, 560], [690, 585], [800, 562]], ki(0), t, 'var(--acc)', 12, 50));
+      { const e = pose(pr(ts, A, A + .45)), note = 'فقط برای بانک، ۲۶ آذر', kn = pr(ts, A + .6, A + 1.8), m = Math.round([...note].length * kn);
+        if (e > 0) r += `<div class="pc" style="left:80px;top:1000px;width:460px;height:420px;transform:translateY(${((1 - Math.min(1, e)) * 260).toFixed(0)}px) rotate(-4deg)"><div style="position:absolute;left:60px;top:40px;width:340px;height:215px;opacity:.55">${cardInner(340, 215, '#C9CDD1')}</div><div style="position:absolute;right:30px;left:30px;top:150px;text-align:center;font:900 38px/1.3 V;white-space:nowrap;color:var(--blue);transform:rotate(-6deg)">${[...note].slice(0, m).join('')}</div><div style="position:absolute;left:24px;bottom:22px;font:600 26px V;color:#8E949B">کپی</div></div>`; }
       return r;
     }
     case 'step2': {
