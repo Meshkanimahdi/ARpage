@@ -1,5 +1,5 @@
 // House reel cover (news-reel/cover_house.html), the Warren Buffett look (RUNBOOK §0000). Input: a JSON list
-// [{id, bg, bg_kind, bg_source, l1, l2, chip?, credit?, fy?, a (accent, six-digit hex chosen for this story), h? (1920 reel cover | 1350 carousel slide 1), out}]
+// [{id, bg, bg_kind, bg_source, l1, l2, chip?, credit?, fy?, tone? (dark | light), a (accent, six-digit hex chosen for this story), h? (1920 reel cover | 1350 carousel slide 1), out}]
 //   bg_kind = photo (real photo: official, press, Wikimedia — credit it) | photoreal (a photoreal Seedream panel of a
 //   real-looking person or scene). bg_source = the URL or the board panel it came from.
 //   node news-reel/cover_house.mjs covers.json
@@ -20,7 +20,7 @@ for (const v of V) {
   const bg = v.bg.startsWith('http') ? v.bg : '/' + path.relative(repo, abs);
   if (!v.bg.startsWith('http') && (!fs.existsSync(abs) || path.relative(repo, abs).startsWith('..'))) { console.log(v.id, 'ISSUES: background file not found inside the repo:', v.bg); failed++; continue; }
   const H = v.h || 1920; await p.setViewportSize({width: 1080, height: H});
-  const u = `http://127.0.0.1:${srv.address().port}/news-reel/cover_house.html?` + new URLSearchParams({bg, l1: v.l1 || '', l2: v.l2 || '', chip: v.chip || '', credit: v.credit || '', fy: String(v.fy ?? 35), a: v.a || '', h: String(H)});
+  const u = `http://127.0.0.1:${srv.address().port}/news-reel/cover_house.html?` + new URLSearchParams({bg, l1: v.l1 || '', l2: v.l2 || '', chip: v.chip || '', credit: v.credit || '', fy: String(v.fy ?? 35), a: v.a || '', h: String(H), tone: v.tone || 'dark'});
   await p.goto(u); await p.evaluate(() => window.ok); await p.waitForTimeout(200);
   await p.screenshot({path: v.out, type: 'jpeg', quality: 93});
   const rep = await p.evaluate(() => Object.assign({}, window.REPORT, {issues: window.ISSUES}));
