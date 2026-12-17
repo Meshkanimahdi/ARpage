@@ -67,7 +67,7 @@ window.ready = (async () => {
   // so its text is one centred stack (RUNBOOK §00.20); 'top' is never used for a hook and never leaves the bottom empty
   let pos = it.pos || (it.kind === 'hook' ? 'center' : 'bottom');
   if (it.kind === 'hook' && pos !== 'center') { ISSUES.push(`item ${I + 1}: hook slide must use pos center (text in the middle, nothing empty below) — user rule 2026-11-04`); pos = 'center'; }
-  const top = story ? 300 : Math.round(H * 0.07), bottom = story ? H - 300 : Math.round(H * 0.84);
+  const top = story ? 300 : Math.round(H * 0.07), bottom = story ? H - 360 : Math.round(H * 0.84);
   if (it.light && pos === 'top') c.classList.add('fl');  // footer sits on the photo, keep it white
   if (it.light) { c.classList.add('light'); $('shade').style.background = pos === 'top'
     ? 'linear-gradient(0deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.75) 58%, rgba(255,255,255,.96) 100%)'
@@ -91,8 +91,8 @@ window.ready = (async () => {
   if (it.lh) { const t0 = box.querySelector('.title'); if (t0) t0.style.lineHeight = it.lh; }   // optional per-item line height: keeps a highlighted line clear of the descenders above it (POST-062)
   // footer
   const foot = $('foot'); foot.style.top = (story ? H - 280 - 52 : H - 70) + 'px';
-  foot.innerHTML = story ? `<span style="flex:1;text-align:center">@meshkani.pro</span>`
-    : `<span>@meshkani.pro</span>${it.concept ? '<span id="concept">تصویر مفهومی</span>' : ''}<span class="n">${fa(I + 1)} از ${fa(S.total || S.items.length)}</span>`;
+  foot.innerHTML = story ? `<span style="flex:1;text-align:center">@meshkani.pro${it.concept ? '<br><span id="concept">تصویر مفهومی، ساخت هوش مصنوعی</span>' : ''}</span>`
+    : `<span>@meshkani.pro</span>${it.concept ? '<span id="concept">تصویر مفهومی، ساخت هوش مصنوعی</span>' : ''}<span class="n">${fa(I + (S.first || 1))} از ${fa(S.total || S.items.length)}</span>`;
   await document.fonts.ready; await Promise.all(['500', '800', '900'].map(w => document.fonts.load(`${w} 40px Vaz`, 'آزمایش AI')));
   await Promise.all([...document.images].map(i => i.decode().catch(() => ISSUES.push('image failed: ' + i.src))));
   // fit: hook titles start large; shrink until the box fits between top and bottom
