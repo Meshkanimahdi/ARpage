@@ -85,12 +85,20 @@ def lint(d, kind, hist_path):
         if st.get('entities'):
             import dedupe as _dd
             today_items = [dict(x, reel=x.get('content_id') or x.get('reel') or 'today') for x in (c.get('today_items') or [])]
-            hits = _dd.repeats(st, _h[-45:] + today_items, last=45 + len(today_items))
-            upd = st.get('update') or {}; why = st.get('not_a_repeat') or {}
+            res = _dd.assess(st, _h[-45:] + today_items, last=45 + len(today_items), today=c.get('date') or st.get('date'))
+            why = st.get('not_a_repeat') or {}
+            c['_repeat_check'] = {k_: res[k_] for k_ in ('verdict', 'strongest', 'update')}
+            top = res['strongest'] or {}
+            if res['verdict'] == 'repeat' and not why.get(top.get('reel')):
+                f.append(f"same story as {top.get('reel')} ({top.get('why')}): give story.update {{previous_fact, new_fact, source}} with a new angle and cover, or story.not_a_repeat[\"{top.get('reel')}\"] = why it is a different story — RUNBOOK V2.2")
+            elif res['verdict'] == 'review' and not why.get(top.get('reel')):
+                f.append(f"possible repeat of {top.get('reel')} ({top.get('why')}): an editor decides before any paid production; record the decision in story.not_a_repeat[\"{top.get('reel')}\"] — RUNBOOK V3.1")
+            elif res['verdict'] == 'update':
+                rv = st.get('update_review') or {}
+                if not (rv.get('angle') and rv.get('cover') and rv.get('by')):
+                    f.append(f"update of {top.get('reel')}: record story.update_review {{angle, cover, by}} (how the angle and the cover differ from {top.get('reel')}) — RUNBOOK V3.1")
+            upd = st.get('update') or {}
             upd_ok = isinstance(upd, dict) and all(upd.get(k_) for k_ in ('previous_fact', 'new_fact', 'source'))
-            for reel_, reason_ in hits:
-                if upd_ok or why.get(reel_): continue
-                f.append(f"same story as {reel_} ({reason_}): give story.update {{previous_fact, new_fact, source}} with a new angle and cover, or story.not_a_repeat[\"{reel_}\"] = why it is a different story — RUNBOOK V2.2")
             if st.get('update') and not upd_ok: f.append('story.update must be {previous_fact, new_fact, source} — RUNBOOK V2.2')
         if len(st.get('nearest') or []) < 3 and len(_h) >= 3:
             f.append('story.nearest missing: the 3 closest past reels, one line each on why this is not a repeat — RUNBOOK V2.2')
@@ -241,11 +249,19 @@ def lint(d, kind, hist_path):
         if hist and (c.get('story') or {}).get('field') in [x.get('field') for x in hist[-4:]]:
             f.append('story.field repeats one of the last 4 reels')
     else:
+        st = c.get('story') or {}
+        if st.get('entities'):
+            import dedupe as _dd
+            res = _dd.assess(st, _h[-45:], today=c.get('date') or st.get('date'))
+            c['_repeat_check'] = {k_: res[k_] for k_ in ('verdict', 'strongest', 'update')}
+            top = res['strongest'] or {}
+            if res['verdict'] in ('repeat', 'review') and not (st.get('not_a_repeat') or {}).get(top.get('reel')):
+                f.append(f"{'same story as' if res['verdict'] == 'repeat' else 'possible repeat of'} {top.get('reel')} ({top.get('why')}): an editor decides before any paid production — RUNBOOK V3.1")
         sl = c.get('slides') or []
         if not c.get('format'): f.append('format missing (prompts, checklist, before/after, how-to, tools…)')
         if len(sl) < 5: f.append('plan the slides (at least 5)')
         elif not re.search(r'ذخیره|بفرست|سیو', sl[-1]): f.append('last slide must ask for the save or the send')
-    out = {'lint_pass': not f, 'lint_fails': f}
+    out = {'lint_pass': not f, 'lint_fails': f, 'repeat_check': c.get('_repeat_check')}
     (d / 'concept_gate.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(json.dumps(out, ensure_ascii=False))
     return not f

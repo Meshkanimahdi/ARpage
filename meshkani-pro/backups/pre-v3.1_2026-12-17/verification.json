@@ -1,0 +1,139 @@
+{
+ "checked_utc": "2026-12-17T17:45Z",
+ "base_commit": "ada5e10b7bf3f03a5f4722ccd7fa782a5e49ae72",
+ "working_branch": "claude/meshkani-v3.1",
+ "live_branch": "claude/ecstatic-davinci-1lqsug (left at ada5e10 until installation)",
+ "tasks": [
+  {
+   "id": "trig_01QB8AiENHsvrtjjvVxZZnJK",
+   "name": "meshkani.pro TOPIC BANK (daily, hot list)",
+   "cron": "CRON_TZ=Asia/Tehran 18 5 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-25T02:30:00.308281Z",
+   "updated_at_live_2026_12_17": "2026-11-25T02:30:00.308281Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_0113jJYED9sEdaBnYpwoaAUi",
+   "name": "meshkani.pro ANALYTICS (daily)",
+   "cron": "CRON_TZ=Asia/Tehran 58 5 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-10-24T06:40:15.984224Z",
+   "updated_at_live_2026_12_17": "2026-10-24T06:40:15.984224Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_01CyaydDc5qBZfsMVanGxxB7",
+   "name": "meshkani.pro PREPARE 09:00 carousel (main)",
+   "cron": "CRON_TZ=Asia/Tehran 30 6 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-10T05:49:24.764104Z",
+   "updated_at_live_2026_12_17": "2026-11-10T05:49:24.764104Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_012t8iQ7v7di9Ty4m2qjrgLv",
+   "name": "meshkani.pro PREPARE 09:00 carousel (retry)",
+   "cron": "CRON_TZ=Asia/Tehran 30 7 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-10T05:49:25.091597Z",
+   "updated_at_live_2026_12_17": "2026-11-10T05:49:25.091597Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_015bUzcWqKUSupLfhzRyA7zh",
+   "name": "meshkani.pro PUBLISH 09:00 carousel",
+   "cron": "CRON_TZ=Asia/Tehran 57 8 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-10T05:49:25.438571Z",
+   "updated_at_live_2026_12_17": "2026-11-10T05:49:25.438571Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_017vf6cgDEb6YJeq6KZV2oyS",
+   "name": "meshkani.pro REEL12 PREPARE (main)",
+   "cron": "CRON_TZ=Asia/Tehran 45 9 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-10T05:49:23.780566Z",
+   "updated_at_live_2026_12_17": "2026-11-10T05:49:23.780566Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_01PKQxP55vD8ayWLTZWsApdF",
+   "name": "meshkani.pro REEL12 PREPARE (retry)",
+   "cron": "CRON_TZ=Asia/Tehran 45 10 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-10T05:49:24.117976Z",
+   "updated_at_live_2026_12_17": "2026-11-10T05:49:24.117976Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_01APA97UrLKTEQhXW1fZByz6",
+   "name": "meshkani.pro REEL PUBLISH 12:00",
+   "cron": "CRON_TZ=Asia/Tehran 57 11 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-10T05:49:24.429141Z",
+   "updated_at_live_2026_12_17": "2026-11-10T05:49:24.429141Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_01CTEAhwPyye4TqKVjCNwno7",
+   "name": "meshkani.pro REEL21 PREPARE (main)",
+   "cron": "CRON_TZ=Asia/Tehran 45 18 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-10T05:49:38.728160Z",
+   "updated_at_live_2026_12_17": "2026-11-10T05:49:38.728160Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_01F9i9Y6symDdjyQMGYpmUV3",
+   "name": "meshkani.pro REEL21 PREPARE (retry)",
+   "cron": "CRON_TZ=Asia/Tehran 45 19 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-01T22:02:20.129004Z",
+   "updated_at_live_2026_12_17": "2026-11-01T22:02:20.129004Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_01SaYLzSZBorjTBYiYCFZYr5",
+   "name": "meshkani.pro REEL PUBLISH 21:00",
+   "cron": "CRON_TZ=Asia/Tehran 57 20 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-01T23:29:59.267132Z",
+   "updated_at_live_2026_12_17": "2026-11-01T23:29:59.267132Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_01XKScUPZBqoFxUEQzeQFcWD",
+   "name": "meshkani.pro RESPOND (daily 21:00 Tehran)",
+   "cron": "CRON_TZ=Asia/Tehran 0 21 * * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-10T05:22:00.093747Z",
+   "updated_at_live_2026_12_17": "2026-11-10T05:22:00.093747Z",
+   "text_unchanged_since_backup": true
+  },
+  {
+   "id": "trig_01B3ErUSuxmYuqmVT8dD3H6C",
+   "name": "meshkani.pro PIVOT REVIEW (every 3 days)",
+   "cron": "CRON_TZ=Asia/Tehran 10 22 1,4,7,10,13,16,19,22,25,28 * *",
+   "enabled": true,
+   "updated_at_backup": "2026-11-10T05:49:39.022131Z",
+   "updated_at_live_2026_12_17": "2026-11-10T05:49:39.022131Z",
+   "text_unchanged_since_backup": true
+  }
+ ],
+ "all_texts_unchanged": true,
+ "drive": {
+  "insights.json": {
+   "id": "1J2dBDhtfdyQrc2ey_i75IGlEcTEJTQcZ",
+   "modified": "2026-12-16T02:30:43.768Z",
+   "size": 129120
+  },
+  "motion_history.json": {
+   "id": "1Vo1HDhRc3O7ZR7iTsUZGX9OyarUZzGyR",
+   "modified": "2026-12-15T15:37:18.091Z",
+   "size": 65722
+  }
+ },
+ "publisher": "paused by Mahdi (Keep it paused, 2026-12-17 06:46 UTC); every fired task is skipped"
+}

@@ -3,8 +3,11 @@
 
 Used by concept_gate.py. A past reel is a history entry (motion_history.json): new entries carry `entities`, `event`
 and `claim`; older ones only `theme` (slug), `field` and `ai_anchor` (URL), which are tokenised instead.
-A repeat = at least one shared entity AND (a shared event/claim word OR a second shared entity), or the same source URL.
+V3.1: one shared organisation plus a generic word (files, data, users) is not a repeat. assess() compares subject,
+event, main claim and source per past reel, returns `new`, `review` (ambiguous: an editor decides before any paid
+production), `repeat` (with the strongest past reel as the reason) or `update` (a sourced new fact on a past story).
 """
+import datetime as dt
 import re
 
 STOP = set('a an the of for in on to and or with by from is are was were be as at it its this that new news update updates '
@@ -12,6 +15,11 @@ STOP = set('a an the of for in on to and or with by from is are was were be as a
            'launch launches launched release released announce announced 2025 2026 2027'.split())
 ALIAS = {'chatgpt': 'openai', 'gpt': 'openai', 'gemini': 'google', 'claude': 'anthropic', 'iphone': 'apple', 'ios': 'apple',
          'galaxy': 'samsung', 'whatsapp': 'meta', 'instagram': 'meta', 'facebook': 'meta', 'berkshire': 'buffett'}
+
+
+GENERIC = set('files file data users user people company companies model models app apps million billion percent year years '
+              'time world first big top best more less can will now just also get use used using thing things way day days week '
+              'month months today yesterday tomorrow part one two three new latest official users'.split())
 
 
 def toks(s):
@@ -48,21 +56,50 @@ def past_profile(h):
 
 
 def repeats(story, history, last=45):
-    """-> [(reel, reason)] for past reels that tell the same story.
-    strong: a specific name of 2+ words (Warren Buffett, Galaxy S27) appears in the past reel;
-    weak:   a one-word subject (OpenAI) or its family appears AND an event/claim word is shared, or two different
-            subjects of the new story both appear."""
-    new = profile(story); out = []
+    """-> [(reel, reason)] for past reels that tell the same story or need an editor's review, strongest first (see assess)."""
+    return [(m['reel'], m['why'] if m['verdict'] == 'repeat' else 'needs review: ' + m['why']) for m in assess(story, history, last)['matches']]
+
+
+def _date(x):
+    try:
+        return dt.date.fromisoformat(str(x)[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def assess(story, history, last=45, today=None, recent_days=7):
+    """-> {verdict, strongest, matches, update}. Matches are ranked strongest first; the verdict is the most severe."""
+    new = profile(story)
+    ent_words = set().union(*[core for core, _ in new['ents']]) | set(ALIAS) | set(ALIAS.values()) if new['ents'] else set()
+    ev_words = (toks(story.get('event')) | toks(story.get('theme'))) - ent_words - GENERIC
+    cl_words = toks(story.get('claim')) - ent_words - GENERIC - ev_words
+    today = _date(today or story.get('date')) or dt.date.today()
+    matches = []
     for h in history[-last:]:
         old = past_profile(h)
+        m = {'reel': h.get('reel'), 'date': h.get('date'), 'theme': h.get('theme')}
         if new['url'] and new['url'] == old['url']:
-            out.append((h.get('reel'), 'same source URL')); continue
-        strong = [core for core, fam in new['ents'] if len(core) >= 2 and core <= old['words']]
-        weak = {fam for core, fam in new['ents'] if core <= old['words'] or fam in old['words']}
-        ent_words = set().union(*[core for core, _ in new['ents']]) | set(ALIAS) | set(ALIAS.values()) if new['ents'] else set()
-        shared = (new['words'] & old['words']) - ent_words
-        if strong:
-            out.append((h.get('reel'), 'same subject: ' + ', '.join(' '.join(sorted(c)) for c in strong)))
-        elif weak and (shared or len(weak) >= 2):
-            out.append((h.get('reel'), 'same subject (' + ', '.join(sorted(weak)) + ')' + (' and shared event words: ' + ', '.join(sorted(shared)) if shared else ' twice')))
-    return out
+            matches.append(dict(m, verdict='repeat', score=100, why='same source URL')); continue
+        strong = [' '.join(sorted(c)) for c, _ in new['ents'] if len(c) >= 2 and c <= old['words']]
+        weak = sorted({fam for c, fam in new['ents'] if c <= old['words'] or fam in old['words']})
+        if not weak and not strong: continue
+        ev = sorted(ev_words & old['words']); cl = sorted(cl_words & old['words'])
+        n_ev = len(ev) + len(cl) // 2
+        d = _date(h.get('date')); recent = d is None or (today - d).days <= recent_days
+        subj = ', '.join(strong) if strong else ', '.join(weak)
+        if strong and (n_ev >= 1 or len(strong) >= 2): v = 'repeat'
+        elif not strong and n_ev >= 2: v = 'repeat'
+        elif n_ev == 1 or (strong and recent): v = 'review'
+        else: continue
+        why = f'same subject ({subj})' + (f' and the same event: {", ".join(ev + cl)}' if ev or cl else (' twice' if len(strong) >= 2 else f' within {recent_days} days, no shared event word'))
+        matches.append(dict(m, verdict=v, score=10 * (len(strong) * 2 + len(weak)) + 3 * n_ev, why=why, shared_event_words=ev, shared_claim_words=cl))
+    order = {'repeat': 2, 'review': 1}
+    matches.sort(key=lambda x: (order[x['verdict']], x['score'], str(x.get('date') or '')), reverse=True)
+    verdict = matches[0]['verdict'] if matches else 'new'
+    upd = story.get('update') if isinstance(story.get('update'), dict) else None
+    update = None
+    if verdict in ('repeat', 'review') and upd and all(upd.get(k) for k in ('previous_fact', 'new_fact', 'source')):
+        update = {'previous_reel': matches[0]['reel'], 'previous_fact': upd['previous_fact'], 'new_fact': upd['new_fact'], 'source': upd['source'],
+                  'next': 'review the angle and the cover against the previous reel before production'}
+        verdict = 'update'
+    return {'verdict': verdict, 'strongest': matches[0] if matches else None, 'matches': matches, 'update': update}

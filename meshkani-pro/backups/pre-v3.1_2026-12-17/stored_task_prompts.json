@@ -1,0 +1,132 @@
+[
+ {
+  "id": "trig_01QB8AiENHsvrtjjvVxZZnJK",
+  "name": "meshkani.pro TOPIC BANK (daily, hot list)",
+  "cron": "CRON_TZ=Asia/Tehran 18 5 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-25T02:30:00.308281Z",
+  "last_fired": "2026-12-16T01:48:36.857936Z",
+  "prompt": "PHASE = TOPIC_BANK, the DAILY hot list (Mahdi's rule 2026-11-25: «تاپیک بانک هم باید هر روز بروز بشه که اخبار توش کهنه نشه، تعداد خبرهاشو کمتر کن چون اونهمه تاپیک فایده‌ای نداره»; replaces the weekly 60-topic bank of 2026-11-01). `git pull` branch claude/ecstatic-davinci-1lqsug, read RUNBOOK §000 and §00 (points 10–14) and HEADLINES.md, and `_automation/insights.json` (pivot block). Run the live trend scan of §000.2: at least six live searches for the last 72 h (global tech and AI press, gaming and gadgets, AI labs, Persian tech news, what is trending on X/YouTube/Google Trends), with primary sources opened for the facts. Write the 10 hottest stories (never more than 12) to the sheet tab `Topic Bank`: Approved = FALSE checkbox, Week = today's date, Topic ID (TB-<yyyymmdd>-NN), Headline, Explanation (one paragraph, only verified facts), Why Iranians care, Life impact, Series potential, Sources (URLs with the anchor date), Format ([news] or [practice] + heat hot/fresh + theme slug), Status = Proposed, ordered hottest first. Skip any theme already covered in the last 45 reels unless there is a real update. Then set Status = Expired on every `Proposed` row whose anchor is older than 7 days (never touch `Used` rows). Mahdi's ticks give priority, but the day's prepares take the hottest row without waiting for a tick (§000.2). Do not publish anything. Read back the rows, log one Automation Log row, and end with a two-line summary that says how many topics were added and how many expired."
+ },
+ {
+  "id": "trig_0113jJYED9sEdaBnYpwoaAUi",
+  "name": "meshkani.pro ANALYTICS (daily)",
+  "cron": "CRON_TZ=Asia/Tehran 58 5 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-10-24T06:40:15.984224Z",
+  "last_fired": "2026-12-16T02:28:27.026217Z",
+  "prompt": "PHASE = ANALYTICS, today's daily performance review. Mahdi's standing scheduled task. `git pull` branch claude/ecstatic-davinci-1lqsug, re-read meshkani-pro/RUNBOOK.md §0 and §6, run RUNBOOK §0 then §6 (lock `analytics_<date>__analytics`): measure every post, story and reel of the last 30 days (stories while they are under 24 h old), update the `Performance` and `Insights` tabs, write `_automation/insights.json` with leaders, laggards, lessons and 3–5 concrete recommendations for the next 48 h. On Fridays also the weekly review (§6 step 7). Read-only on Instagram: no publishing, comments or DMs. Report only via the sheet; end with a two-line summary."
+ },
+ {
+  "id": "trig_01CyaydDc5qBZfsMVanGxxB7",
+  "name": "meshkani.pro PREPARE 09:00 carousel (main)",
+  "cron": "CRON_TZ=Asia/Tehran 30 6 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-10T05:49:24.764104Z",
+  "last_fired": "2026-12-16T03:10:12.830903Z",
+  "prompt": "PHASE = PREPARE, main run for today's 09:00 Tehran carousel (schedule of 2026-11-10: one carousel every day at 09:00; reels at 12:00 and 21:00). Mahdi's standing scheduled task. `git pull` branch claude/ecstatic-davinci-1lqsug, re-read meshkani-pro/TASK_SPEC.md and RUNBOOK.md (schedule table at the top). Use a fresh `work/` dir, run RUNBOOK §0 then §1 (lock `__prepare`; `tehran.py slot prepare` gives the 09:00 slot) in the §1 \"Carousel format\" (saveable, shareable utility; concept gate first); use `_automation/insights.json` (its `pivot` block first, if present; RUNBOOK §1.2 step 6) and the sheet tab `Week Plan`. Different in topic from today's planned 12:00 reel and yesterday's posts. If the slot file is already READY or handled, stop quietly. Do not publish. Report only via the Automation Log; end with a two-line summary."
+ },
+ {
+  "id": "trig_012t8iQ7v7di9Ty4m2qjrgLv",
+  "name": "meshkani.pro PREPARE 09:00 carousel (retry)",
+  "cron": "CRON_TZ=Asia/Tehran 30 7 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-10T05:49:25.091597Z",
+  "last_fired": "2026-12-15T04:01:39.707190Z",
+  "prompt": "PHASE = PREPARE, RETRY run for today's 09:00 Tehran carousel (schedule of 2026-11-10). Mahdi's standing scheduled task. `git pull` branch claude/ecstatic-davinci-1lqsug, re-read RUNBOOK.md (schedule table at the top). If a main PREPARE for this slot is still running in this session or the slot file is READY/handled, just stop quietly. Otherwise run RUNBOOK §0 then §1 with lock `__prepare_retry`, taking over a stale slot file per §1.1. Do not publish. Report only via the Automation Log."
+ },
+ {
+  "id": "trig_015bUzcWqKUSupLfhzRyA7zh",
+  "name": "meshkani.pro PUBLISH 09:00 carousel",
+  "cron": "CRON_TZ=Asia/Tehran 57 8 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-10T05:49:25.438571Z",
+  "last_fired": "2026-12-15T05:27:18.543812Z",
+  "prompt": "PHASE = PUBLISH, today's 09:00 Tehran carousel (schedule of 2026-11-10: one carousel every day at 09:00). Mahdi's standing scheduled task. `git pull` branch claude/ecstatic-davinci-1lqsug, re-read RUNBOOK.md, run RUNBOOK §0 then §2 (`tehran.py slot publish` gives the 09:00 slot): publish only the matching READY bundle (1 carousel + its 3 stories) from 09:00 until the 30-minute deadline, waiting for a still-running PREPARE as §2.1 says; never twice. After the carousel and its stories are verified, refresh the whole `Performance` tab (RUNBOOK §5.x; read-only, never blocks publishing). Report only via the Automation Log; end with a two-line summary."
+ },
+ {
+  "id": "trig_017vf6cgDEb6YJeq6KZV2oyS",
+  "name": "meshkani.pro REEL12 PREPARE (main)",
+  "cron": "CRON_TZ=Asia/Tehran 45 9 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-10T05:49:23.780566Z",
+  "last_fired": "2026-12-15T06:15:43.259658Z",
+  "prompt": "PHASE = REEL_PREPARE, main run for today's 12:00 Tehran reel (schedule of 2026-11-10: carousel 09:00, reels 12:00 and 21:00). Mahdi's standing scheduled task. `git pull` branch claude/ecstatic-davinci-1lqsug, then re-read meshkani-pro/TASK_SPEC.md, RUNBOOK.md (schedule table at the top, §00, §0, §4), news-reel/STORY_SPEC.md, meshkani-pro/HEADLINES.md and `.claude/skills/motion-graphy-2026/SKILL.md`, and use `_automation/insights.json` (its `pivot` block first, if present) and the sheet tab `Week Plan`. Use a fresh `work/story/` dir and run RUNBOOK §0 then §4 (lock `__reel_prepare`; `tehran.py reel prepare` gives the 12:00 slot): one 30–150 s reel, length by topic (RUNBOOK §4.0 rule 3). This is the day's HERO reel: a direct personal-stake question to the viewer plus a practical, shareable payoff (the hit pattern: safety/war readiness, internet cutoff, job security, money, scams), tied to AI/tech and true to sources (RUNBOOK §00; Week Plan or the next ticked, unused Topic Bank topic per §00.13); different from yesterday's 21:00 reel; the concept gate passes before any production.\nMandatory (Mahdi's rules):\n(1) the motion style comes from the skill, with the prompt's structure kept;\n(2) realistic elements and official logos, never generated;\n(3) brand and people names in English in the narration, and they must SOUND English: run `node news-reel/pron_test.mjs --dir=work/story` before the voice and listen-check the samples;\n(4) motion-matched sound effects cued per scene, never a whoosh on every cut;\n(5) a designed thumbnail cover with the headline system and grid variety;\n(6) the ≤ 60 s Story cut.\nIf the slot file is already READY or handled, stop quietly. Do not publish. Report only via the Automation Log; end with a two-line summary."
+ },
+ {
+  "id": "trig_01PKQxP55vD8ayWLTZWsApdF",
+  "name": "meshkani.pro REEL12 PREPARE (retry)",
+  "cron": "CRON_TZ=Asia/Tehran 45 10 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-10T05:49:24.117976Z",
+  "last_fired": "2026-12-15T07:15:41.282673Z",
+  "prompt": "PHASE = REEL_PREPARE, RETRY run for today's 12:00 Tehran reel (schedule of 2026-11-10). Mahdi's standing scheduled task. `git pull` branch claude/ecstatic-davinci-1lqsug, then re-read RUNBOOK.md (schedule table at the top, §00, §0, §4), news-reel/STORY_SPEC.md, HEADLINES.md and the motion skill. If the 12:00 reel slot file is READY/handled, or a REEL_PREPARE updated it in the last 15 minutes, stop quietly. Otherwise run RUNBOOK §0 then §4 with lock `__reel_prepare_retry`, taking over a stale slot file per §1.1 and reusing anything already finished. The same mandatory rules apply: a 30–150 s hero reel (personal stake + practical payoff), length by topic (RUNBOOK §4.0 rule 3), tied to AI/tech (RUNBOOK §00); concept gate first; a motion prompt from the skill with its structure kept; realistic elements and official logos; English names that sound English (`pron_test.mjs` before the voice); motion-matched sound effects, never a whoosh on every cut; a designed cover with the headline system and grid variety; and the Story cut. Do not publish. Report only via the Automation Log."
+ },
+ {
+  "id": "trig_01APA97UrLKTEQhXW1fZByz6",
+  "name": "meshkani.pro REEL PUBLISH 12:00",
+  "cron": "CRON_TZ=Asia/Tehran 57 11 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-10T05:49:24.429141Z",
+  "last_fired": "2026-12-15T08:27:32.600884Z",
+  "prompt": "PHASE = REEL_PUBLISH, today's 12:00 Tehran reel (schedule of 2026-11-10). Mahdi's standing scheduled task. `git pull` branch claude/ecstatic-davinci-1lqsug, re-read RUNBOOK.md, run RUNBOOK §0 then §5 (`tehran.py reel publish` gives the 12:00 slot): publish only the matching READY reel slot file from 12:00 until the 30-minute deadline, waiting for a still-running REEL_PREPARE as §2.1 says; never twice. Right after the reel is verified, share it to the Story (§5 step 10). After the reel and its Story are verified, refresh the whole `Performance` tab (RUNBOOK §5.x; read-only, never blocks publishing). Report only via the Automation Log; end with a two-line summary."
+ },
+ {
+  "id": "trig_01CTEAhwPyye4TqKVjCNwno7",
+  "name": "meshkani.pro REEL21 PREPARE (main)",
+  "cron": "CRON_TZ=Asia/Tehran 45 18 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-10T05:49:38.728160Z",
+  "last_fired": "2026-12-15T15:15:14.915499Z",
+  "prompt": "PHASE = REEL_PREPARE, main run for today's 21:00 Tehran reel (schedule of 2026-11-10: carousel 09:00, reels 12:00 and 21:00). Mahdi's standing scheduled task. `git pull` branch claude/ecstatic-davinci-1lqsug, then re-read meshkani-pro/TASK_SPEC.md, RUNBOOK.md (schedule table at the top, §00, §0, §4), news-reel/STORY_SPEC.md, meshkani-pro/HEADLINES.md and `.claude/skills/motion-graphy-2026/SKILL.md`, and use `_automation/insights.json` (its `pivot` block first, if present) and the sheet tab `Week Plan`. Use a fresh `work/story/` dir and run RUNBOOK §0 then §4 (lock `__reel_prepare`; `tehran.py reel prepare` gives the 21:00 slot): one 30–150 s reel, length by topic (RUNBOOK §4.0 rule 3), about one story that matters to Iranians' daily life with a personal stake for the viewer, tied to AI/tech (RUNBOOK §00; Week Plan or the next ticked, unused Topic Bank topic per §00.13), different from today's 12:00 reel and 09:00 carousel in story, angle, look, voice and motion prompt or category; the concept gate passes before any production.\nMandatory (Mahdi's rules):\n(1) the motion style comes from the skill, with the prompt's structure kept;\n(2) realistic elements and official logos, never generated;\n(3) brand and people names in English in the narration, and they must SOUND English: run `node news-reel/pron_test.mjs --dir=work/story` before the voice and listen-check the samples;\n(4) motion-matched sound effects cued per scene, never a whoosh on every cut;\n(5) a designed thumbnail cover with the headline system and grid variety;\n(6) the ≤ 60 s Story cut.\nIf the slot file is already READY or handled, stop quietly. Do not publish. Report only via the Automation Log; end with a two-line summary."
+ },
+ {
+  "id": "trig_01F9i9Y6symDdjyQMGYpmUV3",
+  "name": "meshkani.pro REEL21 PREPARE (retry)",
+  "cron": "CRON_TZ=Asia/Tehran 45 19 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-01T22:02:20.129004Z",
+  "last_fired": "2026-12-15T16:15:33.657952Z",
+  "prompt": "PHASE = REEL_PREPARE, RETRY run for today's 21:00 Tehran reel. Mahdi's standing scheduled task. `git pull` branch claude/ecstatic-davinci-1lqsug, then re-read RUNBOOK.md (§00, §0, §4), news-reel/STORY_SPEC.md, HEADLINES.md and the motion skill. If the 21:00 reel slot file is READY/handled, or a REEL_PREPARE updated it in the last 15 minutes, stop quietly. Otherwise run RUNBOOK §0 then §4 with lock `__reel_prepare_retry`, taking over a stale slot file per §1.1 and reusing anything already finished, with the same mandatory rules: a 30–150 s reel, length by topic (RUNBOOK §4.0 rule 3), about one story that matters to Iranians' daily life, tied to AI/tech (RUNBOOK §00); concept gate first; the motion skill; realistic elements and logos; Latin names that sound English (`pron_test.mjs` before the voice); motion-matched sound effects, never a whoosh on every cut; a designed cover with the headline system and grid variety; and the Story cut. Do not publish. Report only via the Automation Log."
+ },
+ {
+  "id": "trig_01SaYLzSZBorjTBYiYCFZYr5",
+  "name": "meshkani.pro REEL PUBLISH 21:00",
+  "cron": "CRON_TZ=Asia/Tehran 57 20 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-01T23:29:59.267132Z",
+  "last_fired": "2026-12-15T17:27:21.616241Z",
+  "prompt": "PHASE = REEL_PUBLISH, today's 21:00 Tehran reel. Mahdi's standing scheduled task. `git pull` branch claude/ecstatic-davinci-1lqsug, re-read RUNBOOK.md, then run RUNBOOK §0 then §5 (`tehran.py reel publish` gives the 21:00 slot):\n- publish only the matching READY reel slot file, with its designed cover, from 21:00 until the 30-minute deadline;\n- wait for a still-running REEL_PREPARE as §2.1 says; never publish twice;\n- right after the reel is verified, share it to the Story (§5 step 10).\nThen write the day's DAY_SUMMARY log row (RUNBOOK §2.6; moved here from the 18:00 publish on 2026-10-27): the day's carousel link (or \"off day\"), every reel and story with its status and link, and the day's total image cost.\nThen refresh the whole `Performance` tab (RUNBOOK §5.x; read-only, never blocks publishing).\nReport only via the Automation Log; end with a two-line summary."
+ },
+ {
+  "id": "trig_01XKScUPZBqoFxUEQzeQFcWD",
+  "name": "meshkani.pro RESPOND (daily 21:00 Tehran)",
+  "cron": "CRON_TZ=Asia/Tehran 0 21 * * *",
+  "enabled": true,
+  "fires_into_session": "session_01Vh23ZMKSjXwFA9DST7s5yt",
+  "prompt_last_updated": "2026-11-10T05:22:00.093747Z",
+  "last_fired": "2026-12-15T17:35:06.361792Z",
+  "prompt": "PHASE = RESPOND. This is Mahdi's standing task. `git pull` branch claude/ecstatic-davinci-1lqsug, then follow `responder/POLICY.md` and `responder/RUNBOOK.md`.\n- Comments: through Composio (account instagram_beath-billow), read every new comment since the last checkpoint on the page's recent posts and reels.\n- DMs: read every new DM in existing conversations.\n- Reply in conversational, friendly, professional Persian to every on-topic comment or DM, jokes included. Ignore insults, spam and anything off-topic: no reply and no moderation.\n- Facts come only from the post itself. One reply per comment, never to our own comments, never twice.\n- Save the checkpoint and the replied ids.\n- Log every reply and ignore in the sheet tab `Community`.\nThen end with a one-line summary."
+ },
+ {
+  "id": "trig_01B3ErUSuxmYuqmVT8dD3H6C",
+  "name": "meshkani.pro PIVOT REVIEW (every 3 days)",
+  "cron": "CRON_TZ=Asia/Tehran 10 22 1,4,7,10,13,16,19,22,25,28 * *",
+  "enabled": true,
+  "fires_into_session": "session_01Sj45PYkzTYBzEZJm5S6BT3",
+  "prompt_last_updated": "2026-11-10T05:49:39.022131Z",
+  "last_fired": "2026-12-13T18:40:24.482229Z",
+  "prompt": "PHASE = PIVOT_REVIEW, the 3-day deep page analysis. Mahdi's standing task (2026-11-10): «هر سه روز هم آنالیز کن پیج رو و اگه وایرالیتی نداشتیم ببین مشکل کجاست و دوباره پیووت کن». `git pull` branch claude/ecstatic-davinci-1lqsug, re-read meshkani-pro/RUNBOOK.md (schedule table at the top, §0, §6, §6b) and run RUNBOOK §0 then §6b (lock `pivot_<date>__pivot`): refresh the data, judge the last 3 days against the virality test, and if nothing went viral find exactly where it broke (topic stake, hook/first seconds, cover, length, slot, voice, format, share trigger, distribution) and pivot: write the `pivot` block in `_automation/insights.json`, re-plan the sheet tab `Week Plan` for the next 3 days (09:00 carousel, 12:00 reel, 21:00 reel), append the review to `Weekly Analysis`. Read-only on Instagram: no publishing, comments or DMs. Never change scheduled-task prompts or slot times here; propose those to Mahdi. Report only via the sheet (one Automation Log row); end with a two-line summary."
+ }
+]

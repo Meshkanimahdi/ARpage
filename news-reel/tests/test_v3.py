@@ -355,10 +355,40 @@ item, n, run = scenario(None, live=None); run()
 ok('unknown result: incident recorded, state needs reconciliation', item['status'] == 'NEEDS_RECONCILIATION' and 'PUBLISH_RESULT_UNKNOWN' in item['incidents'] and n['publish'] == 1)
 run(); run()
 ok('unknown result then repeated tasks: zero further publish or container calls', n['publish'] == 1 and n['create'] == 1 and item['incidents'].count('PUBLISH_RESULT_UNKNOWN') == 1)
-item, n, run = scenario({'id': 'MEDIA-3'}, rb={'media_id': 'MEDIA-3', 'is_ai_generated': None, 'error': 'HTTP 500'}); run(); run()
-ok('label read-back error is an incident and never a republish', n['publish'] == 1 and item['incidents'] == ['AI_LABEL_INCIDENT'] and item['status'] == 'PUBLISHED')
+def flaky(results):
+    seq = list(results); got = []
+    def rb(mid):
+        got.append(mid); r = seq.pop(0) if seq else {'media_id': mid, 'is_ai_generated': True, 'error': None}
+        if isinstance(r, Exception): raise r
+        return r
+    return rb, got
+item, n, _ = scenario({'id': 'MEDIA-3'})
+rb, got = flaky([ConnectionError('connection reset'), {'media_id': 'MEDIA-3', 'is_ai_generated': None, 'error': 'HTTP 500'}])
+run = lambda: igp['publish_once'](item, 'reel', {'caption': 'c'}, lambda: None, lambda k, f: (n.__setitem__('create', n['create'] + 1), {'container_id': 'C3', 'error': None})[1],
+                                  lambda cid: (n.__setitem__('publish', n['publish'] + 1), {'id': 'MEDIA-3'})[1], lambda it: None, rb)
+run()
+ok('label: connection lost during the read-back leaves the item published, pending, with an open incident', item['status'] == 'PUBLISHED' and item['ai_label']['state'] == 'PENDING_READBACK' and item['incidents'] == ['AI_LABEL_INCIDENT'])
+run()
+ok('label: the next run reads the label again without any publish or container call', n['publish'] == 1 and n['create'] == 1 and len(got) == 2 and item['ai_label']['state'] == 'PENDING_READBACK')
+run()
+ok('label: the third run reads it as true, closes the incident and keeps its history', item['ai_label']['state'] == 'VERIFIED' and item['ai_label']['readback_attempts'] == 3 and n['publish'] == 1 and item['incidents'] == [] and item['incident_log'][0].get('closed_utc') and len(item['ai_label']['history']) == 3)
+run(); run()
+ok('label: once verified, later runs read nothing and publish nothing', len(got) == 3 and n['publish'] == 1 and n['create'] == 1)
+item, n, run = scenario({'id': 'MEDIA-5'}, rb={'media_id': 'MEDIA-5', 'is_ai_generated': None, 'error': 'HTTP 500'})
+for _ in range(9): run()
+ok('label: read-back failing six times becomes an UNVERIFIED incident for the owner, never a republish', n['publish'] == 1 and item['ai_label']['state'] == 'UNVERIFIED' and item['ai_label']['readback_attempts'] == 6 and item['incidents'] == ['AI_LABEL_INCIDENT'])
 item, n, run = scenario({'id': 'MEDIA-4'}, rb={'media_id': 'MEDIA-4', 'is_ai_generated': False, 'error': None}); run(); run()
-ok('label read back as false is an incident and never a republish', n['publish'] == 1 and item['incidents'] == ['AI_LABEL_INCIDENT'])
+ok('label read back as false opens an incident, is read again on the next run and never republished', n['publish'] == 1 and item['incidents'] == ['AI_LABEL_INCIDENT'] and item['ai_label']['state'] == 'PENDING_READBACK' and item['ai_label']['readback_attempts'] == 2)
+item = {'status': 'PUBLISHED', 'media_id': 'MEDIA-6', 'incidents': [], 'ai_label': {'request': {'container_id': 'C6'}}}
+rb, got = flaky([])
+igp['publish_once'](item, 'reel', {'caption': 'c'}, lambda: None, None, lambda cid: 1 / 0, lambda it: None, rb)
+ok('label: an item saved as published before its read-back (old slot files) is read back on the next run', got == ['MEDIA-6'] and item['ai_label']['state'] == 'VERIFIED')
+item = {'status': 'PUBLISHED', 'media_id': 'MEDIA-7', 'incidents': ['AI_LABEL_INCIDENT'], 'ai_label': {'readback': {'error': 'timeout'}}}
+igp['publish_once'](item, 'reel', {'caption': 'c'}, lambda: None, None, lambda cid: 1 / 0, lambda it: None, flaky([])[0])
+ok('label: a later true read resolves the old incident', item['incidents'] == [] and item['ai_label']['state'] == 'VERIFIED')
+item = {'status': 'PUBLISHED', 'media_id': 'MEDIA-8', 'incidents': [], 'ai_label': {}}
+igp['publish_once'](item, 'carousel_child', {}, lambda: None, None, lambda cid: 1 / 0, lambda it: None, flaky([])[0])
+ok('label: a carousel child is never read back', 'state' not in item['ai_label'])
 sheet = {'rows': [['head'] * 21]}
 t0 = dt.datetime.now(UTC)
 media = [{'id': '111', 'timestamp': (t0 - dt.timedelta(hours=24.3)).strftime('%Y-%m-%dT%H:%M:%S+0000'), 'media_product_type': 'REELS'},

@@ -1,0 +1,222 @@
+{
+  "account": {
+    "username": "meshkani.pro",
+    "ig_user_id": "17841471767180096",
+    "composio_account": "instagram_beath-billow",
+    "expected_account_type": "MEDIA_CREATOR"
+  },
+  "timezone": "Asia/Tehran",
+  "slots": {
+    "09:00": {
+      "prepare_start": "06:30",
+      "publish_at": "09:00"
+    }
+  },
+  "grace_minutes": 30,
+  "caps": {
+    "posts_per_slot": 1,
+    "stories_per_slot": 3,
+    "posts_per_day": 2,
+    "stories_per_day": 9,
+    "note": "6 post stories + 3 reel stories (2026-10-24)",
+    "slides_per_post": 9
+  },
+  "google": {
+    "spreadsheet_id": "1V6PkoiYAprKCEvsfT1ThGkKTouldAVWG7SoM1Ejrfyo",
+    "tabs": {
+      "posts": "Carousel Posts",
+      "stories": "Stories",
+      "control": "Automation Control",
+      "log": "Automation Log",
+      "reels": "Reels",
+      "performance": "Performance",
+      "insights": "Insights"
+    },
+    "instagram_root_folder_id": "1QP2Qyzo_5j3dcLVxwq7hQXfR7Gozjulv",
+    "post_images_folder_id": "10o8f4dqZ7cT4_MLZHrluER0eLUlkc7Tn",
+    "story_images_folder_id": "1AGGy6FdgvG3Aa1igu38RNN3m7Eb-wmJ0",
+    "automation_folder_id": "1XO1836T9RfIWDp-fWBCa8ZCAjgVsdDM8",
+    "slots_folder_id": "1jQHn346k1fcbGRKktMSH0NrCh_HsR54x",
+    "locks_folder_id": "15mTVnfp8b6qCXHGfJNhyDiZyqiFLMBMI",
+    "test_folder_id": "1AFyUX9Pqx8_3evvIFaVvgxaKDmppTFfX",
+    "legacy_state_file_id": "1o9ZRh7JJi8lzmXy5z-yJr16V6Yn_vhYN",
+    "packages_folder_id": "1W4hIeu93wrCnQgIRT7hOpg1ICl1Ng6x3",
+    "history_folder_id": "1d4jwSnnajbim5yd8MvEcieTnpdbkfdFD",
+    "history_publish_state_id": "1YESGfTircF0x5PwFKyXjZ9YbLf2fXysR",
+    "history_stories_state_id": "1OdXa_U5HwXm6AXPYyGgXMUtpS59KQOlF",
+    "sheet_ids": {
+      "Carousel Posts": 453399775,
+      "Stories": 906180,
+      "Automation Control": 1584448916,
+      "Reels": 505181918,
+      "Topic Bank": 993744494
+    },
+    "reels_folder_id": "1p_z_InykkRzQW5HD6GMNbJu_K3k959ki",
+    "motion_history_id": "1Vo1HDhRc3O7ZR7iTsUZGX9OyarUZzGyR",
+    "rulebook_file_id": "1Of28yxzcaEqVV17_JZ7Jqi-tO3u2U3AR",
+    "rulebook_sync_script_id": "1npZKIAYKBBlWknRRpVf9HE1GBBRmgDkW",
+    "followers_file_id": "1hIW9CVHtBI5WlvgSyeMmTmcHalO77P_j",
+    "analytics_script_id": "12Q_z409Mv-x-5wMQT-tQzTZhgh4gpqlm"
+  },
+  "images": {
+    "provider": "openrouter",
+    "endpoint": "https://openrouter.ai/api/v1/images",
+    "primary_model": "bytedance-seed/seedream-5-5",
+    "fallback_model": "openai/gpt-image-2.5-flare",
+    "quality": "high",
+    "post": {
+      "request_size": "1088x1360",
+      "fallback_aspect_ratio": "3:4",
+      "final": [
+        1080,
+        1350
+      ]
+    },
+    "story": {
+      "request_size": "1152x2048",
+      "fallback_aspect_ratio": "9:16",
+      "final": [
+        1080,
+        1920
+      ],
+      "safe_top_px": 230,
+      "safe_bottom_px": 280
+    },
+    "max_fix_attempts": 2,
+    "jpeg_quality": 92,
+    "object": {
+      "request_size": "1024x1024",
+      "fallback_aspect_ratio": "1:1",
+      "final": [
+        1024,
+        1024
+      ],
+      "background": "transparent"
+    },
+    "sheet": {
+      "request_size": "1536x1536",
+      "fallback_aspect_ratio": "1:1",
+      "final": [
+        1536,
+        1536
+      ],
+      "background": "transparent"
+    },
+    "board": {
+      "request_size": "3840x2160",
+      "fallback_aspect_ratio": "16:9",
+      "final": [
+        3840,
+        2160
+      ]
+    },
+    "postboard": {
+      "request_size": "2560x3200",
+      "fallback_aspect_ratio": "3:4",
+      "final": [
+        2560,
+        3200
+      ],
+      "note": "9 slides: 3x3 grid of 4:5 panels"
+    },
+    "storyboard3": {
+      "request_size": "3456x2048",
+      "fallback_aspect_ratio": "16:9",
+      "final": [
+        3456,
+        2048
+      ],
+      "note": "3 stories: 3x1 grid of 9:16 panels"
+    },
+    "board4": {
+      "request_size": "2160x3840",
+      "fallback_aspect_ratio": "9:16",
+      "final": [
+        2160,
+        3840
+      ],
+      "note": "hero frame: 2x2 grid of full-resolution 1080x1920 panels (hook, cover backgrounds, close-ups)"
+    },
+    "previous_primary_model": "openai/gpt-image-2.5-sunburst",
+    "transparent_model": "openai/gpt-image-2.5-sunburst",
+    "model_note": "User rule 2026-12-11: Seedream 5.5 for every image (about $0.035 a 4K frame vs $0.13). Transparent cut-outs (kinds object/sheet) stay on transparent_model: Seedream has no transparent background."
+  },
+  "sectors": [
+    "medicine and health",
+    "food and cooking",
+    "agriculture",
+    "sports",
+    "film and TV",
+    "music",
+    "art and design",
+    "games",
+    "fashion and beauty",
+    "travel and tourism",
+    "automotive and transport",
+    "energy and climate",
+    "science and space",
+    "education",
+    "business and work",
+    "finance",
+    "retail and shopping",
+    "robotics and manufacturing",
+    "law and public policy",
+    "everyday services and accessibility",
+    "AI models and tools"
+  ],
+  "reel": {
+    "slots": {
+      "12:00": {
+        "prepare_window": [
+          "09:30",
+          "11:30"
+        ],
+        "prepare_main": "09:45",
+        "prepare_retry": "10:45"
+      },
+      "21:00": {
+        "prepare_window": [
+          "18:30",
+          "20:30"
+        ],
+        "prepare_main": "18:45",
+        "prepare_retry": "19:45"
+      }
+    },
+    "publish_at": "12:00",
+    "grace_minutes": 30,
+    "format": "story reel (news-reel/STORY_SPEC.md)",
+    "max_seconds": 92,
+    "caps": {
+      "reels_per_day": 2,
+      "reel_stories_per_day": 2
+    }
+  },
+  "analytics": {
+    "run_at": "06:00",
+    "insights_file": "insights.json (in _automation)",
+    "window_days": 30,
+    "measure_ages_h": [
+      24,
+      72,
+      168
+    ],
+    "min_samples": 3,
+    "explore_share": 0.25
+  },
+  "motion": {
+    "skill": ".claude/skills/motion-graphy-2026/SKILL.md",
+    "built_pages": "news-reel/pm/README.md"
+  },
+  "radar": {
+    "pages": [
+      "mohamadesfehaniyan",
+      "radin_trade",
+      "mehdi.naddaf"
+    ],
+    "search": "هوش مصنوعی",
+    "days": 7,
+    "credits_note": "ScrapeCreators: 1 credit per page/search; top up when under 30"
+  },
+  "mirror_url": "https://mirror-pro.com"
+}
