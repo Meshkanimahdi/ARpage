@@ -6,7 +6,7 @@
 fp.json = one fingerprint, or {"photos": [fingerprint of picture 1, fingerprint of picture 2]} (the winner's picture is used).
 Exit 0 = final cover and cover_decision.json written; 2 = bad input; 3 = too close to recent covers; 5 = template issue.
 """
-import argparse, json, math, subprocess, sys, tempfile
+import argparse, glob, json, math, os, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
 
@@ -138,9 +138,17 @@ def main():
     if norm(fp['accent']) != norm(job['a']): errors.append(f"fingerprint accent {fp['accent']} is not the winner's accent {job['a']}")
     fails, closest, diff = compare(fp, hist)
     wj = out.parent / 'winner.json'; wj.write_text(json.dumps([job], ensure_ascii=False, indent=1))
-    r = subprocess.run(['node', str(REPO / 'news-reel' / 'cover_house.mjs'), str(wj)], capture_output=True, text=True)
     rep_p = Path(str(out) + '.report.json')
+    for stale in (rep_p, out.parent / 'cover_report.json', out):
+        if stale.exists(): stale.unlink()
+    env = dict(os.environ)
+    if not env.get('CHROME'):
+        found = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome'))
+        if found: env['CHROME'] = found[-1]
+    r = subprocess.run(['node', str(REPO / 'news-reel' / 'cover_house.mjs'), str(wj)], capture_output=True, text=True, env=env)
     rep = json.loads(rep_p.read_text()) if rep_p.exists() else {'issues': ['cover_house.mjs wrote no report: ' + (r.stderr or r.stdout)[-300:]]}
+    if r.returncode != 0 or not out.exists():
+        rep.setdefault('issues', []).append(f'cover_house.mjs exit {r.returncode}: ' + (r.stderr or r.stdout)[-300:])
     H = job.get('h', 1920)
     if r.returncode == 0:
         im = Image.open(out)

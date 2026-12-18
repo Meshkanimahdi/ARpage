@@ -22,6 +22,25 @@ approval boundaries and budgets throughout. For creative and analytic conflicts 
 then earlier instructions. The opening schedule controls. Replace stored prompts using TRIGGER_PROMPTS_V3.md
 after staging validation. Until the installed version is checked, mark scheduler adoption unverified.
 
+**No-ask rule (Mahdi 2026-12-18, blocking, overrides any wording below that says to ask, wait or get approval).**
+Mahdi: «قراره برای هر تولید و انتشار اینقدر تایید بگیره از من؟ این چه اتوماسیونی هست». Scheduled runs never ask Mahdi
+and never wait for an answer. Inside the existing rules and budgets, decide, log the decision in Automation Log, and
+continue. Standing approvals that need no question:
+- every paid call already in the pipeline (image boards, one new cover background, TTS) within this runbook's
+  budgets (for a reel at most 3 image frames, §4 image budget; for a post two image calls) and the provider key
+  limits; a call over a budget is skipped, logged, and the run continues without it;
+- the first full render plus **one** full re-render per reel, and any number of partial re-renders (only some
+  parts of the video); a second full re-render is not allowed, so take the best passing version or mark it
+  `FAILED`, log it, and move on;
+- publishing a READY package in its slot, and the §4.0a backlog and `low_score` paths.
+Only these stop a run and are reported (never asked as a question that blocks the slot): a factual error, a broken
+file, a policy risk (copyright, a fake quote, a generated likeness of a real person, an unlabeled generated frame),
+an account or setting change, or a spend type not already in this runbook. Report it in one line and end the run.
+If a tool call is denied by the session's permission check, do not ask Mahdi: retry once in the plain form
+`python3 meshkani-pro/scripts/<script>.py …` or `node news-reel/<script>.mjs …` from the repo root (no `cd … &&`,
+no `VAR=… ` prefix, no pipes or chains), since only that form matches `.claude/settings.json`; if it is denied again,
+log `permission_denied` with the command name and continue without that step.
+
 **Topic rules (Mahdi 2026-11-10, blocking):** «ریلز صدای جعلی قبلا منتشر شده، پس تکراریه… تو تاپیک‌ها مورد دیگر انتخاب کن».
 Run the live scan first (§000). Record the winner in Topic Bank, or use a verified eligible bank entry
 when nothing is hot. Check both reels and posts, require a documented new fact for updates per §V2.2,
