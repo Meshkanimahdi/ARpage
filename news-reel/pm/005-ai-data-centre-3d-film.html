@@ -149,7 +149,7 @@ const OVER = {
     const bar = (x, hh, lab, col) => A(`left:${x}px;top:${y0 + 430 - hh}px;width:170px;height:${hh.toFixed(0)}px;border-radius:14px 14px 4px 4px;background:${col}`) + A(`left:${x - 40}px;width:250px;top:${y0 + 440}px;text-align:center;font-size:40px`, lab);
     return A(`left:180px;top:${y0 - 50}px;width:720px;height:${600}px;border-radius:30px;background:rgba(14,17,22,.85)`) + bar(620, 300, '۲۰۲۴', '#F4F1EA') + bar(290, mix(300, 240, k), '۲۰۲۶', 'var(--acc)') +
       A(`left:0;right:0;top:${y0 - 40}px;text-align:center;font-size:84px;color:var(--acc);opacity:${k.toFixed(2)}`, 'نزدیکِ ' + ltr(fa(Math.round(20 * k)) + '٪−')) +
-      A(`left:0;right:0;top:${y0 + 570}px;text-align:center;opacity:${k.toFixed(2)}`, chip('رشته‌های کامپیوتر در آمریکا، از ۲۰۲۴', 40, 'rgba(14,17,22,.88)', '#F4F1EA')); },
+      A(`left:0;right:0;top:${y0 + 492}px;text-align:center;opacity:${k.toFixed(2)}`, chip('رشته‌های کامپیوتر در آمریکا، از ۲۰۲۴', 34, 'rgba(14,17,22,0)', '#F4F1EA')); },   // final critic r2: inside the panel, clear of the plate labels
   tasks(b, t, u) { const tn = W(b, '44') - .1, k = ex(pr(t, tn, tn + .9)), y0 = DY - 40, R = 170, L = 2 * Math.PI * R, v = mix(36, 44, k);
     return `<svg class="a" style="left:330px;top:${y0}px" width="420" height="420" viewBox="0 0 420 420"><circle cx="210" cy="210" r="205" fill="rgba(14,17,22,.85)"/><circle cx="210" cy="210" r="${R}" fill="none" stroke="#2A3038" stroke-width="40"/><circle cx="210" cy="210" r="${R}" fill="none" stroke="#F2B544" stroke-width="40" stroke-dasharray="${(L * v / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 210 210)"/></svg>` +
       A(`left:0;right:0;top:${y0 + 150}px;text-align:center;font-size:110px;color:#F4F1EA`, fa(Math.round(v)) + '٪') +
