@@ -95,7 +95,7 @@ function diagram(t, top, h) {
   let lab = '';
   for (const id of ORDER) { const p = PARTS[id], vb = B.find(b => b.part === id); if (!vb || (t < vb.a + .9 && !done.has(id))) continue;
     const c = center(p), sx = (c[0] - cv.cx) * cv.s + 540, sy = (c[1] - cv.cy) * cv.s + top + h / 2;
-    const fs = Math.round(30 * Math.min(cv.s, 1.3)), on = cv.focus === id, edge = cl(Math.min(sx - 170, 910 - sx) / 60) * cl(Math.min(sy - 20, h - 20 - sy) / 30);
+    const fs = Math.round(30 * Math.min(cv.s, 1.3)), on = cv.focus === id, edge = t >= 999 ? 1 : cl(Math.min(sx - 170, 910 - sx) / 60) * cl(Math.min(sy - 20, h - 20 - sy) / 30);   // the whole floor (ask + end card) shows every label
     lab += A(`left:${(sx - 200).toFixed(0)}px;width:400px;top:${(sy - fs * .9).toFixed(0)}px;text-align:center;font-size:${fs}px;color:${done.has(id) ? '#0E1116' : on ? '#0E1116' : '#F4F1EA'};opacity:${(pr(t, vb.a + .9, vb.a + 1.2) * edge).toFixed(2)}`, p.lab); }
   const svg = `<svg class="a" style="left:0;top:${top}px" width="1080" height="${h}" viewBox="0 0 1080 ${h}"><g transform="translate(540 ${h / 2}) scale(${cv.s.toFixed(4)}) translate(${(-cv.cx).toFixed(1)} ${(-cv.cy).toFixed(1)})">${g}</g></svg>`;
   return {html: svg + lab, cv, active};
@@ -110,7 +110,7 @@ function photo(img, u, dur, mv) {
 }
 const FOC = {'office_nfc.jpg': '32% 35%', 'laptop_pro.jpg': '50% 60%', 'cs_room.jpg': '50% 55%', 'grad_caps.jpg': '45% 50%'};
 // a generated frame (RUNBOOK §00.25) is labelled as such in Persian, never passed off as a photo
-const AI_LABEL = A('right:40px;top:1108px;padding:4px 14px;border-radius:8px;background:rgba(14,17,22,.72);font:700 24px V;color:#F4F1EA;direction:rtl', 'تصویرِ ساخته‌شده با AI');
+const AI_LABEL = A('z-index:9;right:40px;top:1108px;padding:4px 14px;border-radius:8px;background:rgba(14,17,22,.72);font:700 24px V;color:#F4F1EA;direction:rtl', 'تصویرِ ساخته‌شده با AI');
 const credit = img => (CR[img] || {}).ai ? '' :
   (CR[img] || {}).credit ? A('left:40px;bottom:300px;font:600 24px V;color:#F4F1EA;opacity:.85;direction:ltr', ltr('Photo: ' + CR[img].credit)) : '';
 // the diagram plate rises from below at u = 0.7 s and covers the lower 56 %
