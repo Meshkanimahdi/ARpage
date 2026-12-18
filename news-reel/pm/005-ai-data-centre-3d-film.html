@@ -109,7 +109,9 @@ function photo(img, u, dur, mv) {
     A('left:0;right:0;top:0;height:560px;background:rgba(14,17,22,.62)');
 }
 const FOC = {'office_nfc.jpg': '32% 35%', 'laptop_pro.jpg': '50% 60%', 'cs_room.jpg': '50% 55%', 'grad_caps.jpg': '45% 50%'};
-const credit = img => (CR[img] || {}).credit ? A('left:40px;bottom:300px;font:600 24px V;color:#F4F1EA;opacity:.85;direction:ltr', ltr('Photo: ' + CR[img].credit)) : '';
+// a generated frame (RUNBOOK §00.25) is labelled as such in Persian, never passed off as a photo
+const credit = img => (CR[img] || {}).ai ? A('right:40px;top:1108px;padding:4px 14px;border-radius:8px;background:rgba(14,17,22,.72);font:700 24px V;color:#F4F1EA;direction:rtl', 'تصویرِ ساخته‌شده با AI') :
+  (CR[img] || {}).credit ? A('left:40px;bottom:300px;font:600 24px V;color:#F4F1EA;opacity:.85;direction:ltr', ltr('Photo: ' + CR[img].credit)) : '';
 // the diagram plate rises from below at u = 0.7 s and covers the lower 56 %
 const PLATE_TOP = 1160, PLATE_H = 480, DY = 600;   // data band on the photo: DY … DY+500
 function plate(t, b) { const k = b.part ? sp(pr(t, b.a + .55, b.a + 1.1)) : 0; return {k, y: mix(1920, PLATE_TOP, k)}; }
