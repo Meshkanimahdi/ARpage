@@ -9,6 +9,7 @@ import datetime as _dt
 
 LABELLED = ('reel', 'story', 'carousel_parent')
 _URL_KEYS = ('video_url', 'image_url', 'cover_url')
+MAX_READBACKS = 6
 
 
 def _body(r):
@@ -40,7 +41,7 @@ def create_container(kind, fields):
         body.pop('is_ai_generated', None)
     r, err = proxy_execute('POST', '/me/media', 'instagram', body=body)
     b = _body(r)
-    ev = {'kind': kind, 'request_redacted': redact(body), 'created_utc': _dt.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
+    ev = {'kind': kind, 'request_redacted': redact(body), 'created_utc': _dt.datetime.now(_dt.timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z'),
           'container_id': b.get('id'), 'error': (str(err)[:300] if err else None) or (str(b.get('error'))[:300] if b.get('error') else None)}
     if kind in LABELLED and not body.get('is_ai_generated'):
         ev['error'] = 'disclosure field missing from the request'
@@ -53,22 +54,42 @@ def label_readback(media_id):
     b = _body(r)
     return {'media_id': str(media_id), 'is_ai_generated': b.get('is_ai_generated'), 'permalink': b.get('permalink'),
             'published_utc': b.get('timestamp'), 'product_type': b.get('media_product_type'),
-            'checked_utc': _dt.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
+            'checked_utc': _dt.datetime.now(_dt.timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z'),
             'error': (str(err)[:300] if err else None) or (str(b.get('error'))[:300] if b.get('error') else None)}
 
 
 def publish_once(item, kind, fields, save, create=None, publish=None, find_live=None, readback=None):
     """Publish one item at most once (RUNBOOK V3.4, 2.5). `item` is the slot file's dict for it; `save()` persists the slot
-    file after every step. A lost answer or a repeated task is reconciled against the live feed, never sent again."""
+    file after every step. A lost answer or a repeated task is reconciled against the live feed, never sent again.
+    The label read-back of a published item is retried on later runs until it is read (up to MAX_READBACKS), never by publishing."""
     create = create or create_container
     readback = readback or label_readback
     item.setdefault('incidents', [])
 
     def label(mid):
-        rb = readback(mid)
-        item.setdefault('ai_label', {})['readback'] = rb
-        if kind in LABELLED and (rb.get('error') or rb.get('is_ai_generated') is not True) and 'AI_LABEL_INCIDENT' not in item['incidents']:
-            item['incidents'].append('AI_LABEL_INCIDENT')
+        """Read the label of the published id only. false, an error or no answer opens an incident; true closes it (history kept)."""
+        lab = item.setdefault('ai_label', {})
+        try:
+            rb = readback(mid)
+        except Exception as e:
+            rb = {'media_id': str(mid), 'is_ai_generated': None, 'error': f'read-back failed: {str(e)[:200]}'}
+        lab['readback'] = rb
+        lab['readback_attempts'] = lab.get('readback_attempts', 0) + 1
+        lab.setdefault('history', []).append({k: rb.get(k) for k in ('is_ai_generated', 'error', 'checked_utc')})
+        log = item.setdefault('incident_log', [])
+        now = _dt.datetime.now(_dt.timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+        if rb.get('is_ai_generated') is True and not rb.get('error'):
+            lab['state'] = 'VERIFIED'
+            if 'AI_LABEL_INCIDENT' in item['incidents']:
+                item['incidents'].remove('AI_LABEL_INCIDENT')
+                for x in log:
+                    if x['kind'] == 'AI_LABEL_INCIDENT' and not x.get('closed_utc'): x.update(closed_utc=now, closed_by='read-back true')
+        else:
+            missing = rb.get('is_ai_generated') is False and not rb.get('error')
+            lab['state'] = ('MISSING' if missing else 'UNVERIFIED') if lab['readback_attempts'] >= MAX_READBACKS else 'PENDING_READBACK'
+            if 'AI_LABEL_INCIDENT' not in item['incidents']:
+                item['incidents'].append('AI_LABEL_INCIDENT')
+                log.append({'kind': 'AI_LABEL_INCIDENT', 'opened_utc': now, 'detail': 'label read as false' if missing else f"no answer: {rb.get('error')}"})
         save()
         return item
 
@@ -76,13 +97,16 @@ def publish_once(item, kind, fields, save, create=None, publish=None, find_live=
         mid = find_live(item) if find_live else None
         if mid:
             item.update(media_id=str(mid), status='PUBLISHED', reconciled=True); save()
-            return label(mid)
+            return label(mid) if kind in LABELLED else item
         item['status'] = 'NEEDS_RECONCILIATION'
         if 'PUBLISH_RESULT_UNKNOWN' not in item['incidents']: item['incidents'].append('PUBLISH_RESULT_UNKNOWN')
         save()
         return item
 
     if item.get('status') == 'PUBLISHED' and item.get('media_id'):
+        lab = item.get('ai_label') or {}
+        if kind in LABELLED and lab.get('state') not in ('VERIFIED', 'MISSING', 'UNVERIFIED'):
+            return label(item['media_id'])
         return item
     if item.get('status') in ('PUBLISH_SENT', 'NEEDS_RECONCILIATION'):
         return reconcile()
@@ -103,4 +127,4 @@ def publish_once(item, kind, fields, save, create=None, publish=None, find_live=
     if not mid:
         return reconcile()
     item.update(media_id=str(mid), status='PUBLISHED'); save()
-    return label(mid)
+    return label(mid) if kind in LABELLED else item

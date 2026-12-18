@@ -1,0 +1,9 @@
+{
+ "_doc": "Looks blocked because they did not get views (RUNBOOK §0000). concept_gate.py refuses a concept that uses a blocked key before its `until` date. Keys: visual_mode:<motion|image|mix>, prompt:<pm id>, category:<UI|TYPE|EXPL|...>. The ANALYTICS phase adds a key when the last 4 reels that used it all stayed under the floor (views < 50 % of the 30-day reel median, or < 400), for 14 days, and logs it; only Mahdi or setup removes one early.",
+ "blocked": [
+  {"key": "visual_mode:motion", "since": "2026-12-16", "until": "2026-12-30", "reason": "REEL-093…103 (code-drawn motion engines on graphic grounds): 166–273 views each, avg watch 5–12 s; Mahdi 2026-12-16: «سبک موشن گرافیت رو عوض نمی‌کنی… با تولید عکس‌های واقعی برو جلو»"},
+  {"key": "category:UI", "since": "2026-12-16", "until": "2026-12-30", "reason": "UI-mockup reels 093/096/098/103: ≤ 273 views"},
+  {"key": "category:EXPL", "since": "2026-12-16", "until": "2026-12-30", "reason": "explainer reels 089/091/097/099/101: 194–221 views except 099 (1,245, story-led)"},
+  {"key": "category:TYPE", "since": "2026-12-16", "until": "2026-12-30", "reason": "kinetic-type reels 094/102: ≤ 221 views"}
+ ]
+}

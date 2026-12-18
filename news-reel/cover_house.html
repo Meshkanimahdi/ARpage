@@ -21,8 +21,12 @@ html,body{margin:0;width:1080px;height:var(--H,1920px);overflow:hidden;backgroun
 .ln{font-family:V;font-weight:900;line-height:1.22;white-space:nowrap;text-shadow:0 4px 18px rgba(0,0,0,.45)}
 #l1{color:#fff}#l2{color:var(--a)}
 #brand{font:700 34px VB;color:#fff;letter-spacing:1px;margin-top:22px;direction:ltr}
+body.light #sh{background:radial-gradient(ellipse 85% 70% at 50% 38%,rgba(5,7,10,0) 55%,rgba(5,7,10,.38) 100%),linear-gradient(180deg,rgba(5,7,10,0) 0%,rgba(5,7,10,0) 44%,rgba(5,7,10,.34) 60%,rgba(5,7,10,.62) 100%)}
+body.light #bg{filter:contrast(1.12) saturate(1.06)}
+#pad{position:absolute;display:none;border-radius:50%;background:radial-gradient(closest-side,rgba(5,7,10,.9),rgba(5,7,10,.74) 58%,rgba(5,7,10,0));filter:blur(18px)}
+body.light #pad{display:block}
 #cr{position:absolute;left:0;right:0;bottom:16px;text-align:center;font:700 19px VB;color:rgba(255,255,255,.55);direction:ltr}
-</style></head><body><img id="bg"><div id="sh"></div>
+</style></head><body><img id="bg"><div id="sh"></div><div id="pad"></div>
 <div id="blk"><div id="chip"></div><div id="l1" class="ln"></div><div id="l2" class="ln"></div><div id="brand">MESHKANI.PRO</div></div><div id="cr"></div>
 <script>
 const Q=new URLSearchParams(location.search), $=i=>document.getElementById(i), ISSUES=[];
@@ -30,6 +34,7 @@ const H=+(Q.get('h')||1920), K=H/1920;   // h=1350: carousel slide 1 (4:5), same
 document.documentElement.style.setProperty('--H',H+'px');
 window.ISSUES=ISSUES;
 $('bg').src=Q.get('bg'); $('bg').style.objectPosition='50% '+(Q.get('fy')||'35')+'%';
+const TONE=Q.get('tone')==='light'?'light':'dark'; if(TONE==='light')document.body.classList.add('light');
 if(Q.get('a'))document.documentElement.style.setProperty('--a',Q.get('a'));
 const l1=Q.get('l1')||'', l2=Q.get('l2')||'', chip=Q.get('chip')||'', cr=Q.get('credit')||'';
 $('l1').textContent=l1; $('l2').textContent=l2; $('cr').textContent=cr;
@@ -47,10 +52,11 @@ window.ok=(async()=>{
   if(chip){const c=$('chip');let cs=46;while(c.scrollWidth>820&&cs>34){cs-=2;c.style.fontSize=cs+'px'} if(c.scrollWidth>820)ISSUES.push('chip too long');}
   const b=$('blk'); const h=b.offsetHeight; let top=Math.max(Math.round(1090*K),Math.min(Math.round(1170*K),Math.round(1660*K)-h)); b.style.top=top+'px';
   const r=b.getBoundingClientRect();
+  if(TONE==='light'){const pd=$('pad'),w=Math.min(1040,Math.max($('l1').scrollWidth,$('l2').scrollWidth)+220);pd.style.width=w+'px';pd.style.left=(540-w/2)+'px';pd.style.top=(r.top-90)+'px';pd.style.height=(r.height+180)+'px';}
   if(r.bottom>1720*K+(H<1920?60:0))ISSUES.push(`headline block ends at y ${Math.round(r.bottom)} (> ${Math.round(1720*K)}): shorten the lines`);
   const words=(l1+' '+l2).trim().split(/\s+/).length;
   if(words>9)ISSUES.push(`${words} words in the headline (max 9)`);
-  window.REPORT={style:'house',renderer:'cover_house',accent:Q.get('a')||'',font_px:fs,render_px:fs,pos:'house',top:Math.round(r.top),bottom:Math.round(r.bottom),
+  window.REPORT={style:'house',tone:TONE,renderer:'cover_house',accent:Q.get('a')||'',font_px:fs,render_px:fs,pos:'house',top:Math.round(r.top),bottom:Math.round(r.bottom),
     lines:2,words,title:l1+' | '+l2,chip,height:H,safe_band:[Math.round(1100*K),Math.round(1720*K)+(H<1920?60:0)]};
 })();
 </script></body></html>

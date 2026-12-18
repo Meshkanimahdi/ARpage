@@ -15,6 +15,8 @@ TEHRAN = dt.timedelta(hours=3, minutes=30)
 DECISIONS = ('accepted', 'rejected', 'deferred')
 REVIEWS = ('continue', 'revise', 'stop', 'insufficient_evidence')
 BLOCK_DAYS = 14
+MIN_BASELINE_N = 3
+PIVOT_MAX_DAYS = 4
 
 
 def num(v):
@@ -178,9 +180,23 @@ def validate(doc, items, now):
     return not why, why
 
 
+def pivot_view(doc, now):
+    """The pivot block only while it is fresh (written in the last PIVOT_MAX_DAYS Tehran days), else None and the reason."""
+    pv = doc.get('pivot') if isinstance(doc, dict) else None
+    if not isinstance(pv, dict): return None, 'no pivot block'
+    try:
+        d = dt.date.fromisoformat(str(pv.get('date'))[:10])
+    except ValueError:
+        return None, 'pivot block has no readable date'
+    age = ((now + TEHRAN).date() - d).days
+    return (pv, None) if 0 <= age <= PIVOT_MAX_DAYS else (None, f'pivot block of {d} is {age} days old (limit {PIVOT_MAX_DAYS})')
+
+
 def usable(doc, items, now):
     ok, why = validate(doc, items, now)
-    return {'recommendations_available': ok, 'reasons': why, 'recommendations': (doc.get('recommendations') or []) if ok else [],
+    pv, pv_why = pivot_view(doc, now)
+    return {'recommendations_available': ok, 'reasons': why, 'pivot': pv if ok else None, 'pivot_reason': pv_why if ok else 'file not usable',
+            'recommendations': (doc.get('recommendations') or []) if ok else [],
             'part2_candidates': (doc.get('part2_candidates') or []) if ok else [],
             'continue_with': None if ok else 'verified live research (RUNBOOK 000): no recommendation, leader or sequel nomination from this file'}
 
@@ -265,8 +281,9 @@ def rec_outcome(recs, rid, window_h, value, baseline, n_baseline, now):
     r = _get(recs, rid)
     if int(window_h) not in (24, 48, 72): raise ValueError('window is 24, 48 or 72')
     rel = ratio(value, baseline, 1, 2)
+    judgeable = rel is not None and (num(n_baseline) or 0) >= MIN_BASELINE_N
     r['outcomes'][str(int(window_h))] = {'value': num(value), 'baseline_same_age': num(baseline), 'n_baseline': n_baseline, 'vs_baseline': rel,
-                                         'result': 'unknown' if rel is None else ('above' if rel >= 1 else 'below'), 'at': iso(now)}
+                                         'judgeable': judgeable, 'result': 'unknown' if not judgeable else ('above' if rel >= 1 else 'below'), 'at': iso(now)}
     return r
 
 
@@ -278,12 +295,14 @@ def rec_review(recs, rid, verdict, by, now, note=''):
 
 
 def auto_stop(recs, now, floor=0.5):
-    """A pattern whose last two accepted recommendations both ended under half the same-age baseline at 48 h is stopped."""
+    """A pattern whose last two accepted recommendations both ended under half a valid same-age baseline at 48 h is stopped
+    for BLOCK_DAYS. A zero, missing or thin baseline (n < MIN_BASELINE_N) is not judgeable. This stops the content
+    hypothesis only; it never writes to blocked_looks.json (looks are judged by look_guard.py)."""
     stopped = []
     for p in sorted({r.get('pattern') for r in recs if r.get('pattern')}):
         runs = [r for r in recs if r.get('pattern') == p and r['state'] == 'accepted' and '48' in r['outcomes']]
         last = runs[-2:]
-        if len(last) == 2 and all(o['outcomes']['48']['vs_baseline'] is not None and o['outcomes']['48']['vs_baseline'] < floor for o in last):
+        if len(last) == 2 and all(o['outcomes']['48'].get('judgeable', o['outcomes']['48']['vs_baseline'] is not None) and o['outcomes']['48']['vs_baseline'] < floor for o in last):
             if (last[-1].get('review') or {}).get('verdict') != 'stop':
                 rec_review(recs, last[-1]['id'], 'stop', 'auto', now, 'two accepted runs in a row under half the same-age baseline at 48 h')
                 stopped.append(p)

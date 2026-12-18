@@ -97,7 +97,9 @@ for (const b of S.beats) {
   const hsh = crypto.createHash('sha256').update(voiceOf(b) + '|' + MODEL + '|' + lang + '|' + spoken).digest('hex').slice(0, 10);
   let best = null;
   for (let take = 0; take < 3; take++) {        // up to 3 takes, keep the clearest
-    const f = path.join(vdir, `${b.id}-${hsh}-${take}.mp3`); await tts(spoken, 7 + take * 101, f, lang, voiceOf(b));
+    const f = path.join(vdir, `${b.id}-${hsh}-${take}.mp3`);
+    if (!fs.existsSync(f)) { const prev = fs.readdirSync(vdir).find(n => n.endsWith(`-${hsh}-${take}.mp3`)); if (prev) { fs.copyFileSync(path.join(vdir, prev), f); if (fs.existsSync(path.join(vdir, prev + '.align.json'))) fs.copyFileSync(path.join(vdir, prev + '.align.json'), f + '.align.json'); } }
+    await tts(spoken, 7 + take * 101, f, lang, voiceOf(b));
     const heard = await stt(f), score = Math.max(sim(ptxt, heard), sim(ptxt, latinize(heard, S.lexicon)), sim(shownText(b.text), heard));   // STT may write Latin names in Persian
     if (!best || score > best.score) best = {f, heard, score};
     if (score >= 0.9) break;

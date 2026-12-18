@@ -132,6 +132,12 @@ Keep imagery free of rendered text. No decorative UI cards, charts as cover art,
    Keep four wordings × two images. An independent reviewer (dispatched as phase `cover`, V3.4) scores each of the
    eight 0–10 on clarity, stake, relevance, legibility and distinct, or rejects it with a reason, in scores.json
    {scored_by, candidates: {"1": {...} … "8": {...}}}. Keep owner selection rights. Do not waive factual or rights checks.
+   V3.1 blind review: add `--orders 2 --seed <run_id>`. Each candidate gets a stable `combo_id` (picture × wording,
+   combos.json) and two shuffled order sheets (orders.json). Send each order to a different independent reviewer; each
+   rejects first (reason per rejected id), then scores the rest. Pass both files to `cover_pick.py --scores o1.json o2.json`.
+   When the winner changes with the order, or the top two totals are within 1 point of 50, a second reviewer scores the
+   tied pair and joins with `--close-review`. cover_decision.json keeps the raw scores, rejections, winner_by_order and
+   winner_combo_id. Never merge, edit or drop a reviewer's scores.
 6. Write fp.json: the design fingerprint {subject, scene, camera, angle, light, setting, palette, accent, source}
    of each picture ({"photos": [A, B]}). Then run
    `python3 meshkani-pro/scripts/cover_pick.py --cands work/cover_cands --scores scores.json --fingerprint fp.json
@@ -193,8 +199,15 @@ Code: `memory_guard.py rec new | decide | outcome | review | expire | active --l
 `decide` refuses a missing reason, an accepted decision without the produced content id and anything past
 expires_at. `outcome` compares with content of the same age and keeps a missing value or a zero baseline as
 unknown. Two accepted runs of one pattern in a row under half the same-age baseline at 48 h stop the pattern
-automatically for 14 days (`auto_stop`); a stopped pattern cannot be recommended again inside that time. The
+automatically for 14 days (`auto_stop`); a stopped pattern cannot be recommended again inside that time. An outcome
+is judgeable only with a same-age baseline of at least 3 items above zero; a zero, missing or thinner baseline is
+`unknown` and stops nothing. A hypothesis stop is a content decision only: it never writes to blocked_looks.json and
+never blocks a visual mode, category or prompt (V3.1). The
 decision and its outcomes are copied into the content's package as decision.json.
+`memory_guard.py` records `newest_published` (inventory) and `newest_measured` (latest window) separately; a file
+whose `reels_latest` lags the inventory is refused, its recommendations are set aside and the run continues with
+live research. A consumed sequel nomination never returns to the queue. The pivot block is handed out only while
+it is at most 4 Tehran days old.
 
 ### V3.4 Evidence and costs
 
@@ -282,6 +295,13 @@ photo covers among the graphic ones; REEL-096–103 are one image reel and seven
    all failed → blocked 14 days with the ids, ages and expiry. A success or an uncertain observation breaks the run.
    Existing blocks are never removed before expiry. A decline common to every look is logged as account-wide, not
    as evidence against one look.
+   **No renewal (V3.1).** Every hold or block has a stable `action_id` from key, kind, evidence reel ids and the
+   48 h window, never the run date. The same evidence never adds a second entry, moves `until` or revives an
+   expired block; a run restarts after the key's last block, so a new decision needs fresh failures (2 for a hold,
+   4 for a block) of reels not cited before. Entries store `since`, `until`, `tz: Asia/Tehran`, `starts` and `ends`
+   (`+03:30`); a block is in force through the end of its `until` day. The diagnostic `cause` (style, content or
+   unclear, from skip rate and watch ratio against the 30-day medians) is written with each failure but does not
+   change the counts.
 5. **The first three seconds are reviewed on their own.** After the check render: `python3 news-reel/hook_frames.py
    --reel <reel.mp4> --out <pkg>/hook_sheet.jpg` (frames at 0, 0.5, 1, 2 and 3 s). An independent critic (phase
    `hook`) answers in `critic_hook.json`: is the subject on screen in frame 0, is the question or message clear within
@@ -357,8 +377,13 @@ confirm a restriction.
    < 50 % of the 30-day reel median, or < 400 at 48 h), add the key for 14 days with the numbers as the reason, commit,
    log it and tell setup. A look comes back only when its block expires or Mahdi asks. Never ship a third reel in a row
    in a look that failed twice.
-4. **No story twice under a new slug.** `concept_gate.py` matches the first 3 words of `story.theme`; a real update
-   needs `story.update` (what is new) and a different angle and cover.
+4. **No story twice under a new slug (V3.1).** `concept_gate.py` runs `dedupe.assess` on `story.entities`, `event`,
+   `claim`, `theme`, date and source URL against the last 45 reels. Same source URL, a named entity plus a shared
+   event word, or two shared entities = `repeat`, and the reason cites only the strongest match. One shared
+   organisation plus a generic word (files, data, users, model, company, million …) is never enough. A single shared
+   event word, or a shared entity inside 7 days, = `review`: an editor decides before any paid production. A real
+   update needs `story.update {previous_fact, new_fact, source}` and `story.update_review {angle, cover, by}`; the
+   same person or company with an independent event passes.
 5. **Report the slump, don't ride it.** When 3 reels in a row stay under the floor, the next ANALYTICS run writes a
    one-paragraph diagnosis to the Log (what the 3 had in common) and sends it to setup before the next prepare.
 
@@ -1354,6 +1379,11 @@ Re-check Kill Switch first. Then, using `account: instagram_beath-billow`,
    in order (`VIDEO` children when the music versions were used). Save permalink and `published_at`; status `PUBLISHED`.
    Then `label_readback(post.media_id)` → add it to `post.ai_label.readback`; `is_ai_generated` must be `true`
    (V2.3; false, null or an error = `AI_LABEL_INCIDENT` in the Log and a message to setup, never a republish).
+   V3.1: `publish_once` saves `media_id` and status before the read; publish state and label state are separate.
+   A read that is cut, false or unknown opens the incident at once and leaves `ai_label.state = PENDING_READBACK`;
+   every later run of this task reads only that id again (no container, no publish) until `true` closes the incident
+   with its history kept, or 6 reads end in `MISSING` / `UNVERIFIED` for setup. An unknown publish answer is
+   reconciled against the live feed before any read.
 6. Update the `Carousel Posts` row: Status `Published`, Actual Publish time,
    Published Post URL. Read back to confirm. If the sheet
    write fails, keep the state file as truth and retry only the sheet write.
@@ -1829,6 +1859,11 @@ narrator talks, nothing attractive in the picture").
    `REELS`, right username, caption matches. Save permalink/time → `PUBLISHED`. Then `label_readback(reel.media_id)`
    → `reel.ai_label.readback`; `is_ai_generated` must be `true` (V2.3). False, null or an error = `AI_LABEL_INCIDENT`
    in the Log and a message to setup; never republish to fix it.
+   V3.1: `publish_once` saves `media_id` and status before the read; publish state and label state are separate.
+   A read that is cut, false or unknown opens the incident at once and leaves `ai_label.state = PENDING_READBACK`;
+   every later run of this task reads only that id again (no container, no publish) until `true` closes the incident
+   with its history kept, or 6 reads end in `MISSING` / `UNVERIFIED` for setup. An unknown publish answer is
+   reconciled against the live feed before any read.
 9. `Reels` row: Status `Published`, Actual Publish time, Published Post URL, Instagram Media ID.
 10. **Reel as a Story** (when the slot file has `story.drive_file_id`; user rule 2026-10-21: every reel is
     also shared to the Story). Right after the reel is verified: re-check Kill Switch; `share_public`

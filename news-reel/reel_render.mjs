@@ -49,8 +49,8 @@ if (args.mode === 'probe') {
   for (const t of ts) { const f = path.join(out, `still_${t.toFixed(2)}.jpg`); await shot(t, f); files.push(f); }
   if (args.mode === 'check') {   // contact sheets, 5 frames per row
     const rows = []; for (let i = 0; i < files.length; i += 5) rows.push(files.slice(i, i + 5));
-    rows.forEach((r, i) => { while (r.length < 5) r.push(r[r.length - 1]);
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...r.flatMap(f => ['-i', f]), '-filter_complex', `${r.map((_, j) => `[${j}]`).join('')}hstack=5,scale=2400:-1`, path.join(out, `sheet${i + 1}.jpg`)]); });
+    rows.forEach((r, i) => { while (r.length < 5) r.push(null);
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...r.flatMap(f => f ? ['-i', f] : ['-f', 'lavfi', '-i', 'color=c=black:s=1080x1920:d=1']), '-filter_complex', `${r.map((_, j) => `[${j}]`).join('')}hstack=5,scale=2400:-1`, '-frames:v', '1', path.join(out, `sheet${i + 1}.jpg`)]); });
     console.log('scene times:', ts.join(', '), '\nsheets:', rows.map((_, i) => path.join(out, `sheet${i + 1}.jpg`)).join(' '));
   } else console.log(files.join('\n'));
 } else {

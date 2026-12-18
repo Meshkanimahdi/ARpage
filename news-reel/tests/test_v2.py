@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as t:
 
 # ---------------------------------------------------------------- 3. look guard
 def hist(n, cat='UI', vm='motion', start=1):
-    return [{'reel': f'REEL-{200 + i}', 'date': (dt.date(2026, 12, start) + dt.timedelta(days=i)).isoformat(), 'category': cat, 'visual_mode': vm, 'prompt': '145-x'} for i in range(n)]
+    return [{'reel': f'REEL-{200 + i}', 'date': (dt.date(2026, 12, start) + dt.timedelta(days=i)).isoformat(), 'category': cat, 'visual_mode': vm, 'prompt': '145-x', 'field': f'topic {i}'} for i in range(n)]
 def win(views, base=None):
     w = [{'content_id': f'REEL-{200 + i}', 'window_h': 48, 'age_h': 48.3, 'views': v} for i, v in enumerate(views) if v is not None]
     return w

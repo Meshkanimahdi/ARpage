@@ -4,6 +4,10 @@
   cover_pick.py --cands work/cover_cands --scores scores.json --fingerprint fp.json --history cover_history.json
                 --out <pkg>/cover.jpg [--prev prev/*.jpg] [--owner-pick N] [--content-id REEL-105] [--append-history]
 fp.json = one fingerprint, or {"photos": [fingerprint of picture 1, fingerprint of picture 2]} (the winner's picture is used).
+Blind review (V3.1 F): --scores takes one file per shuffled order; a file with "order": n is keyed by the display number of
+cover_candidates_order<n>.jpg and mapped through orders.json to the stable combo_id. Totals are averaged over the orders.
+When the winner differs between orders or the top two are within 1 of 50, --close-review (a different reviewer, keyed by
+combo_id, scoring only the close options) is required and decides among them.
 Exit 0 = final cover and cover_decision.json written; 2 = bad input; 3 = too close to recent covers; 5 = template issue.
 """
 import argparse, glob, json, math, os, subprocess, sys, tempfile
@@ -57,6 +61,33 @@ def rank(scores, reports):
     return totals, rejected, errors, best
 
 
+def to_canonical(sc, orders, by_combo):
+    """Scores keyed by display number of a shuffled order (or by combo_id) -> keyed by canonical candidate number."""
+    cands = sc.get('candidates') or {}
+    if sc.get('order') is not None:
+        disp = next((o['display'] for o in orders if o['order'] == sc['order']), None)
+        if disp is None: return dict(sc, candidates={}, _error=f"order {sc['order']} is not in orders.json")
+        cands = {by_combo[disp[d]]: v for d, v in cands.items() if d in disp}
+    else:
+        cands = {by_combo.get(k, k): v for k, v in cands.items()}
+    return dict(sc, candidates=cands)
+
+
+def merge(results, reviewers):
+    """Average the totals of several blind orders; a rejection in any order rejects the candidate."""
+    totals, rejected, errors = {}, {}, []
+    for tot, rej, err, _ in results:
+        errors += err
+        for k, why in rej.items(): rejected[k] = (rejected[k] + ' | ' if k in rejected and rejected[k] != why else '') + why
+    for k in map(str, range(1, 9)):
+        if k in rejected: continue
+        vals = [r[0][k] for r in results if k in r[0]]
+        if len(vals) == len(results): totals[k] = round(sum(vals) / len(vals), 2)
+    if len(results) > 1 and len(set(reviewers)) < len(reviewers): errors.append('each shuffled order needs its own reviewer (scored_by repeats)')
+    best = max(sorted(totals), key=lambda k: totals[k]) if totals else None
+    return totals, rejected, errors, best
+
+
 def compare(fp, history):
     """Fingerprint rules against the last 9 covers; returns (fails, closest three, text of the difference)."""
     fails = [f'fingerprint needs {k}' for k in FP_KEYS if not norm(fp.get(k))]
@@ -88,17 +119,19 @@ def picture_area(path, tmp):
     im = im.crop((0, 0, im.width, int(im.height * .6)))
     out = Path(tmp) / (Path(path).stem + '_pic.jpg'); im.save(out, quality=92)
     g = im.convert('L').resize((17, 16), Image.LANCZOS).tobytes()
-    return grid_check.profile(out, False), [g[r * 17 + c + 1] > g[r * 17 + c] for r in range(16) for c in range(16)]
+    m = im.transpose(Image.FLIP_LEFT_RIGHT).convert('L').resize((17, 16), Image.LANCZOS).tobytes()
+    h = lambda b: [b[r * 17 + c + 1] > b[r * 17 + c] for r in range(16) for c in range(16)]
+    return grid_check.profile(out, False), (h(g), h(m))
 
 
 def visual(new, prevs, min_pal, min_struct):
-    """Compare the picture area with each previous cover: palette distance, and structure difference that survives a recolour."""
+    """Compare the picture area with each previous cover: palette distance, and structure difference that survives a recolour or a mirror."""
     rows, bad = [], []
     with tempfile.TemporaryDirectory() as t:
         N, NS = picture_area(new, t)
         for f in prevs:
             P, PS = picture_area(f, t)
-            d = grid_check.pal_dist(N, P); st = sum(x != y for x, y in zip(NS, PS)) / len(NS)
+            d = grid_check.pal_dist(N, P); st = min(sum(x != y for x, y in zip(n, PS[0])) / len(n) for n in NS)
             r = {'prev': Path(f).name, 'palette_dE': round(d, 1), 'structure_diff': round(st, 3)}
             why = [w for w, hit in (('same picture re-used or recoloured', st < min_struct), ('palette too close', d < min_pal)) if hit]
             if why:
@@ -110,7 +143,7 @@ def visual(new, prevs, min_pal, min_struct):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--cands', required=True); ap.add_argument('--scores', required=True); ap.add_argument('--fingerprint', required=True)
+    ap.add_argument('--cands', required=True); ap.add_argument('--scores', required=True, nargs='+'); ap.add_argument('--close-review'); ap.add_argument('--fingerprint', required=True)
     ap.add_argument('--history', required=True); ap.add_argument('--out', required=True); ap.add_argument('--prev', nargs='*', default=[])
     ap.add_argument('--owner-pick', type=int); ap.add_argument('--content-id', default=''); ap.add_argument('--min-pal', type=float, default=6.0); ap.add_argument('--min-struct', type=float, default=0.30)
     ap.add_argument('--append-history', action='store_true')
@@ -118,8 +151,36 @@ def main():
     cd = Path(a.cands); out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
     jobs = {j['id'].split('_')[1]: j for j in json.loads((cd / 'jobs.json').read_text())}
     reports = {k: json.loads(Path(j['out'] + '.report.json').read_text()) for k, j in jobs.items() if Path(j['out'] + '.report.json').exists()}
-    scores = json.loads(Path(a.scores).read_text())
-    totals, rejected, errors, best = rank(scores, reports)
+    orders = json.loads((cd / 'orders.json').read_text()) if (cd / 'orders.json').exists() else []
+    by_combo = {j.get('combo_id'): k for k, j in jobs.items() if j.get('combo_id')}
+    files = [to_canonical(json.loads(Path(f).read_text()), orders, by_combo) for f in a.scores]
+    results = [rank(f, reports) for f in files]
+    reviewers = [f.get('scored_by') for f in files]
+    totals, rejected, errors, best = merge(results, reviewers)
+    errors += [f['_error'] for f in files if f.get('_error')]
+    scores = {'scored_by': reviewers[0] if len(files) == 1 else reviewers, 'candidates': files[0].get('candidates') if len(files) == 1 else
+              {f"order{f.get('order')}": f.get('candidates') for f in files}}
+    order_check = None
+    if len(files) > 1:
+        per = [r[3] for r in results]; ranked = sorted(totals, key=lambda k: -totals[k])
+        gap = round(totals[ranked[0]] - totals[ranked[1]], 2) if len(ranked) > 1 else None
+        close = sorted({k for k in ranked if totals[k] >= totals[ranked[0]] - 1} | {k for k in per if k in totals})
+        order_check = {'winner_by_order': {str(f.get('order')): (int(w) if w else None) for f, w in zip(files, per)}, 'top_two_gap': gap,
+                       'needs_second_review': len(set(per)) > 1 or (gap is not None and gap <= 1), 'close_options': [jobs[k]['combo_id'] for k in close]}
+        if order_check['needs_second_review']:
+            if not a.close_review:
+                errors.append(f"winner depends on the order or the top two are within 1: a second reviewer must score {order_check['close_options']} (--close-review)")
+            else:
+                cr = to_canonical(json.loads(Path(a.close_review).read_text()), orders, by_combo)
+                if cr.get('scored_by') in reviewers: errors.append('the close review needs a reviewer who did not score the orders')
+                ct = {}
+                for k in close:
+                    c = (cr.get('candidates') or {}).get(k)
+                    if isinstance(c, dict) and c.get('rejected'): rejected[k] = 'second review: ' + str(c['rejected']); totals.pop(k, None)
+                    elif isinstance(c, dict) and all(is_score(c.get(m)) for m in CRITERIA): ct[k] = round(sum(c[m] for m in CRITERIA), 2)
+                    else: errors.append(f"close review has no valid scores for {jobs[k]['combo_id']}")
+                order_check['close_review'] = {'scored_by': cr.get('scored_by'), 'totals': {jobs[k]['combo_id']: v for k, v in ct.items()}}
+                if ct: best = max(sorted(ct), key=lambda k: (ct[k], totals.get(k, 0)))
     if len(jobs) != 8: errors.append(f'{len(jobs)} candidates in jobs.json, 8 are required')
     if len({j['bg'] for j in jobs.values()}) != 2 or len({(j['l1'], j['l2']) for j in jobs.values()}) != 4:
         errors.append('the sheet must be 4 different wordings on 2 different pictures')
@@ -159,7 +220,7 @@ def main():
     fp.update({'id': a.content_id, 'compared_ids': [h.get('id') for h in hist[-9:]], 'closest': closest, 'difference': diff, 'winner_id': int(winner)})
     code = 5 if rep.get('issues') else (3 if fails or vbad or errors else 0)
     dec = {'ok': code == 0, 'exit': code, 'content_id': a.content_id, 'winner': int(winner), 'owner_pick': a.owner_pick, 'best_by_score': int(best) if best else None,
-           'scored_by': scores.get('scored_by'), 'totals': totals, 'scores': scores.get('candidates'), 'rejected': rejected,
+           'scored_by': scores.get('scored_by'), 'totals': totals, 'order_check': order_check, 'winner_combo_id': jobs[winner].get('combo_id'), 'scores': scores.get('candidates'), 'rejected': rejected,
            'design_fingerprint': fp, 'too_similar': fails + errors, 'visual_compare': rows, 'visual_too_close': vbad,
            'template_issues': rep.get('issues') or [], 'cover': str(out), 'cover_md5': rep.get('md5'), 'height': H,
            'sheet': str(cd / 'cover_candidates.jpg'), 'image_calls_for_colour': 0}

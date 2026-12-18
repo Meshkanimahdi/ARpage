@@ -239,7 +239,7 @@ def windows_json():
     for r in vals(f"'{WIN_TAB}'!A2:U5000"):
         r = r + [''] * (21 - len(r))
         if r[19] != 'reel' or r[6] == '': continue
-        out.append({'content_id': r[1], 'media_id': r[3], 'window_h': r[4], 'age_h': r[5], 'views': r[6], 'reach': r[7]})
+        out.append({'content_id': r[1], 'media_id': r[3], 'window_h': r[4], 'age_h': r[5], 'views': r[6], 'reach': r[7], 'avg_watch_s': r[9], 'duration_s': r[10], 'skip_rate': r[18]})
     return out
 
 
