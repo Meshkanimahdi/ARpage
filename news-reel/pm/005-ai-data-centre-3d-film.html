@@ -66,13 +66,13 @@ function box(p, hk, locked, focus) {
 function center(p, hk = 1) { return iso(p.x + p.w / 2, p.y + p.d / 2, p.h * hk); }
 // where the camera looks and how close: overview = whole floor; focus = one part
 function cam(t) {
-  const ov = {cx: iso(3.6, 5.4)[0], cy: iso(3.6, 5.4)[1], s: 1.05};
+  const ov = {cx: iso(3.6, 5.4)[0], cy: iso(3.6, 5.4)[1], s: .62};
   let st = null;
   for (const b of B) if (b.part && t >= b.a + .7 && t < b.b) st = b;
   if (!st) return ov;
   const p = PARTS[st.part], c = center(p), kin = sp(pr(t, st.a + .7, st.a + 1.5)), kout = io(pr(t, st.b - .55, st.b));
   const k = kin * (1 - kout);
-  return {cx: mix(ov.cx, c[0], k), cy: mix(ov.cy, c[1], k), s: mix(ov.s, 2.05, k), focus: st.part, kin, kout};
+  return {cx: mix(ov.cx, c[0], k), cy: mix(ov.cy, c[1], k), s: mix(ov.s, 1.55, k), focus: st.part, kin, kout};
 }
 function diagram(t, top, h) {
   const cv = cam(t), done = new Set(B.filter(b => b.part && t >= b.b - .3).map(b => b.part));
@@ -95,8 +95,8 @@ function diagram(t, top, h) {
   let lab = '';
   for (const id of ORDER) { const p = PARTS[id], vb = B.find(b => b.part === id); if (!vb || (t < vb.a + .9 && !done.has(id))) continue;
     const c = center(p), sx = (c[0] - cv.cx) * cv.s + 540, sy = (c[1] - cv.cy) * cv.s + top + h / 2;
-    const fs = Math.round(30 * Math.min(cv.s, 1.6)), on = cv.focus === id;
-    lab += A(`left:${(sx - 200).toFixed(0)}px;width:400px;top:${(sy - fs * .9).toFixed(0)}px;text-align:center;font-size:${fs}px;color:${done.has(id) ? '#0E1116' : on ? '#0E1116' : '#F4F1EA'};opacity:${pr(t, vb.a + .9, vb.a + 1.2).toFixed(2)}`, p.lab); }
+    const fs = Math.round(30 * Math.min(cv.s, 1.3)), on = cv.focus === id, edge = cl(Math.min(sx - 170, 910 - sx) / 60) * cl(Math.min(sy - 20, h - 20 - sy) / 30);
+    lab += A(`left:${(sx - 200).toFixed(0)}px;width:400px;top:${(sy - fs * .9).toFixed(0)}px;text-align:center;font-size:${fs}px;color:${done.has(id) ? '#0E1116' : on ? '#0E1116' : '#F4F1EA'};opacity:${(pr(t, vb.a + .9, vb.a + 1.2) * edge).toFixed(2)}`, p.lab); }
   const svg = `<svg class="a" style="left:0;top:${top}px" width="1080" height="${h}" viewBox="0 0 1080 ${h}"><g transform="translate(540 ${h / 2}) scale(${cv.s.toFixed(4)}) translate(${(-cv.cx).toFixed(1)} ${(-cv.cy).toFixed(1)})">${g}</g></svg>`;
   return {html: svg + lab, cv, active};
 }
@@ -104,14 +104,14 @@ function diagram(t, top, h) {
 // ---------- the picture: a real photo, full bleed, before the diagram; hard wipes, never crossfades ----------
 function photo(img, u, dur, mv) {
   const e = io(cl(u / Math.max(dur, .5)));
-  const sc = mv === 'pull' ? mix(1.16, 1.04, e) : mix(1.02, 1.16, e), x = mv === 'pan' ? mix(-30, 30, e) : 0;
+  const sc = mv === 'pull' ? mix(1.16, 1.04, e) : mv === 'hook' ? 1 + .22 * (1 - Math.exp(-1.1 * u)) : mix(1.02, 1.16, e), x = mv === 'pan' ? mix(-30, 30, e) : 0;
   return `<img src="${U('raw/' + img)}" style="position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;object-position:${FOC[img] || '50% 50%'};transform:translateX(${x.toFixed(1)}px) scale(${sc.toFixed(4)});transform-origin:50% 40%">` +
-    A('left:0;right:0;top:0;height:560px;background:rgba(14,17,22,.5)');
+    A('left:0;right:0;top:0;height:560px;background:rgba(14,17,22,.62)');
 }
 const FOC = {'office_nfc.jpg': '32% 35%', 'laptop_pro.jpg': '50% 60%', 'cs_room.jpg': '50% 55%', 'grad_caps.jpg': '45% 50%'};
 const credit = img => (CR[img] || {}).credit ? A('left:40px;bottom:300px;font:600 24px V;color:#F4F1EA;opacity:.85;direction:ltr', ltr('Photo: ' + CR[img].credit)) : '';
 // the diagram plate rises from below at u = 0.7 s and covers the lower 56 %
-const PLATE_TOP = 1160, PLATE_H = 760, DY = 600;   // data band on the photo: DY … DY+500
+const PLATE_TOP = 1160, PLATE_H = 480, DY = 600;   // data band on the photo: DY … DY+500
 function plate(t, b) { const k = b.part ? sp(pr(t, b.a + .55, b.a + 1.1)) : 0; return {k, y: mix(1920, PLATE_TOP, k)}; }
 
 // ---------- per-step data, drawn on the focused part (screen space) ----------
@@ -120,9 +120,9 @@ const OVER = {
     const hl = (S.headline || '').split('|').map(l => l.trim().replace(/\*([^*]+)\*/g, '$1'));
     let h = '';
     if (t < 2.4) h += A(`left:40px;right:40px;top:250px;text-align:center;line-height:1.25;opacity:${(1 - pr(t, 2.15, 2.4)).toFixed(2)}`,
-      `<div style="font-size:92px">${hl[0]}</div><div style="margin-top:22px">${chip(hl[1] || '', 104, 'var(--acc)', '#0E1116')}</div>`);
+      `<div>${chip(hl[0], 86, 'rgba(14,17,22,.85)', '#F4F1EA')}</div><div style="margin-top:22px;display:inline-block;transform:scale(${mix(1.35, 1, sp(pr(t, .55, .9))).toFixed(3)})">${chip(hl[1] || '', 104, 'var(--acc)', '#0E1116')}</div>`);
     const tj = W(b, 'تازه‌کارها') - .08, kj = sp(pr(t, tj, tj + .35));
-    if (kj > 0) h += A(`left:0;right:0;top:1240px;text-align:center;transform:translateY(${((1 - kj) * 80).toFixed(0)}px)`, chip('تازه‌کارها زودتر حسش کردن', 62, '#F4F1EA', '#0E1116'));
+    
     const ka = pr(u, .3, .6);
     h += A(`left:0;right:0;top:1400px;text-align:center;opacity:${ka.toFixed(2)}`, chip(ltr('Anthropic') + '، ۲۴ آذر ۱۴۰۵', 42, 'rgba(14,17,22,.8)', '#F4F1EA'));
     return h;
@@ -133,23 +133,23 @@ const OVER = {
     const kc = sp(pr(t, W(b, 'ثابت') - .1, W(b, 'ثابت') + .3));
     return line(y0, 'فاصله‌ی بیکاری') + line(y0 + 170, 'فاصله‌ی حقوق') + A(`left:0;right:0;top:${y0 + 300}px;text-align:center;transform:scale(${mix(.6, 1, kc).toFixed(3)});opacity:${kc.toFixed(2)}`, chip('از بعدِ کرونا: ثابت', 56, 'var(--acc)', '#0E1116')); },
   prod(b, t, u) { const tn = W(b, 'شش') - .1, k = ex(pr(t, tn, tn + .9)), y0 = DY;
-    return A(`left:0;right:0;top:${y0}px;text-align:center;opacity:${pr(t, tn - .1, tn + .1).toFixed(2)}`, `<div style="display:inline-block;padding:10px 60px 30px;border-radius:30px;background:rgba(14,17,22,.82)"><div style="font-size:200px;line-height:1.05;color:var(--acc)">${ltr('+' + fa(Math.round(6 * k)))}</div><div style="font-size:52px">واحدِ درصد رشدِ بیشتر</div></div>`) +
-      A(`left:0;right:0;top:${y0 + 400}px;text-align:center;opacity:${pr(u, 2.2, 2.6).toFixed(2)}`, chip('به گفته‌ی Anthropic، شاید فقط AI نباشه', 36, 'rgba(14,17,22,.82)', '#F4F1EA', 'font-weight:600')); },
+    return A(`left:0;right:0;top:${y0}px;text-align:center;opacity:${pr(t, tn - .1, tn + .1).toFixed(2)}`, `<div style="display:inline-block;padding:10px 60px 30px;border-radius:30px;background:rgba(14,17,22,.82)"><div style="font-size:200px;line-height:1.05;color:var(--acc)">${ltr('+' + fa(Math.round(6 * k)))}</div><div style="font-size:50px">واحدِ درصد تندتر از بقیه</div><div style="font:600 38px V;margin-top:6px">صنایعِ درگیرِ AI</div></div>`) +
+      A(`left:0;right:0;top:${y0 + 440}px;text-align:center;opacity:${pr(u, 1.6, 2.0).toFixed(2)}`, chip('به گفته‌ی Anthropic، احتمالاً فقط کارِ AI نیست', 40, 'rgba(14,17,22,.88)', '#F4F1EA')); },
   junior(b, t, u) { const tj = W(b, 'افت') - .1, k = ex(pr(t, tj, tj + .7)), y0 = DY - 40;
     return `<svg class="a" style="left:390px;top:${y0}px" width="300" height="360" viewBox="0 0 300 360"><line x1="150" y1="20" x2="150" y2="${(20 + 250 * k).toFixed(0)}" stroke="#F2B544" stroke-width="22" stroke-linecap="round"/>${k > .9 ? '<polyline points="80,220 150,300 220,220" fill="none" stroke="#F2B544" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>' : ''}</svg>` +
-      A(`left:0;right:0;top:${y0 + 370}px;text-align:center;opacity:${k.toFixed(2)}`, chip('در آمریکا: اشتغالِ تازه‌کارها در شغل‌های درگیرِ AI', 42, '#F4F1EA', '#0E1116')); },
+      A(`left:0;right:0;top:${y0 + 370}px;text-align:center;opacity:${k.toFixed(2)}`, chip('آمریکا: اشتغالِ تازه‌کارها در شغل‌های درگیرِ AI', 44, '#F4F1EA', '#0E1116')); },
   enroll(b, t, u) { const tn = W(b, 'بیست') - .1, k = ex(pr(t, tn, tn + .8)), y0 = DY - 20;
-    const bar = (x, hh, lab, col) => A(`left:${x}px;top:${y0 + 380 - hh}px;width:170px;height:${hh.toFixed(0)}px;border-radius:14px 14px 4px 4px;background:${col}`) + A(`left:${x - 40}px;width:250px;top:${y0 + 400}px;text-align:center;font-size:40px`, lab);
-    return A(`left:180px;top:${y0 - 30}px;width:720px;height:${560}px;border-radius:30px;background:rgba(14,17,22,.82)`) + bar(620, 360, '۲۰۲۴', '#F4F1EA') + bar(290, mix(360, 288, k), '۲۰۲۶', 'var(--acc)') +
-      A(`left:0;right:0;top:${y0 - 10}px;text-align:center;font-size:96px;color:var(--acc);opacity:${k.toFixed(2)}`, 'نزدیکِ ' + ltr(fa(Math.round(20 * k)) + '٪−')) +
-      A(`left:0;right:0;top:${y0 + 460}px;text-align:center;font:600 36px V;opacity:${k.toFixed(2)}`, 'ثبت‌نامِ رشته‌های کامپیوتر، دانشگاه‌های آمریکا'); },
+    const bar = (x, hh, lab, col) => A(`left:${x}px;top:${y0 + 430 - hh}px;width:170px;height:${hh.toFixed(0)}px;border-radius:14px 14px 4px 4px;background:${col}`) + A(`left:${x - 40}px;width:250px;top:${y0 + 440}px;text-align:center;font-size:40px`, lab);
+    return A(`left:180px;top:${y0 - 50}px;width:720px;height:${600}px;border-radius:30px;background:rgba(14,17,22,.85)`) + bar(620, 300, '۲۰۲۴', '#F4F1EA') + bar(290, mix(300, 240, k), '۲۰۲۶', 'var(--acc)') +
+      A(`left:0;right:0;top:${y0 - 40}px;text-align:center;font-size:84px;color:var(--acc);opacity:${k.toFixed(2)}`, 'نزدیکِ ' + ltr(fa(Math.round(20 * k)) + '٪−')) +
+      A(`left:0;right:0;top:${y0 + 570}px;text-align:center;opacity:${k.toFixed(2)}`, chip('رشته‌های کامپیوتر در آمریکا، از ۲۰۲۴', 40, 'rgba(14,17,22,.88)', '#F4F1EA')); },
   tasks(b, t, u) { const tn = W(b, '44') - .1, k = ex(pr(t, tn, tn + .9)), y0 = DY - 40, R = 170, L = 2 * Math.PI * R, v = mix(36, 44, k);
     return `<svg class="a" style="left:330px;top:${y0}px" width="420" height="420" viewBox="0 0 420 420"><circle cx="210" cy="210" r="205" fill="rgba(14,17,22,.85)"/><circle cx="210" cy="210" r="${R}" fill="none" stroke="#2A3038" stroke-width="40"/><circle cx="210" cy="210" r="${R}" fill="none" stroke="#F2B544" stroke-width="40" stroke-dasharray="${(L * v / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 210 210)"/></svg>` +
       A(`left:0;right:0;top:${y0 + 150}px;text-align:center;font-size:110px;color:#F4F1EA`, fa(Math.round(v)) + '٪') +
-      A(`left:0;right:0;top:${y0 + 440}px;text-align:center;opacity:${pr(u, .8, 1.2).toFixed(2)}`, chip('آوریل ۳۶٪ ← الان ۴۴٪، نظرسنجیِ Anthropic', 36, 'rgba(14,17,22,.85)', '#F4F1EA', 'font-weight:600')); },
+      A(`left:0;right:0;top:${y0 + 440}px;text-align:center;opacity:${pr(u, .8, 1.2).toFixed(2)}`, chip('آوریل ۳۶٪ ← الان ۴۴٪، نظرسنجیِ Anthropic', 40, 'rgba(14,17,22,.85)', '#F4F1EA', 'font-weight:600')); },
   ask(b, t, u) { const tc = W(b, 'کامنت') - .1, k = sp(pr(t, tc, tc + .35));
-    return A(`left:0;right:0;top:${DY + 120}px;text-align:center;opacity:${pr(u, .3, .6).toFixed(2)}`, chip('مثلاً پیش‌نویسِ ایمیل، خلاصه‌ی اکسل', 50, '#F4F1EA', '#0E1116')) +
-      A(`left:0;right:0;top:${DY + 300}px;text-align:center;transform:scale(${mix(.7, 1, k).toFixed(3)});opacity:${k.toFixed(2)}`, chip('تو شغلِ تو چند درصد؟ کامنت کن', 58, 'var(--acc)', '#0E1116')); },
+    return A(`left:0;right:0;top:${DY + 120}px;text-align:center;opacity:${pr(u, .3, .6).toFixed(2)}`, chip('پیشنهادِ ما: کارهای تکراریت رو با AI امتحان کن', 42, '#F4F1EA', '#0E1116') + '<div style="height:20px"></div>' + chip('مثلاً پیش‌نویسِ ایمیل، خلاصه‌ی اکسل', 40, 'rgba(14,17,22,.88)', '#F4F1EA')) +
+      A(`left:0;right:0;top:${DY + 360}px;text-align:center;transform:scale(${mix(.7, 1, k).toFixed(3)});opacity:${k.toFixed(2)}`, chip('تو شغلِ تو چند درصد؟ کامنت کن', 58, 'var(--acc)', '#0E1116')); },
 };
 // the step → diagram part map (the hook asks over the first picture; the payoff pulls back to the whole floor)
 const PART_OF = {gap: 'gap', prod: 'prod', junior: 'junior', enroll: 'enroll', tasks: 'tasks'};
@@ -162,7 +162,8 @@ function words(b, t) {
   const lat = w => /[A-Za-z0-9]/.test(w);
   const totalLen = b.chunks[ci].map(q => b.words[q].w.length).reduce((x, y) => x + y + 1, 0), fs = totalLen > 24 ? 66 : totalLen > 18 ? 76 : totalLen > 13 ? 88 : 100;
   let h = `<div class="a" style="left:40px;right:40px;top:300px;text-align:center;direction:rtl;line-height:1.35">`;
-  for (const q of b.chunks[ci]) { const tw = b.wt(q), k = ex(pr(t, tw - .05, tw + .2)), wd = b.words[q], txt = wd.w.replace(/[.،؛]$/, '');
+  const tc0 = b.wt(b.chunks[ci][0]);
+  for (const q of b.chunks[ci]) { const k = ex(pr(t, tc0 - .06, tc0 + .16)), wd = b.words[q], txt = wd.w.replace(/[.،؛]$/, '');
     const st = `display:inline-block;margin:0 .14em;font-size:${fs}px;color:${wd.k ? '#0E1116' : '#F4F1EA'};clip-path:inset(-20% 0 ${((1 - k) * 100).toFixed(1)}% 0);transform:translateY(${((1 - k) * 50).toFixed(1)}px);`;
     h += `<span ${lat(txt) ? 'dir="ltr" ' : ''}style="${st}${wd.k ? 'padding:0 18px 8px;border-radius:18px;background:var(--acc)' : ''}">${txt}</span>`; }
   h += '</div>'; if (el._h !== h) { el._h = h; el.innerHTML = h; }
@@ -183,7 +184,7 @@ const SFX = {
   tasks: b => [[b.a + .6, 'tap', .25], [W(b, '44'), 'click', .3]],
   ask: b => [[W(b, 'کامنت'), 'notify', .3]],
 };
-const MOVES = {hook: 'push', gap: 'pull', prod: 'push', junior: 'pan', enroll: 'push', tasks: 'pull', ask: 'push'};
+const MOVES = {hook: 'hook', gap: 'pull', prod: 'push', junior: 'pan', enroll: 'push', tasks: 'pull', ask: 'push'};
 window.ready = (async () => {
   S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json(); END = TL.total;
   try { CR = await (await fetch(U('credits.json'))).json(); } catch (e) { ISSUES.push('credits.json missing'); }
@@ -224,7 +225,7 @@ function seek(t) {
     if (showDia) {
       const y = b.sc.type === 'ask' ? mix(1920, PLATE_TOP, sp(pr(t, b.a + .2, b.a + .8))) : pl.y;
       const d = diagram(b.sc.type === 'ask' ? 999 : t, 0, PLATE_H);
-      dg = A(`left:0;right:0;top:${y.toFixed(0)}px;height:${PLATE_H}px;background:rgba(14,17,22,.94)`, A('inset:0', d.html));
+      dg = A(`left:0;right:0;top:${y.toFixed(0)}px;height:${1920 - PLATE_TOP}px;background:rgba(14,17,22,.94)`, A(`left:0;right:0;top:0;height:${PLATE_H}px;overflow:hidden`, d.html));
     }
     ov = OVER[b.sc.type](b, t, t - b.a);
   }
