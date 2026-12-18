@@ -57,7 +57,8 @@ checked only at the final gate. From now on:
    picture. Every generated shot carries «تصویرِ ساخته‌شده با AI» (the engine adds it from `kind: ai`). No drawn
    characters, icons, UI mock-ups, dotted or grid backgrounds, no generated likeness of a real person, no readable
    text inside a generated frame. A wide real photo is used full height with a sweep, or as a vertical composite
-   (photo over its own blurred fill); never stretched. No shot holds longer than 4.2 s; no picture is used on two
+   (photo over its own blurred fill); never stretched. Boards are cut and photos composed with
+   `python3 news-reel/photo_prep.py cut|jpg|fit|cover` (no inline scripts). No shot holds longer than 4.2 s; no picture is used on two
    beats in a row.
 3. **On-screen text.** Word-synced captions sit in the upper third (the engine does this). Each beat has at most
    one chip, stamp, big number, heading or list; an overlay leaves with its shot; a number or name on screen must be

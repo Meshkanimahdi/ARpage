@@ -88,7 +88,7 @@ function words(b, t) {
   const el = $('words');
   if (!b || t > b.L.end + .3) { if (el._h) { el.innerHTML = ''; el._h = ''; } return; }
   let ci = 0; for (let q = 0; q < b.chunks.length; q++) if (t >= b.wt(b.chunks[q][0]) - .06) ci = q;
-  const lat = w => /[A-Za-z]/.test(w), top = b.i === 0 && t < HEAD ? 660 : 320;
+  const lat = w => /[A-Za-z]/.test(w), top = b.i === 0 && t < HEAD ? 1470 : 320;
   const totalLen = b.chunks[ci].map(q => b.words[q].w.length).reduce((x, y) => x + y + 1, 0), fs = totalLen > 20 ? 74 : totalLen > 15 ? 84 : totalLen > 11 ? 96 : 110;
   let h = `<div class="a" style="left:40px;right:40px;top:${top}px;text-align:center;direction:rtl;line-height:1.38">`;
   const grp = []; for (const q of b.chunks[ci]) { const g = grp[grp.length - 1]; if (g && lat(b.words[q].w) && lat(b.words[g[g.length - 1]].w)) g.push(q); else grp.push([q]); }
