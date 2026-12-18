@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro photo story engine</title>
+<!-- The standard reel engine (RUNBOOK §P, 2026-12-18): real photos and photoreal frames lead, everything else is data.
+     No story-specific code lives here, so a reel needs no new engine: write story.json and run the renderer.
+     story.json: headline "line one | *line two*", acc, handle, end_text, end_sub, credits.photo, ai_tag,
+       beats[{id, text, scene{type, shots[{img, kind: photo|ai, move, at, pos, credit}], over[{type, text, at, y, ...}]}}]
+     shot.move: push | pull | arc | panL | panR | sweep (walk across a wide photo). shot.at: a spoken word or seconds into the beat.
+     over.type: chip | stamp | big (text + sub) | list (items[{text, at}]) | head. over.at: a spoken word or seconds into the beat.
+     An overlay leaves with the shot it started on (a list stays to the end of the beat); over.to or over.hold changes that.
+     Every generated frame carries the AI tag; every real photo carries its credit. Pure seek(t); hard wipes, no crossfades. -->
+<style>
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-600-normal.woff2); }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --acc: #FFC93C; --ink: #111; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #111; }
+  #root { position: absolute; inset: 0; overflow: hidden; font-family: V; font-weight: 900; }
+  .a { position: absolute; }
+  #shot, #over, #words { position: absolute; inset: 0; }
+  #words { z-index: 8; } #over { z-index: 6; }
+</style>
+</head>
+<body>
+<div id="root"><div id="shot"></div><div id="over"></div><div id="words"></div></div>
+<script>
+const Q = new URLSearchParams(location.search), DIR = Q.get('dir') || '/work/story/';
+const U = s => s.startsWith('/') ? s : DIR + s, $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, pr = (t, a, b) => cl((t - a) / (b - a));
+const qo = k => 1 - Math.pow(1 - cl(k), 5), io = k => { k = cl(k); return k < .5 ? 16 * k ** 5 : 1 - Math.pow(-2 * k + 2, 5) / 2; };
+const ISSUES = [], DIM = {};
+let S, TL, B = [], END = 40, HEAD = 2.3;
+const MOVES = ['push', 'arc', 'pull', 'panL', 'push', 'panR'];
+const A = (css, inner = '') => `<div class="a" style="${css}">${inner}</div>`;
+const chip = (s, size, bg, fg, extra = '') => `<span style="display:inline-block;padding:${size * .16}px ${size * .5}px ${size * .3}px;border-radius:${size * .45}px;background:${bg};color:${fg};font-size:${size}px;white-space:nowrap;${extra}">${s}</span>`;
+const ltr = s => `<span dir="ltr" style="display:inline-block">${s}</span>`;
+const mark = s => String(s).replace(/([A-Za-z][A-Za-z0-9 .'&-]*[A-Za-z0-9.]|[A-Za-z])/g, m => ltr(m)).replace(/\*([^*]+)\*/g, '<span style="color:var(--acc)">$1</span>');
+const W = (b, s) => { const i = b.words.findIndex(w => w.w.includes(s)); if (i < 0) ISSUES.push(`${b.bt.id}: word «${s}» not in the beat`); return b.wt(i < 0 ? 0 : i); };
+const at = (b, v, lead = .1) => typeof v === 'number' ? b.a + v : v ? W(b, v) - lead : b.a + .2;
+
+function shotHTML(s, u, dur) {
+  const k = cl(u / Math.max(dur, .5)), e = io(k), d = DIM[s.img] || [1080, 1920], pos = s.pos || [50, 42];
+  let sc = 1.06, x = 0, r = 0, ox = pos[0];
+  if (s.mv === 'push') sc = mix(1.02, 1.2, e);
+  else if (s.mv === 'pull') sc = mix(1.2, 1.05, e);
+  else if (s.mv === 'arc') { sc = mix(1.08, 1.15, e); r = mix(-1.3, 1.1, e); x = mix(-28, 28, e); }
+  else if (s.mv === 'panL') { sc = 1.14; x = mix(50, -50, e); }
+  else if (s.mv === 'panR') { sc = 1.14; x = mix(-50, 50, e); }
+  else if (s.mv === 'sweep') { sc = 1.04; ox = mix(s.from ?? 8, s.to ?? 92, e); }
+  const tag = s.kind === 'ai' ? (S.ai_tag || 'تصویرِ ساخته‌شده با AI') : (s.credit || (S.credits || {}).photo || '');
+  return `<img src="${U(s.img)}" style="position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;object-position:${ox.toFixed(2)}% ${pos[1]}%;transform:translate(${x.toFixed(1)}px,0) scale(${sc.toFixed(4)}) rotate(${r.toFixed(2)}deg);transform-origin:${pos[0]}% ${pos[1]}%">` +
+    A('left:0;right:0;top:0;height:1000px;background:linear-gradient(rgba(8,10,14,.86),rgba(8,10,14,.62) 45%,rgba(8,10,14,0))') +
+    A('left:0;right:0;bottom:0;height:900px;background:linear-gradient(rgba(8,10,14,0),rgba(8,10,14,.8))') +
+    (tag ? A('left:40px;bottom:64px', chip(mark(tag), 28, 'rgba(0,0,0,.5)', '#fff', 'font-weight:600')) : '');
+}
+const OV = {
+  chip(o, b, t) { const t0 = at(b, o.at), k = qo(pr(t, t0, t0 + .28)); if (k <= 0) return '';
+    return A(`left:0;right:0;top:${o.y || 1300}px;text-align:center;transform:scale(${mix(1.35, 1, k).toFixed(3)});opacity:${cl(k * 3).toFixed(2)}`, chip(mark(o.text).replace(/color:var\(--acc\)/g, 'color:inherit'), o.size || 58, o.light ? '#fff' : 'var(--acc)', 'var(--ink)')); },
+  stamp(o, b, t) { const t0 = at(b, o.at), k = qo(pr(t, t0, t0 + .22)); if (k <= 0) return '';
+    return A(`left:0;right:0;top:${o.y || 1260}px;text-align:center;transform:scale(${mix(1.9, 1, k).toFixed(3)}) rotate(${o.rot ?? -4}deg);opacity:${cl(k * 3).toFixed(2)}`, chip(mark(o.text).replace(/color:var\(--acc\)/g, 'color:inherit'), o.size || 66, '#fff', '#C8102E', 'box-shadow:inset 0 0 0 9px #C8102E')); },
+  big(o, b, t) { const t0 = at(b, o.at), k = qo(pr(t, t0, t0 + .5)); if (k <= 0) return '';
+    return A(`left:0;right:0;top:${o.y || 1150}px;text-align:center;color:#fff;opacity:${cl(k * 3).toFixed(2)};transform:translateY(${((1 - k) * 50).toFixed(0)}px)`,
+      `<div style="font-size:${o.size || 230}px;line-height:1.05;letter-spacing:-4px;color:var(--acc);text-shadow:0 6px 40px rgba(0,0,0,.5)">${mark(o.text)}</div>` + (o.sub ? `<div style="font-size:60px;margin-top:6px;text-shadow:0 0 22px rgba(0,0,0,.7),0 4px 30px rgba(0,0,0,.6)">${mark(o.sub)}</div>` : '')); },
+  list(o, b, t) { let h = ''; (o.items || []).forEach((it, i) => { const t0 = at(b, it.at), k = qo(pr(t, t0, t0 + .3)); if (k <= 0) return;
+      h += A(`left:0;right:0;top:${(o.y || 1120) + i * (o.gap || 150)}px;text-align:center;transform:translateX(${((1 - k) * (i % 2 ? 260 : -260)).toFixed(0)}px);opacity:${cl(k * 3).toFixed(2)}`, chip(mark(it.text).replace(/color:var\(--acc\)/g, 'color:inherit'), o.size || 58, i === (o.hot ?? -1) ? 'var(--acc)' : '#fff', 'var(--ink)')); });
+    return h; },
+  head(o, b, t) { const t0 = at(b, o.at), k = qo(pr(t, t0, t0 + .3)); if (k <= 0) return '';
+    return A(`left:40px;right:40px;top:${o.y || 1240}px;text-align:center;color:#fff;font-size:${o.size || 84}px;line-height:1.25;opacity:${cl(k * 3).toFixed(2)};text-shadow:0 0 22px rgba(0,0,0,.7),0 4px 30px rgba(0,0,0,.6)`, mark(o.text)); },
+};
+const SFXOF = {chip: ['tap', .3], stamp: ['hit', .4], big: ['counter_tick', .3], head: ['tap', .28]};
+function overlay(b, t) {
+  let h = '';
+  if (b.i === 0 && t < HEAD && S.headline) { const hl = S.headline.split('|').map(l => l.trim());
+    h += A(`left:30px;right:30px;top:300px;text-align:center;color:#fff;line-height:1.22;opacity:${(1 - pr(t, HEAD - .25, HEAD)).toFixed(2)}`,
+      hl.map((l, i) => /\*/.test(l) ? `<div style="font-size:${i ? 104 : 84}px;margin-top:10px"><span style="padding:0 22px 10px;border-radius:24px;background:var(--acc);color:var(--ink)">${l.replace(/\*/g, '')}</span></div>` : `<div style="font-size:${i ? 96 : 80}px;text-shadow:0 0 22px rgba(0,0,0,.7),0 4px 30px rgba(0,0,0,.6)">${l}</div>`).join('')); }
+  for (const o of (b.sc.over || [])) {
+    const t0 = at(b, o.type === 'list' ? ((o.items || [])[0] || {}).at : o.at), sh = b.shots.find(q => t0 + .15 >= q.a && t0 + .15 < q.b) || b.shots[b.shots.length - 1];
+    const end = o.to !== undefined ? at(b, o.to, 0) : (o.hold || o.type === 'list') ? b.b : sh.b;
+    if (t < end) h += (OV[o.type] || (() => ''))(o, b, t);
+  }
+  return h;
+}
+// spoken words, 1 to 3 per line in the upper third, each landing on its own time; the key word sits on the accent pill
+function words(b, t) {
+  const el = $('words');
+  if (!b || t > b.L.end + .3) { if (el._h) { el.innerHTML = ''; el._h = ''; } return; }
+  let ci = 0; for (let q = 0; q < b.chunks.length; q++) if (t >= b.wt(b.chunks[q][0]) - .06) ci = q;
+  const lat = w => /[A-Za-z]/.test(w), top = b.i === 0 && t < HEAD ? 660 : 320;
+  const totalLen = b.chunks[ci].map(q => b.words[q].w.length).reduce((x, y) => x + y + 1, 0), fs = totalLen > 20 ? 74 : totalLen > 15 ? 84 : totalLen > 11 ? 96 : 110;
+  let h = `<div class="a" style="left:40px;right:40px;top:${top}px;text-align:center;direction:rtl;line-height:1.38">`;
+  const grp = []; for (const q of b.chunks[ci]) { const g = grp[grp.length - 1]; if (g && lat(b.words[q].w) && lat(b.words[g[g.length - 1]].w)) g.push(q); else grp.push([q]); }
+  for (const g of grp) { const tw = b.wt(g[0]), k = qo(pr(t, tw - .05, tw + .22)), key = g.some(q => b.words[q].k), txt = g.map(q => b.words[q].w.replace(/[.،؛:]$/, '')).join(' ');
+    const st = `display:inline-block;margin:0 .14em;font-size:${fs}px;letter-spacing:-1px;clip-path:inset(-20% 0 ${((1 - k) * 100).toFixed(1)}% 0);transform:translateY(${((1 - k) * 60).toFixed(1)}px);`;
+    h += key ? `<span ${lat(txt) ? 'dir="ltr" ' : ''}style="${st}color:var(--ink);padding:0 22px 10px;border-radius:26px;background:var(--acc)">${txt}</span>` : `<span ${lat(txt) ? 'dir="ltr" ' : ''}style="${st}color:#fff;text-shadow:0 0 22px rgba(0,0,0,.7),0 4px 30px rgba(0,0,0,.6)">${txt}</span>`; }
+  h += '</div>'; if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
+function endCard(u) {
+  const s = Object.assign({}, S.end_shot || B[0].shots[0], {mv: 'pull'});
+  return shotHTML(s, u, 3) + A('inset:0;background:rgba(8,10,14,.62)') +
+    A(`left:40px;right:40px;top:560px;text-align:center;color:#fff;font-size:88px;line-height:1.3;opacity:${qo(pr(u, .05, .4)).toFixed(2)}`, mark(S.end_text || '')) +
+    A(`left:0;right:0;top:900px;text-align:center;color:#fff;font-size:84px;letter-spacing:3px;opacity:${qo(pr(u, .25, .6)).toFixed(2)};transform:scale(${mix(.9, 1, qo(pr(u, .25, .6))).toFixed(3)})`, ltr(S.handle || 'MESHKANI.PRO')) +
+    A(`left:0;right:0;top:1030px;text-align:center;color:#ddd;font-size:50px;font-weight:600;opacity:${qo(pr(u, .45, .85)).toFixed(2)}`, S.end_sub || '') +
+    A(`left:0;right:0;top:1160px;text-align:center;opacity:${qo(pr(u, .7, 1)).toFixed(2)}`, chip('فالو کن', 60, 'var(--acc)', 'var(--ink)'));
+}
+window.ready = (async () => {
+  S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json(); END = TL.total;
+  if (S.acc) document.documentElement.style.setProperty('--acc', S.acc);
+  if (S.ink) document.documentElement.style.setProperty('--ink', S.ink);
+  const shown = t => t.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').trim().split(/\s+/);
+  for (const bt of S.beats) {
+    const L = TL.lines[bt.id]; if (!L) { ISSUES.push('no timing for ' + bt.id); continue; }
+    const sc = bt.scene || {}; if (!(sc.shots || []).length) { ISSUES.push('no shots for ' + bt.id); continue; }
+    let on = false; const words = shown(bt.text).map(w => { const st = w.startsWith('*') || w.startsWith('«*'); if (st) on = true; const k = on || /\*/.test(w); if (/\*[.…،؛:!؟?»]*$/.test(w)) on = false; return {w: w.replace(/\*/g, ''), k}; });
+    const wt = j => { const i = Math.round(cl(j / Math.max(1, words.length - 1)) * (L.words.length - 1)); return (L.words[i] || [L.start])[0]; };
+    const chunks = []; let cur = [];
+    words.forEach((w, i) => { cur.push(i); const nx = words[i + 1], hold = cur.length === 3 && nx && /[،؛.:؟!]$/.test(nx.w); if ((cur.length >= 3 && !hold) || /[،؛.:؟!]$/.test(w.w)) { chunks.push(cur); cur = []; } }); if (cur.length) chunks.push(cur);
+    for (let q = chunks.length - 1; q > 0; q--) if (chunks[q].length === 1 && chunks[q - 1].length < 4) { chunks[q - 1].push(...chunks[q]); chunks.splice(q, 1); }
+    B.push({bt, sc, L, words, wt, chunks});
+  }
+  let mi = 0;
+  B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start;
+    const n = b.sc.shots.length, d = (b.b - b.a) / n;
+    b.shots = b.sc.shots.map((s, j) => Object.assign({}, s, {a: j === 0 ? b.a : s.at !== undefined ? at(b, s.at, .12) : b.a + j * d, mv: s.move || MOVES[mi++ % MOVES.length]}));
+    b.shots.forEach((s, j) => { s.b = j + 1 < n ? b.shots[j + 1].a : b.b; if (s.b - s.a < .5) ISSUES.push(`${bt_id(b)} shot ${j} is shorter than 0.5 s`); if (s.b - s.a > 4.2) ISSUES.push(`${bt_id(b)} shot ${j} holds ${(s.b - s.a).toFixed(1)} s (over 4.2 s)`); }); });
+  function bt_id(b) { return b.bt.id; }
+  const imgs = [...new Set(B.flatMap(b => b.shots.map(s => s.img)).concat(S.end_shot ? [S.end_shot.img] : []))];
+  await Promise.all(imgs.map(f => new Promise(r => { const im = new Image(); im.onload = () => { DIM[f] = [im.naturalWidth, im.naturalHeight]; im.decode().then(r, r); }; im.onerror = () => { ISSUES.push('missing ' + f); r(); }; im.src = U(f); })));
+  await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'عروسک AI')));
+  window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
+  const sc = [];
+  for (const b of B) { const cues = [];
+    if (b.i === 0) cues.push([.1, 'riser', .2]);
+    for (const o of (b.sc.over || [])) { if (o.type === 'list') (o.items || []).forEach(it => cues.push([at(b, it.at), 'click', .3])); else if (SFXOF[o.type]) cues.push([at(b, o.at), ...(o.sfx ? [o.sfx, .35] : SFXOF[o.type])]); }
+    b.shots.forEach((s, j) => sc.push({t0: +s.a.toFixed(2), t1: +s.b.toFixed(2), type: b.sc.type || 'beat', bg: b.bt.id + '.' + j, sfx: cues.filter(c => c[0] >= s.a - .05 && c[0] < s.b).map(c => [+Math.max(0, c[0]).toFixed(2), c[1], c[2]])})); }
+  sc.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .1, 'tap', .3]]});
+  window.SCENES = sc;
+  seek(0);
+})();
+function seek(t) {
+  if (!B.length) return;
+  let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
+  const endOn = t >= TL.end_start, b = B[bi];
+  let sh, ov = '';
+  if (endOn) sh = endCard(t - TL.end_start);
+  else { let s = b.shots[0]; for (const q of b.shots) if (t >= q.a) s = q;
+    sh = shotHTML(s, t - s.a, s.b - s.a);
+    const all = B.flatMap(x => x.shots), si = all.indexOf(s);
+    if (si > 0 && t - s.a < .18) { const p = all[si - 1]; sh = `<div class="a" style="inset:0">${shotHTML(p, p.b - p.a, p.b - p.a)}</div><div class="a" style="inset:0;clip-path:inset(0 0 0 ${((1 - qo((t - s.a) / .18)) * 100).toFixed(1)}%)">${sh}</div>`; }
+    ov = overlay(b, t); }
+  if ($('shot')._h !== sh) { $('shot')._h = sh; $('shot').innerHTML = sh; }
+  if ($('over')._h !== ov) { $('over')._h = ov; $('over').innerHTML = ov; }
+  words(endOn ? null : b, t);
+}
+window.seek = seek;
+</script>
+</body>
+</html>

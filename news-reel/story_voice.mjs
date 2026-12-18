@@ -18,6 +18,10 @@ const key = process.env.Elevenlabs_API_KEY || process.env.ELEVENLABS_API_KEY;
 if (!key) { console.error('no ElevenLabs key in env'); process.exit(2); }
 const S = JSON.parse(fs.readFileSync(path.join(dir, 'story.json'), 'utf8'));
 const MODEL = 'eleven_v4';
+// facts before voice (RUNBOOK §P): no speech is generated for a text the facts critic has not passed
+{ const sha = crypto.createHash('sha256').update(S.beats.map(b => `${b.id}|${b.text || ''}`).join('\n')).digest('hex').slice(0, 16), gf = path.join(dir, 'facts_gate.json');
+  const g = fs.existsSync(gf) ? JSON.parse(fs.readFileSync(gf, 'utf8')) : {};
+  if (!g.pass || g.text_sha !== sha) { console.error(`facts gate has not passed for this narration (${sha}): dispatch the facts critic, then run python3 news-reel/facts_gate.py --dir ${args.dir} check`); process.exit(6); } }
 const vdir = path.join(dir, 'voice'); fs.mkdirSync(path.join(vdir, 'trim'), {recursive: true});
 const sh = (c, a) => execFileSync(c, a, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
 const sq = t => t.replace(/\s+/g, ' ').trim();

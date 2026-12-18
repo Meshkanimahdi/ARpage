@@ -56,7 +56,8 @@ def main():
     ap.add_argument("--quality", default=IMG["quality"])
     # image budget (user rule 2026-11-01, repeated): every image a post/story/reel needs comes from ONE sheet, at most
     # TWO, then cropped. The ledger counts calls per package; a third call is refused unless --override-reason.
-    ap.add_argument("--ledger", default=os.environ.get("IMG_LEDGER", "work/image_ledger.jsonl"))
+    ap.add_argument("--ledger", default=os.environ.get("IMG_LEDGER", ""),
+                    help="image-call counter of ONE package; default work/ledgers/image_<content>.jsonl, else next to --out")
     ap.add_argument("--max-calls", type=int, default=2)
     ap.add_argument("--override-reason", default="")
     ap.add_argument("--cost-ledger", default=os.environ.get("COST_LEDGER", "work/cost_ledger.jsonl"))
@@ -70,7 +71,10 @@ def main():
         print("OPENROUTER_API_KEY is not set in this environment.", file=sys.stderr)
         return 5
 
-    ledger = Path(args.ledger)
+    ledger = Path(args.ledger) if args.ledger else (Path("work/ledgers") / f"image_{args.content}.jsonl" if args.content
+                                                    else Path(args.out).parent / "image_ledger.jsonl")
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    args.ledger = str(ledger)
     used_calls = len(ledger.read_text().splitlines()) if ledger.exists() else 0
     if used_calls >= args.max_calls and not args.override_reason:
         print(f"image budget: {used_calls} generation calls already in {ledger} (max {args.max_calls}). Put every "

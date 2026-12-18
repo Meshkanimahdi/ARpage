@@ -119,7 +119,16 @@ def main():
     pid, eng, cat = story.get('motion_prompt', ''), story.get('engine', ''), story.get('motion_category', '')
     pid_num = pid.split('-')[0] if pid else ''
     info['motion'] = {'prompt': pid, 'engine': eng, 'category': cat}
-    if not pid or not eng:
+    std = Path(eng).name == 'photo_story.html' and (story.get('visual_mode') or '').lower() in ('image', 'mix')
+    if std:
+        # RUNBOOK §P (2026-12-18): image films share one engine; the difference between two reels is carried by their own
+        # frames (image_boards, checked below), the accent colour and the story shape, not by a new engine file per reel
+        acc_ = (story.get('acc') or '').lower()
+        if not acc_: fails.append('story.json acc missing: the accent colour of this film')
+        elif hist and acc_ == (hist[-1].get('acc') or hist[-1].get('cover_accent') or '').lower(): fails.append(f'accent {acc_} repeats the previous reel: change it')
+        if not cat: fails.append('story.json must name motion_category: the story shape (REPORT, TEST, EXPLAIN, MYTH, HOWTO, PROFILE)')
+        elif hist and hist[-1].get('category') == cat: fails.append(f'story shape {cat} repeats the previous reel')
+    elif not pid or not eng:
         fails.append('story.json must name motion_prompt (catalog id) and engine (news-reel/pm/<file>.html or glass.html)')
     else:
         base = Path(eng).name
@@ -266,7 +275,7 @@ def main():
     out = {'pass': not fails, 'fails': fails, 'hard_fails': hard_fails, 'score_fails': score_fails,
            'low_score_publish_allowed': not hard_fails, 'info': info,
            'history_entry': {'reel': story.get('content_id', ''), 'date': story.get('date', ''), 'prompt': pid, 'engine': eng,
-                             'category': cat, 'field': story.get('field', ''), 'voice': story.get('voice', ''), 'voice_gender': vg, 'engine_new': bool(story.get('engine_new')), 'photo_led': (info.get('photo_probe') or {}).get('photo_led_share'), 'visual_mode': vm, 'boards': boards_sha, 'entities': (story.get('story') or story).get('entities') or [], 'event': (story.get('story') or story).get('event', ''), 'claim': (story.get('story') or story).get('claim', ''), 'mix': (story.get('mix') or (story.get('story') or {}).get('mix', '')), 'ai_anchor': (story.get('ai_anchor') or {}).get('url', ''), 'series': (story.get('series') or {}).get('name', ''), 'series_part': (story.get('series') or {}).get('part'), 'sfx': sorted(sx_now), 'life': story.get('life'), 'theme': story.get('theme', ''), 'heat': story.get('heat', ''), 'cover_pos': (json.loads(rep_p.read_text()).get('pos') if rep_p.exists() else ''),
+                             'category': cat, 'acc': (story.get('acc') or '').lower(), 'field': story.get('field', ''), 'voice': story.get('voice', ''), 'voice_gender': vg, 'engine_new': bool(story.get('engine_new')), 'photo_led': (info.get('photo_probe') or {}).get('photo_led_share'), 'visual_mode': vm, 'boards': boards_sha, 'entities': (story.get('story') or story).get('entities') or [], 'event': (story.get('story') or story).get('event', ''), 'claim': (story.get('story') or story).get('claim', ''), 'mix': (story.get('mix') or (story.get('story') or {}).get('mix', '')), 'ai_anchor': (story.get('ai_anchor') or {}).get('url', ''), 'series': (story.get('series') or {}).get('name', ''), 'series_part': (story.get('series') or {}).get('part'), 'sfx': sorted(sx_now), 'life': story.get('life'), 'theme': story.get('theme', ''), 'heat': story.get('heat', ''), 'cover_pos': (json.loads(rep_p.read_text()).get('pos') if rep_p.exists() else ''),
                              **({f'cover_{k}': json.loads(rep_p.read_text()).get(k, '') for k in ('kicker', 'sub', 'twist', 'style', 'accent')} if rep_p.exists() else {})}}
     (d / 'gate.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(json.dumps(out, ensure_ascii=False))

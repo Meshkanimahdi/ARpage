@@ -18,7 +18,7 @@ Daily schedule (Tehran, user rule **2026-11-10**, replaces the 2026-10-24 table)
 | **22:10, every 3 days** | PIVOT_REVIEW (§6b): deep page analysis; no virality → find why and pivot | — |
 
 **Operational revision V3 · 2026-12-16 · proposed for rollout.** Apply §0 controls, account checks, locks,
-approval boundaries and budgets throughout. For creative and analytic conflicts use §V3, then §V2, §0000, §000,
+approval boundaries and budgets throughout. For creative and analytic conflicts use §P, then §V3, §V2, §0000, §000,
 then earlier instructions. The opening schedule controls. Replace stored prompts using TRIGGER_PROMPTS_V3.md
 after staging validation. Until the installed version is checked, mark scheduler adoption unverified.
 
@@ -40,6 +40,44 @@ If a tool call is denied by the session's permission check, do not ask Mahdi: re
 `python3 meshkani-pro/scripts/<script>.py …` or `node news-reel/<script>.mjs …` from the repo root (no `cd … &&`,
 no `VAR=… ` prefix, no pipes or chains), since only that form matches `.claude/settings.json`; if it is denied again,
 log `permission_denied` with the command name and continue without that step.
+
+**§P. Production policy for reels (Mahdi 2026-12-18, blocking; read after the No-ask rule and before §V3; where an
+older section tells a run to build an engine, follow §P).** Mahdi: «اصلاحیات لازم رو روی همین سیستم … انجام بده تا راه
+بیافته با بهترین کیفیت چه برای کاور، سیاست‌گذاری و سبک تولید تصاویر برای ریلز». The 18 Dec fault review found that
+reels failed because each one built a new engine by hand, facts were checked after the voice, and narrator rules were
+checked only at the final gate. From now on:
+1. **One engine.** Every reel is an image film on `news-reel/photo_story.html`, driven only by `story.json`
+   (`engine: news-reel/photo_story.html`, `motion_prompt: photo-story`, `visual_mode: image` or `mix`). No engine file
+   is written or edited inside a production window. A missing feature is logged as `engine_request` in Automation Log
+   and the reel is made with what the engine has. `motion_category` names the story shape (REPORT, TEST, EXPLAIN, MYTH,
+   HOWTO, PROFILE) and may not repeat the previous reel; `acc` (the accent colour) may not repeat the previous reel.
+2. **Pictures.** Real photos of the real subject come first (press, product or report photos, each with its credit
+   on screen and its source in `cover.json` / `story.json`). The other shots are photoreal Seedream 5.5 frames made for
+   this reel only: one `board4` (four 9:16 panels), a second `board4` only when a beat would otherwise repeat a
+   picture. Every generated shot carries «تصویرِ ساخته‌شده با AI» (the engine adds it from `kind: ai`). No drawn
+   characters, icons, UI mock-ups, dotted or grid backgrounds, no generated likeness of a real person, no readable
+   text inside a generated frame. A wide real photo is used full height with a sweep, or as a vertical composite
+   (photo over its own blurred fill); never stretched. No shot holds longer than 4.2 s; no picture is used on two
+   beats in a row.
+3. **On-screen text.** Word-synced captions sit in the upper third (the engine does this). Each beat has at most
+   one chip, stamp, big number, heading or list; an overlay leaves with its shot; a number or name on screen must be
+   in `allowed_claims`.
+4. **Cover.** The house cover only (`cover_candidates.py` → two blind reviewers → `cover_pick.py`): a real photo of
+   the subject, recomposed to 9:16 so the face or object sits in the upper half and nothing important is under the
+   text; four wordings × two photos; line 1 says what happened in words the sources support, line 2 is the viewer's
+   stake. A wording that names a company for something it did not do, or turns «some» into «all», is rejected.
+5. **Order of work (each step blocks the next):** topic scan and `concept.json` → `concept_gate.py lint` (now also
+   checks the narrator voice and gender rotation) → write `story.json` with `sources`, `allowed_claims` and the source
+   text saved in the package (`sources.txt`) → **facts critic** (independent, compares every sentence, overlay and
+   cover wording with `sources.txt`, writes `critic_facts.json` with `text_sha`) → `python3 news-reel/facts_gate.py
+   --dir <pkg> check` → only then `story_voice.mjs` (it refuses a text the facts gate has not passed, exit 6) →
+   images → `reel_render.mjs --page=photo_story.html --mode=check` (no ISSUES) → preflight and hook review → video →
+   assemble → `reel_gate.py`. A change to the narration after the facts gate means a new facts review of the new
+   text; nothing else is re-run because of it.
+6. **Time budget (publish time minus):** concept and facts passed by −105 min, voice and pictures by −85 min, first
+   full render started by −60 min, READY by −15 min. A run that is behind at a checkpoint drops optional work (second
+   board, extra overlay, third headline round) instead of the checks. A reel that is not READY at −5 min is marked
+   `FAILED` with the step it stopped at; the slot is not filled late.
 
 **Topic rules (Mahdi 2026-11-10, blocking):** «ریلز صدای جعلی قبلا منتشر شده، پس تکراریه… تو تاپیک‌ها مورد دیگر انتخاب کن».
 Run the live scan first (§000). Record the winner in Topic Bank, or use a verified eligible bank entry

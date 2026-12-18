@@ -181,7 +181,14 @@ def lint(d, kind, hist_path):
             if (ip.get('model') or 'bytedance-seed/seedream-5-5') != 'bytedance-seed/seedream-5-5' and not ip.get('model_reason'):
                 f.append('image_plan.model is not Seedream 5.5: give image_plan.model_reason (RUNBOOK §00.25)')
         pid = (m.get('prompt') or '').split('-')[0]
-        if not pid: f.append('motion.prompt missing')
+        # RUNBOOK §P (2026-12-18): an image film runs on the shared engine photo_story.html; no engine is built per reel
+        std = vm in ('image', 'mix') and (m.get('prompt') or '') == 'photo-story'
+        if std:
+            if not m.get('category'): f.append('motion.category missing: the story shape (REPORT, TEST, EXPLAIN, MYTH, HOWTO, PROFILE)')
+            elif hist and m.get('category') == hist[-1].get('category'): f.append(f"story shape {m.get('category')} repeats the previous reel")
+            if not c.get('acc'): f.append('acc missing: the accent colour of this film')
+            elif hist and str(c.get('acc')).lower() == str(hist[-1].get('acc') or hist[-1].get('cover_accent') or '').lower(): f.append(f"accent {c.get('acc')} repeats the previous reel")
+        elif not pid: f.append('motion.prompt missing')
         else:
             fam = json.loads((HERE / 'pm' / 'families.json').read_text())['family']
             mine = fam.get(pid, pid)
@@ -224,6 +231,10 @@ def lint(d, kind, hist_path):
         for nm, cc in cast.items():
             miss = [k for k in ('gender', 'age', 'role') if not cc.get(k)]
             if miss: f.append(f'cast «{nm}» missing {miss}')
+        # the narrator rules of the final gate, asked here before any voice is paid for (2026-12-18)
+        nar = cast.get('narrator') or {}
+        if nar.get('voice') and nar['voice'] in [x.get('voice') for x in hist[-12:]]: f.append(f"narrator voice {nar['voice']} was used in the last 12 reels: pick another from audio_library.json")
+        if nar.get('gender') and hist and hist[-1].get('voice_gender') == nar['gender']: f.append(f"narrator is {nar['gender']} like the previous reel ({hist[-1].get('reel')}): alternate the narrator gender (RUNBOOK §00.22)")
         # series decision cliffhanger (RUNBOOK §00.11a, 2026-11-03): every part but the last ends on a two-option vote
         se = c.get('series')
         if se:

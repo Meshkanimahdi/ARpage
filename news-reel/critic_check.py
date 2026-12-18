@@ -16,6 +16,7 @@ PHASES = {
     'reel': {'required': ('cover_stop_power', 'headline_clarity', 'hook', 'visual_match', 'style_distinct', 'motion_richness'), 'min': {}},
     'hook': {'required': ('hook_score',), 'min': {'hook_score': 7}},
     'cover': {'required': (), 'min': {}},
+    'facts': {'required': ('accuracy',), 'min': {'accuracy': 9}},
 }
 DISPATCH = 'critic_dispatch.json'
 MANUAL = 'independent_verification.json'
