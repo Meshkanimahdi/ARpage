@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro — one-diagram explainer over real photos (prompt 005)</title>
+<!-- Skill motion-graphy-2026, prompt 005 "AI data centre 3D film" (3D), built as its own engine (REEL-104, 2026-12-18).
+     Structure kept from the prompt: the whole explanation is ONE diagram in one continuous space, an isometric cutaway the camera
+     travels through; it zooms into a part to explain it and pulls back as that part locks into place, so the viewer always knows
+     where they are. Every idea gets a picture before it gets words (RUNBOOK §0000: the picture is a real, credited photo of the
+     concrete example, full bleed, before the diagram rises over it). Labels sit on the thing they name, never in a legend; one thing
+     moves at a time; arrows move the way things move; no more than seven words on screen at once. Hook: the viewer's question over
+     the first picture. Middle: one step per fact. Payoff: a final pull back to the complete diagram and a one-line takeaway.
+     Banned by the prompt and not used: walls of text, bullet lists, generic gradients, stock-looking icons, glows, crossfades.
+     Page standards: 1080x1920, Persian narration (eleven_v4) with word captions, music bed, SFX via SCENES[].sfx; pure seek(t).
+     Data: story.json beats[{id, text, scene{type, img}}], credits.json {file: {credit}}; raw/<img>. Palette: ink, paper, one accent. -->
+<style>
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-600-normal.woff2); }
+  @font-face { font-family: V; font-weight: 600; src: url(/logo-motion/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --ink: #0E1116; --paper: #F4F1EA; --acc: #F2B544; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  #root { position: absolute; inset: 0; overflow: hidden; font-family: V; font-weight: 900; color: var(--paper); }
+  .a { position: absolute; }
+  #shot, #dia, #over, #words { position: absolute; inset: 0; }
+  #dia { z-index: 4; } #over { z-index: 6; } #words { z-index: 8; }
+</style>
+</head>
+<body>
+<div id="root"><div id="shot"></div><div id="dia"></div><div id="over"></div><div id="words"></div></div>
+<script>
+const Q = new URLSearchParams(location.search), DIR = Q.get('dir') || '/work/story/';
+const U = s => s.startsWith('/') ? s : DIR + s, $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, pr = (t, a, b) => cl((t - a) / (b - a));
+const ex = k => 1 - Math.pow(2, -10 * cl(k)), io = k => { k = cl(k); return k < .5 ? 16 * k ** 5 : 1 - Math.pow(-2 * k + 2, 5) / 2; };
+// critically damped spring (no overshoot: the prompt bans bouncy easing)
+const sp = k => { k = cl(k); return 1 - (1 + 8 * k) * Math.exp(-8 * k); };
+const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace(/\./g, '٫');
+const ISSUES = [];
+let S, TL, CR = {}, B = [], END = 40;
+const A = (css, inner = '') => `<div class="a" style="${css}">${inner}</div>`;
+const chip = (s, size, bg, fg, extra = '') => `<span style="display:inline-block;padding:${size * .14}px ${size * .45}px ${size * .3}px;border-radius:${size * .3}px;background:${bg};color:${fg};font-size:${size}px;white-space:nowrap;${extra}">${s}</span>`;
+const ltr = s => `<span dir="ltr" style="display:inline-block">${s}</span>`;
+const W = (b, s) => { const i = b.words.findIndex(w => w.w.includes(s)); return b.wt(i < 0 ? 0 : i); };
+
+// ---------- the one diagram: an isometric floor of work, fixed layout (zooming never reshuffles it) ----------
+const UN = 52, C30 = Math.cos(Math.PI / 6), S30 = .5;
+const iso = (x, y, z = 0) => [(x - y) * C30 * UN, (x + y) * S30 * UN - z * UN];
+// parts in diagram units: x, y (floor), w, d (footprint), h (height); label sits on the top face
+const PARTS = {
+  gap:    {x: 0,   y: 0,   w: 3,   d: 3,   h: .6,  lab: 'بیکاری و حقوق'},
+  prod:   {x: 4.2, y: 0,   w: 3,   d: 3,   h: 1.8, lab: 'بهره‌وری'},
+  junior: {x: 0,   y: 4.2, w: 3,   d: 3,   h: 1.1, lab: 'تازه‌کارها'},
+  enroll: {x: 4.2, y: 4.2, w: 3,   d: 3,   h: 2.6, lab: 'دانشگاه'},
+  tasks:  {x: 2.1, y: 8.4, w: 3,   d: 2.4, h: .9,  lab: 'کارهای روزانه'},
+};
+const ORDER = ['gap', 'prod', 'junior', 'enroll', 'tasks'];
+const poly = (pts, fill, extra = '') => `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${fill}" ${extra}/>`;
+function box(p, hk, locked, focus) {
+  const {x, y, w, d} = p, h = p.h * hk;
+  const A0 = iso(x, y, h), B0 = iso(x + w, y, h), C0 = iso(x + w, y + d, h), D0 = iso(x, y + d, h);
+  const B1 = iso(x + w, y, 0), C1 = iso(x + w, y + d, 0), D1 = iso(x, y + d, 0);
+  const top = locked ? '#F2B544' : focus ? '#F4F1EA' : '#3A414D', lft = locked ? '#C98F22' : focus ? '#C9C4BA' : '#2A3038', rgt = locked ? '#A9741A' : focus ? '#A39E95' : '#1F242B';
+  return poly([D0, C0, C1, D1], lft) + poly([B0, C0, C1, B1], rgt) + poly([A0, B0, C0, D0], top);
+}
+function center(p, hk = 1) { return iso(p.x + p.w / 2, p.y + p.d / 2, p.h * hk); }
+// where the camera looks and how close: overview = whole floor; focus = one part
+function cam(t) {
+  const ov = {cx: iso(3.6, 5.4)[0], cy: iso(3.6, 5.4)[1], s: 1.05};
+  let st = null;
+  for (const b of B) if (b.part && t >= b.a + .7 && t < b.b) st = b;
+  if (!st) return ov;
+  const p = PARTS[st.part], c = center(p), kin = sp(pr(t, st.a + .7, st.a + 1.5)), kout = io(pr(t, st.b - .55, st.b));
+  const k = kin * (1 - kout);
+  return {cx: mix(ov.cx, c[0], k), cy: mix(ov.cy, c[1], k), s: mix(ov.s, 2.05, k), focus: st.part, kin, kout};
+}
+function diagram(t, top, h) {
+  const cv = cam(t), done = new Set(B.filter(b => b.part && t >= b.b - .3).map(b => b.part));
+  const active = B.find(b => b.part && t >= b.a + .7 && t < b.b);
+  let g = '';
+  // floor plate: a flat ink tile under all parts
+  g += poly([iso(-.6, -.6), iso(7.8, -.6), iso(7.8, 11.4), iso(-.6, 11.4)], '#161B22');
+  // flows: arrows move the way things move (university → juniors → daily tasks)
+  const flow = (a, b, k) => { if (k <= 0) return ''; const p1 = center(PARTS[a], 0), p2 = center(PARTS[b], 0), x = mix(p1[0], p2[0], k), y = mix(p1[1], p2[1], k);
+    return `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#F2B544" stroke-width="5" stroke-dasharray="14 10"/>`; };
+  g += flow('enroll', 'junior', pr(t, (B.find(b => b.part === 'enroll') || {b: 99}).b - .4, (B.find(b => b.part === 'enroll') || {b: 99}).b + .4));
+  g += flow('junior', 'tasks', pr(t, (B.find(b => b.part === 'tasks') || {a: 99}).a + .2, (B.find(b => b.part === 'tasks') || {a: 99}).a + 1));
+  // parts drawn back to front; a part rises (h from 0) the first time the camera visits it
+  for (const id of ['gap', 'prod', 'junior', 'enroll', 'tasks']) {
+    const p = PARTS[id], vb = B.find(b => b.part === id); if (!vb) continue;
+    const seen = t >= vb.a + .7 || done.has(id), hk = seen ? ex(pr(t, vb.a + .8, vb.a + 1.6)) || (done.has(id) ? 1 : 0) : 0;
+    g += box(p, Math.max(.04, done.has(id) ? 1 : hk), done.has(id), cv.focus === id);
+  }
+  // labels on the thing they name (upright, centred on the top face)
+  let lab = '';
+  for (const id of ORDER) { const p = PARTS[id], vb = B.find(b => b.part === id); if (!vb || (t < vb.a + .9 && !done.has(id))) continue;
+    const c = center(p), sx = (c[0] - cv.cx) * cv.s + 540, sy = (c[1] - cv.cy) * cv.s + top + h / 2;
+    const fs = Math.round(30 * Math.min(cv.s, 1.6)), on = cv.focus === id;
+    lab += A(`left:${(sx - 200).toFixed(0)}px;width:400px;top:${(sy - fs * .9).toFixed(0)}px;text-align:center;font-size:${fs}px;color:${done.has(id) ? '#0E1116' : on ? '#0E1116' : '#F4F1EA'};opacity:${pr(t, vb.a + .9, vb.a + 1.2).toFixed(2)}`, p.lab); }
+  const svg = `<svg class="a" style="left:0;top:${top}px" width="1080" height="${h}" viewBox="0 0 1080 ${h}"><g transform="translate(540 ${h / 2}) scale(${cv.s.toFixed(4)}) translate(${(-cv.cx).toFixed(1)} ${(-cv.cy).toFixed(1)})">${g}</g></svg>`;
+  return {html: svg + lab, cv, active};
+}
+
+// ---------- the picture: a real photo, full bleed, before the diagram; hard wipes, never crossfades ----------
+function photo(img, u, dur, mv) {
+  const e = io(cl(u / Math.max(dur, .5)));
+  const sc = mv === 'pull' ? mix(1.16, 1.04, e) : mix(1.02, 1.16, e), x = mv === 'pan' ? mix(-30, 30, e) : 0;
+  return `<img src="${U('raw/' + img)}" style="position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;object-position:${FOC[img] || '50% 50%'};transform:translateX(${x.toFixed(1)}px) scale(${sc.toFixed(4)});transform-origin:50% 40%">` +
+    A('left:0;right:0;top:0;height:560px;background:rgba(14,17,22,.5)');
+}
+const FOC = {'office_nfc.jpg': '32% 35%', 'laptop_pro.jpg': '50% 60%', 'cs_room.jpg': '50% 55%', 'grad_caps.jpg': '45% 50%'};
+const credit = img => (CR[img] || {}).credit ? A('left:40px;bottom:300px;font:600 24px V;color:#F4F1EA;opacity:.85;direction:ltr', ltr('Photo: ' + CR[img].credit)) : '';
+// the diagram plate rises from below at u = 0.7 s and covers the lower 56 %
+const PLATE_TOP = 1160, PLATE_H = 760, DY = 600;   // data band on the photo: DY … DY+500
+function plate(t, b) { const k = b.part ? sp(pr(t, b.a + .55, b.a + 1.1)) : 0; return {k, y: mix(1920, PLATE_TOP, k)}; }
+
+// ---------- per-step data, drawn on the focused part (screen space) ----------
+const OVER = {
+  hook(b, t, u) {
+    const hl = (S.headline || '').split('|').map(l => l.trim().replace(/\*([^*]+)\*/g, '$1'));
+    let h = '';
+    if (t < 2.4) h += A(`left:40px;right:40px;top:250px;text-align:center;line-height:1.25;opacity:${(1 - pr(t, 2.15, 2.4)).toFixed(2)}`,
+      `<div style="font-size:92px">${hl[0]}</div><div style="margin-top:22px">${chip(hl[1] || '', 104, 'var(--acc)', '#0E1116')}</div>`);
+    const tj = W(b, 'تازه‌کارها') - .08, kj = sp(pr(t, tj, tj + .35));
+    if (kj > 0) h += A(`left:0;right:0;top:1240px;text-align:center;transform:translateY(${((1 - kj) * 80).toFixed(0)}px)`, chip('تازه‌کارها زودتر حسش کردن', 62, '#F4F1EA', '#0E1116'));
+    const ka = pr(u, .3, .6);
+    h += A(`left:0;right:0;top:1400px;text-align:center;opacity:${ka.toFixed(2)}`, chip(ltr('Anthropic') + '، ۲۴ آذر ۱۴۰۵', 42, 'rgba(14,17,22,.8)', '#F4F1EA'));
+    return h;
+  },
+  gap(b, t, u, cv) { const k = pr(t, b.a + .4, b.a + 1.6), y0 = DY + 110;
+    const line = (yy, lab) => A(`left:110px;top:${yy - 90}px;width:860px;height:130px;border-radius:22px;background:rgba(14,17,22,.82)`) + A(`left:150px;top:${yy}px;width:${(780 * ex(k)).toFixed(0)}px;height:12px;border-radius:6px;background:#F4F1EA`) +
+      A(`left:150px;top:${yy - 64}px;font-size:44px;opacity:${ex(k).toFixed(2)}`, lab);
+    const kc = sp(pr(t, W(b, 'ثابت') - .1, W(b, 'ثابت') + .3));
+    return line(y0, 'فاصله‌ی بیکاری') + line(y0 + 170, 'فاصله‌ی حقوق') + A(`left:0;right:0;top:${y0 + 300}px;text-align:center;transform:scale(${mix(.6, 1, kc).toFixed(3)});opacity:${kc.toFixed(2)}`, chip('از بعدِ کرونا: ثابت', 56, 'var(--acc)', '#0E1116')); },
+  prod(b, t, u) { const tn = W(b, 'شش') - .1, k = ex(pr(t, tn, tn + .9)), y0 = DY;
+    return A(`left:0;right:0;top:${y0}px;text-align:center;opacity:${pr(t, tn - .1, tn + .1).toFixed(2)}`, `<div style="display:inline-block;padding:10px 60px 30px;border-radius:30px;background:rgba(14,17,22,.82)"><div style="font-size:200px;line-height:1.05;color:var(--acc)">${ltr('+' + fa(Math.round(6 * k)))}</div><div style="font-size:52px">واحدِ درصد رشدِ بیشتر</div></div>`) +
+      A(`left:0;right:0;top:${y0 + 400}px;text-align:center;opacity:${pr(u, 2.2, 2.6).toFixed(2)}`, chip('به گفته‌ی Anthropic، شاید فقط AI نباشه', 36, 'rgba(14,17,22,.82)', '#F4F1EA', 'font-weight:600')); },
+  junior(b, t, u) { const tj = W(b, 'افت') - .1, k = ex(pr(t, tj, tj + .7)), y0 = DY - 40;
+    return `<svg class="a" style="left:390px;top:${y0}px" width="300" height="360" viewBox="0 0 300 360"><line x1="150" y1="20" x2="150" y2="${(20 + 250 * k).toFixed(0)}" stroke="#F2B544" stroke-width="22" stroke-linecap="round"/>${k > .9 ? '<polyline points="80,220 150,300 220,220" fill="none" stroke="#F2B544" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>' : ''}</svg>` +
+      A(`left:0;right:0;top:${y0 + 370}px;text-align:center;opacity:${k.toFixed(2)}`, chip('در آمریکا: اشتغالِ تازه‌کارها در شغل‌های درگیرِ AI', 42, '#F4F1EA', '#0E1116')); },
+  enroll(b, t, u) { const tn = W(b, 'بیست') - .1, k = ex(pr(t, tn, tn + .8)), y0 = DY - 20;
+    const bar = (x, hh, lab, col) => A(`left:${x}px;top:${y0 + 380 - hh}px;width:170px;height:${hh.toFixed(0)}px;border-radius:14px 14px 4px 4px;background:${col}`) + A(`left:${x - 40}px;width:250px;top:${y0 + 400}px;text-align:center;font-size:40px`, lab);
+    return A(`left:180px;top:${y0 - 30}px;width:720px;height:${560}px;border-radius:30px;background:rgba(14,17,22,.82)`) + bar(620, 360, '۲۰۲۴', '#F4F1EA') + bar(290, mix(360, 288, k), '۲۰۲۶', 'var(--acc)') +
+      A(`left:0;right:0;top:${y0 - 10}px;text-align:center;font-size:96px;color:var(--acc);opacity:${k.toFixed(2)}`, 'نزدیکِ ' + ltr(fa(Math.round(20 * k)) + '٪−')) +
+      A(`left:0;right:0;top:${y0 + 460}px;text-align:center;font:600 36px V;opacity:${k.toFixed(2)}`, 'ثبت‌نامِ رشته‌های کامپیوتر، دانشگاه‌های آمریکا'); },
+  tasks(b, t, u) { const tn = W(b, '44') - .1, k = ex(pr(t, tn, tn + .9)), y0 = DY - 40, R = 170, L = 2 * Math.PI * R, v = mix(36, 44, k);
+    return `<svg class="a" style="left:330px;top:${y0}px" width="420" height="420" viewBox="0 0 420 420"><circle cx="210" cy="210" r="205" fill="rgba(14,17,22,.85)"/><circle cx="210" cy="210" r="${R}" fill="none" stroke="#2A3038" stroke-width="40"/><circle cx="210" cy="210" r="${R}" fill="none" stroke="#F2B544" stroke-width="40" stroke-dasharray="${(L * v / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 210 210)"/></svg>` +
+      A(`left:0;right:0;top:${y0 + 150}px;text-align:center;font-size:110px;color:#F4F1EA`, fa(Math.round(v)) + '٪') +
+      A(`left:0;right:0;top:${y0 + 440}px;text-align:center;opacity:${pr(u, .8, 1.2).toFixed(2)}`, chip('آوریل ۳۶٪ ← الان ۴۴٪، نظرسنجیِ Anthropic', 36, 'rgba(14,17,22,.85)', '#F4F1EA', 'font-weight:600')); },
+  ask(b, t, u) { const tc = W(b, 'کامنت') - .1, k = sp(pr(t, tc, tc + .35));
+    return A(`left:0;right:0;top:${DY + 120}px;text-align:center;opacity:${pr(u, .3, .6).toFixed(2)}`, chip('مثلاً پیش‌نویسِ ایمیل، خلاصه‌ی اکسل', 50, '#F4F1EA', '#0E1116')) +
+      A(`left:0;right:0;top:${DY + 300}px;text-align:center;transform:scale(${mix(.7, 1, k).toFixed(3)});opacity:${k.toFixed(2)}`, chip('تو شغلِ تو چند درصد؟ کامنت کن', 58, 'var(--acc)', '#0E1116')); },
+};
+// the step → diagram part map (the hook asks over the first picture; the payoff pulls back to the whole floor)
+const PART_OF = {gap: 'gap', prod: 'prod', junior: 'junior', enroll: 'enroll', tasks: 'tasks'};
+
+// kinetic words: 1–3 spoken words per line in the top band, landing on their times; key words on the accent
+function words(b, t) {
+  const el = $('words');
+  if (!b || t > b.L.end + .3 || (b.sc.type === 'hook' && t < 2.4)) { if (el._h) { el.innerHTML = ''; el._h = ''; } return; }
+  let ci = 0; for (let q = 0; q < b.chunks.length; q++) if (t >= b.wt(b.chunks[q][0]) - .06) ci = q;
+  const lat = w => /[A-Za-z0-9]/.test(w);
+  const totalLen = b.chunks[ci].map(q => b.words[q].w.length).reduce((x, y) => x + y + 1, 0), fs = totalLen > 24 ? 66 : totalLen > 18 ? 76 : totalLen > 13 ? 88 : 100;
+  let h = `<div class="a" style="left:40px;right:40px;top:300px;text-align:center;direction:rtl;line-height:1.35">`;
+  for (const q of b.chunks[ci]) { const tw = b.wt(q), k = ex(pr(t, tw - .05, tw + .2)), wd = b.words[q], txt = wd.w.replace(/[.،؛]$/, '');
+    const st = `display:inline-block;margin:0 .14em;font-size:${fs}px;color:${wd.k ? '#0E1116' : '#F4F1EA'};clip-path:inset(-20% 0 ${((1 - k) * 100).toFixed(1)}% 0);transform:translateY(${((1 - k) * 50).toFixed(1)}px);`;
+    h += `<span ${lat(txt) ? 'dir="ltr" ' : ''}style="${st}${wd.k ? 'padding:0 18px 8px;border-radius:18px;background:var(--acc)' : ''}">${txt}</span>`; }
+  h += '</div>'; if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
+function endCard(u) {
+  // the final frame returns to the whole, complete diagram, then the handle
+  const d = diagram(999, 520, 1000);
+  return A('inset:0;background:#0E1116') + d.html +
+    A(`left:0;right:0;top:260px;text-align:center;font-size:64px;opacity:${ex(pr(u, .1, .5)).toFixed(2)}`, 'AI هنوز شغل‌ها رو نگرفته؛ ولی تازه‌کارها؟') +
+    A(`left:0;right:0;top:1560px;text-align:center;font-size:58px;letter-spacing:4px;opacity:${ex(pr(u, .4, .8)).toFixed(2)}`, ltr('MESHKANI.PRO'));
+}
+const SFX = {
+  hook: b => [[.05, 'riser', .2], [W(b, 'تازه‌کارها'), 'hit', .35]],
+  gap: b => [[b.a + .6, 'whoosh_soft', .2], [W(b, 'تکون'), 'click', .3]],
+  prod: b => [[b.a + .6, 'tap', .25], [W(b, 'شش'), 'counter_tick', .3]],
+  junior: b => [[b.a + .6, 'tap', .25], [W(b, 'افت'), 'hit', .3]],
+  enroll: b => [[b.a + .6, 'tap', .25], [W(b, 'بیست'), 'counter_tick', .3]],
+  tasks: b => [[b.a + .6, 'tap', .25], [W(b, '44'), 'click', .3]],
+  ask: b => [[W(b, 'کامنت'), 'notify', .3]],
+};
+const MOVES = {hook: 'push', gap: 'pull', prod: 'push', junior: 'pan', enroll: 'push', tasks: 'pull', ask: 'push'};
+window.ready = (async () => {
+  S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json(); END = TL.total;
+  try { CR = await (await fetch(U('credits.json'))).json(); } catch (e) { ISSUES.push('credits.json missing'); }
+  const shown = t => t.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').trim().split(/\s+/);
+  for (const bt of S.beats) {
+    const L = TL.lines[bt.id]; if (!L) { ISSUES.push('no timing for ' + bt.id); continue; }
+    if (!OVER[(bt.scene || {}).type]) { ISSUES.push('no scene type for ' + bt.id); continue; }
+    let on = false; const words = shown(bt.text).map(w => { const st = w.startsWith('*') || w.startsWith('«*'); if (st) on = true; const k = on || /\*/.test(w); if (/\*[.…،؛!؟?»]*$/.test(w)) on = false; return {w: w.replace(/\*/g, ''), k}; });
+    const wt = j => { const i = Math.round(cl(j / Math.max(1, words.length - 1)) * (L.words.length - 1)); return (L.words[i] || [L.start])[0]; };
+    const chunks = []; let cur = [];
+    words.forEach((w, i) => { cur.push(i); if (cur.length >= 4 || /[،؛.:؟!]$/.test(w.w)) { chunks.push(cur); cur = []; } }); if (cur.length) chunks.push(cur);
+    for (let q = chunks.length - 1; q > 0; q--) if (chunks[q].length === 1 && chunks[q - 1].length < 5) { chunks[q - 1] = chunks[q - 1].concat(chunks[q]); chunks.splice(q, 1); }
+    if (chunks.length > 1 && chunks[0].length === 1) { chunks[1] = chunks[0].concat(chunks[1]); chunks.shift(); }
+    B.push({bt, sc: bt.scene, L, words, wt, chunks, part: PART_OF[bt.scene.type] || null});
+  }
+  B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start; });
+  const imgs = [...new Set(B.map(b => b.sc.img))].map(f => 'raw/' + f);
+  await Promise.all(imgs.map(f => new Promise(r => { const im = new Image(); im.onload = () => im.decode().then(r, r); im.onerror = () => { ISSUES.push('missing ' + f); r(); }; im.src = U(f); })));
+  await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'تازه‌کارها Anthropic')));
+  window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
+  const sc = [];
+  for (const b of B) sc.push({t0: +b.a.toFixed(2), t1: +b.b.toFixed(2), type: b.sc.type, bg: b.bt.id, sfx: SFX[b.sc.type](b).map(c => [+c[0].toFixed(2), c[1], c[2]])});
+  sc.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .1, 'tap', .3]]});
+  window.SCENES = sc;
+  seek(0);
+})();
+function seek(t) {
+  if (!B.length) return;
+  let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
+  const endOn = t >= TL.end_start, b = B[bi];
+  let sh = '', dg = '', ov = '';
+  if (endOn) sh = endCard(t - TL.end_start);
+  else {
+    sh = photo(b.sc.img, t - b.a, b.b - b.a, MOVES[b.sc.type] || 'push') + credit(b.sc.img);
+    // hard wipe from the previous picture during the first 0.2 s (no crossfade)
+    if (bi > 0 && t - b.a < .2) { const p = B[bi - 1]; sh = A('inset:0', photo(p.sc.img, p.b - p.a, p.b - p.a, MOVES[p.sc.type] || 'push')) + A(`inset:0;clip-path:inset(0 0 0 ${((1 - ex((t - b.a) / .2)) * 100).toFixed(1)}%)`, sh); }
+    const pl = plate(t, b), showDia = b.part || b.sc.type === 'ask';
+    if (showDia) {
+      const y = b.sc.type === 'ask' ? mix(1920, PLATE_TOP, sp(pr(t, b.a + .2, b.a + .8))) : pl.y;
+      const d = diagram(b.sc.type === 'ask' ? 999 : t, 0, PLATE_H);
+      dg = A(`left:0;right:0;top:${y.toFixed(0)}px;height:${PLATE_H}px;background:rgba(14,17,22,.94)`, A('inset:0', d.html));
+    }
+    ov = OVER[b.sc.type](b, t, t - b.a);
+  }
+  if ($('shot')._h !== sh) { $('shot')._h = sh; $('shot').innerHTML = sh; }
+  if ($('dia')._h !== dg) { $('dia')._h = dg; $('dia').innerHTML = dg; }
+  if ($('over')._h !== ov) { $('over')._h = ov; $('over').innerHTML = ov; }
+  words(endOn ? null : b, t);
+}
+window.seek = seek;
+</script>
+</body>
+</html>
