@@ -110,7 +110,8 @@ function photo(img, u, dur, mv) {
 }
 const FOC = {'office_nfc.jpg': '32% 35%', 'laptop_pro.jpg': '50% 60%', 'cs_room.jpg': '50% 55%', 'grad_caps.jpg': '45% 50%'};
 // a generated frame (RUNBOOK §00.25) is labelled as such in Persian, never passed off as a photo
-const credit = img => (CR[img] || {}).ai ? A('right:40px;top:1108px;padding:4px 14px;border-radius:8px;background:rgba(14,17,22,.72);font:700 24px V;color:#F4F1EA;direction:rtl', 'تصویرِ ساخته‌شده با AI') :
+const AI_LABEL = A('right:40px;top:1108px;padding:4px 14px;border-radius:8px;background:rgba(14,17,22,.72);font:700 24px V;color:#F4F1EA;direction:rtl', 'تصویرِ ساخته‌شده با AI');
+const credit = img => (CR[img] || {}).ai ? '' :
   (CR[img] || {}).credit ? A('left:40px;bottom:300px;font:600 24px V;color:#F4F1EA;opacity:.85;direction:ltr', ltr('Photo: ' + CR[img].credit)) : '';
 // the diagram plate rises from below at u = 0.7 s and covers the lower 56 %
 const PLATE_TOP = 1160, PLATE_H = 480, DY = 600;   // data band on the photo: DY … DY+500
@@ -121,19 +122,23 @@ const OVER = {
   hook(b, t, u) {
     const hl = (S.headline || '').split('|').map(l => l.trim().replace(/\*([^*]+)\*/g, '$1'));
     let h = '';
-    if (t < 2.4) h += A(`left:40px;right:40px;top:250px;text-align:center;line-height:1.25;opacity:${(1 - pr(t, 2.15, 2.4)).toFixed(2)}`,
-      `<div>${chip(hl[0], 86, 'rgba(14,17,22,.85)', '#F4F1EA')}</div><div style="margin-top:22px;display:inline-block;transform:scale(${mix(1.35, 1, sp(pr(t, .55, .9))).toFixed(3)})">${chip(hl[1] || '', 104, 'var(--acc)', '#0E1116')}</div>`);
+    // hook critic r1 (2026-12-18): hard cut at 2.4 s (no fade dip), the accent line never shrinks, a loss fact from frame 0
+    if (t < 2.4) h += A(`left:40px;right:40px;top:250px;text-align:center;line-height:1.25`,
+      `<div>${chip(hl[0], 86, 'rgba(14,17,22,.85)', '#F4F1EA')}</div><div style="margin-top:22px;display:inline-block;transform:scale(${mix(1.3, 1.36, pr(t, 0, 2.4)).toFixed(3)})">${chip(hl[1] || '', 104, 'var(--acc)', '#0E1116')}</div>`);
     const tj = W(b, 'تازه‌کارها') - .08, kj = sp(pr(t, tj, tj + .35));
     
-    const ka = pr(u, .3, .6);
-    h += A(`left:0;right:0;top:1400px;text-align:center;opacity:${ka.toFixed(2)}`, chip(ltr('Anthropic') + '، ۲۴ آذر ۱۴۰۵', 42, 'rgba(14,17,22,.8)', '#F4F1EA'));
+    h += A(`left:0;right:0;top:640px;text-align:center`, chip(ltr('Anthropic') + ': اشتغالِ تازه‌کارها ↓', 56, '#F4F1EA', '#0E1116'));
+    h += A(`left:0;right:0;top:1400px;text-align:center`, chip(ltr('Anthropic') + '، ۲۴ آذر ۱۴۰۵', 52, 'rgba(14,17,22,.85)', '#F4F1EA'));
     return h;
   },
   gap(b, t, u, cv) { const k = pr(t, b.a + .4, b.a + 1.6), y0 = DY + 110;
     const line = (yy, lab) => A(`left:110px;top:${yy - 90}px;width:860px;height:130px;border-radius:22px;background:rgba(14,17,22,.82)`) + A(`left:150px;top:${yy}px;width:${(780 * ex(k)).toFixed(0)}px;height:12px;border-radius:6px;background:#F4F1EA`) +
       A(`left:150px;top:${yy - 64}px;font-size:44px;opacity:${ex(k).toFixed(2)}`, lab);
     const kc = sp(pr(t, W(b, 'ثابت') - .1, W(b, 'ثابت') + .3));
-    return line(y0, 'فاصله‌ی بیکاری') + line(y0 + 170, 'فاصله‌ی حقوق') + A(`left:0;right:0;top:${y0 + 300}px;text-align:center;transform:scale(${mix(.6, 1, kc).toFixed(3)});opacity:${kc.toFixed(2)}`, chip('از بعدِ کرونا: ثابت', 56, 'var(--acc)', '#0E1116')); },
+    // hook critic r1: the answer («ثابت») is on both lines from b.a + .5 s, then hands over to the big chip on the word
+    const kb = sp(pr(t, b.a + .5, b.a + .8)) * (1 - pr(t, W(b, 'ثابت') - .45, W(b, 'ثابت') - .2));
+    const badge = yy => A(`left:110px;top:${yy - 150}px;opacity:${kb.toFixed(2)};transform:scale(${mix(.7, 1, kb).toFixed(3)})`, chip('ثابت', 44, 'var(--acc)', '#0E1116'));
+    return line(y0, 'فاصله‌ی بیکاری') + line(y0 + 170, 'فاصله‌ی حقوق') + badge(y0) + badge(y0 + 170) + A(`left:0;right:0;top:${y0 + 300}px;text-align:center;transform:scale(${mix(.6, 1, kc).toFixed(3)});opacity:${kc.toFixed(2)}`, chip('از بعدِ کرونا: ثابت', 56, 'var(--acc)', '#0E1116')); },
   prod(b, t, u) { const tn = W(b, 'شش') - .1, k = ex(pr(t, tn, tn + .9)), y0 = DY;
     return A(`left:0;right:0;top:${y0}px;text-align:center;opacity:${pr(t, tn - .1, tn + .1).toFixed(2)}`, `<div style="display:inline-block;padding:10px 60px 30px;border-radius:30px;background:rgba(14,17,22,.82)"><div style="font-size:200px;line-height:1.05;color:var(--acc)">${ltr('+' + fa(Math.round(6 * k)))}</div><div style="font-size:50px">واحدِ درصد تندتر از بقیه</div><div style="font:600 38px V;margin-top:6px">صنایعِ درگیرِ AI</div></div>`) +
       A(`left:0;right:0;top:${y0 + 440}px;text-align:center;opacity:${pr(u, 1.6, 2.0).toFixed(2)}`, chip('به گفته‌ی Anthropic، احتمالاً فقط کارِ AI نیست', 40, 'rgba(14,17,22,.88)', '#F4F1EA')); },
@@ -172,9 +177,12 @@ function words(b, t) {
 }
 function endCard(u) {
   // the final frame returns to the whole, complete diagram, then the handle
+  // final critic r1: headline kept 80 px off the edges, source and a follow line, a slow push so the card is not static
   const d = diagram(999, 520, 1000);
-  return A('inset:0;background:#0E1116') + d.html +
-    A(`left:0;right:0;top:260px;text-align:center;font-size:64px;opacity:${ex(pr(u, .1, .5)).toFixed(2)}`, 'AI هنوز شغل‌ها رو نگرفته؛ ولی تازه‌کارها؟') +
+  return A('inset:0;background:#0E1116') + A(`inset:0;transform:scale(${mix(1, 1.07, io(cl(u / 2.4))).toFixed(4)});transform-origin:50% 55%`, d.html) +
+    A(`left:80px;right:80px;top:230px;text-align:center;font-size:58px;line-height:1.3;opacity:${ex(pr(u, .1, .5)).toFixed(2)}`, 'AI هنوز شغل‌ها رو نگرفته؛<br>ولی تازه‌کارها؟') +
+    A(`left:80px;right:80px;top:1440px;text-align:center;font:600 32px V;color:#F4F1EA;opacity:${(.8 * ex(pr(u, .3, .7))).toFixed(2)}`, 'منبع: ' + ltr('Anthropic Economic Index') + '، ۲۴ آذر ۱۴۰۵') +
+    A(`left:0;right:0;top:1660px;text-align:center;opacity:${ex(pr(u, .7, 1.1)).toFixed(2)}`, chip('برای داده‌ی بعدی فالو کن', 44, 'var(--acc)', '#0E1116')) +
     A(`left:0;right:0;top:1560px;text-align:center;font-size:58px;letter-spacing:4px;opacity:${ex(pr(u, .4, .8)).toFixed(2)}`, ltr('MESHKANI.PRO'));
 }
 const SFX = {
@@ -223,9 +231,11 @@ function seek(t) {
     // two pictures per step (a hard cut at the middle keeps shots under ~2.5 s); hard wipes, never crossfades
     const mid = b.sc.img2 ? b.a + Math.max(2.4, (b.b - b.a) / 2) : 1e9, second = t >= mid;
     const im = second ? b.sc.img2 : b.sc.img, t0 = second ? mid : b.a, t1 = second ? b.b : Math.min(mid, b.b), mv = second ? (MOVES[b.sc.type] === 'push' ? 'pull' : 'push') : (MOVES[b.sc.type] || 'push');
-    sh = photo(im, t - t0, t1 - t0, mv) + credit(im);
+    sh = photo(im, t - t0, t1 - t0, mv) + credit(im); const vis = [im];
+    if (second && t - mid < .2) vis.push(b.sc.img);
     if (second && t - mid < .2) sh = A('inset:0', photo(b.sc.img, mid - b.a, mid - b.a, MOVES[b.sc.type] || 'push')) + A(`inset:0;clip-path:inset(0 ${((1 - ex((t - mid) / .2)) * 100).toFixed(1)}% 0 0)`, sh);
-    else if (!second && bi > 0 && t - b.a < .2) { const p = B[bi - 1], pm = p.sc.img2 ? p.a + Math.max(2.4, (p.b - p.a) / 2) : 1e9, pi = p.b > pm ? p.sc.img2 : p.sc.img; sh = A('inset:0', photo(pi, 1, 1, 'pull')) + A(`inset:0;clip-path:inset(0 0 0 ${((1 - ex((t - b.a) / .2)) * 100).toFixed(1)}%)`, sh); }
+    else if (!second && bi > 0 && t - b.a < .2) { const p = B[bi - 1], pm = p.sc.img2 ? p.a + Math.max(2.4, (p.b - p.a) / 2) : 1e9, pi = p.b > pm ? p.sc.img2 : p.sc.img; vis.push(pi); sh = A('inset:0', photo(pi, 1, 1, 'pull')) + A(`inset:0;clip-path:inset(0 0 0 ${((1 - ex((t - b.a) / .2)) * 100).toFixed(1)}%)`, sh); }
+    if (vis.some(x => (CR[x] || {}).ai)) sh += AI_LABEL;   // final critic r1: on screen for every frame a generated picture shows, wipes included
     const pl = plate(t, b), showDia = b.part || b.sc.type === 'ask';
     if (showDia) {
       const y = b.sc.type === 'ask' ? mix(1920, PLATE_TOP, sp(pr(t, b.a + .2, b.a + .8))) : pl.y;
