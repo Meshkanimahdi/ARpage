@@ -201,7 +201,7 @@ window.ready = (async () => {
     B.push({bt, sc: bt.scene, L, words, wt, chunks, part: PART_OF[bt.scene.type] || null});
   }
   B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start; });
-  const imgs = [...new Set(B.map(b => b.sc.img))].map(f => 'raw/' + f);
+  const imgs = [...new Set(B.flatMap(b => [b.sc.img, b.sc.img2]).filter(Boolean))].map(f => 'raw/' + f);
   await Promise.all(imgs.map(f => new Promise(r => { const im = new Image(); im.onload = () => im.decode().then(r, r); im.onerror = () => { ISSUES.push('missing ' + f); r(); }; im.src = U(f); })));
   await document.fonts.ready; await Promise.all(['900 40px V', '600 40px V'].map(f => document.fonts.load(f, 'تازه‌کارها Anthropic')));
   window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
@@ -218,9 +218,12 @@ function seek(t) {
   let sh = '', dg = '', ov = '';
   if (endOn) sh = endCard(t - TL.end_start);
   else {
-    sh = photo(b.sc.img, t - b.a, b.b - b.a, MOVES[b.sc.type] || 'push') + credit(b.sc.img);
-    // hard wipe from the previous picture during the first 0.2 s (no crossfade)
-    if (bi > 0 && t - b.a < .2) { const p = B[bi - 1]; sh = A('inset:0', photo(p.sc.img, p.b - p.a, p.b - p.a, MOVES[p.sc.type] || 'push')) + A(`inset:0;clip-path:inset(0 0 0 ${((1 - ex((t - b.a) / .2)) * 100).toFixed(1)}%)`, sh); }
+    // two pictures per step (a hard cut at the middle keeps shots under ~2.5 s); hard wipes, never crossfades
+    const mid = b.sc.img2 ? b.a + Math.max(2.4, (b.b - b.a) / 2) : 1e9, second = t >= mid;
+    const im = second ? b.sc.img2 : b.sc.img, t0 = second ? mid : b.a, t1 = second ? b.b : Math.min(mid, b.b), mv = second ? (MOVES[b.sc.type] === 'push' ? 'pull' : 'push') : (MOVES[b.sc.type] || 'push');
+    sh = photo(im, t - t0, t1 - t0, mv) + credit(im);
+    if (second && t - mid < .2) sh = A('inset:0', photo(b.sc.img, mid - b.a, mid - b.a, MOVES[b.sc.type] || 'push')) + A(`inset:0;clip-path:inset(0 ${((1 - ex((t - mid) / .2)) * 100).toFixed(1)}% 0 0)`, sh);
+    else if (!second && bi > 0 && t - b.a < .2) { const p = B[bi - 1], pm = p.sc.img2 ? p.a + Math.max(2.4, (p.b - p.a) / 2) : 1e9, pi = p.b > pm ? p.sc.img2 : p.sc.img; sh = A('inset:0', photo(pi, 1, 1, 'pull')) + A(`inset:0;clip-path:inset(0 0 0 ${((1 - ex((t - b.a) / .2)) * 100).toFixed(1)}%)`, sh); }
     const pl = plate(t, b), showDia = b.part || b.sc.type === 'ask';
     if (showDia) {
       const y = b.sc.type === 'ask' ? mix(1920, PLATE_TOP, sp(pr(t, b.a + .2, b.a + .8))) : pl.y;
