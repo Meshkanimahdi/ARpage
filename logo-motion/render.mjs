@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import {chromePath} from '../news-reel/chrome.mjs';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
@@ -13,7 +14,7 @@ const w = +(args.w || 1080), h = +(args.h || 1080);
 const mime = {'.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png'};
 const server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, {'Content-Type': mime[path.extname(f)] || 'application/octet-stream'}); r.end(d); }); }).listen(0);
 const url = `http://127.0.0.1:${server.address().port}/index.html?w=${w}&h=${h}`;
-const browser = await chromium.launch({executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const browser = await chromium.launch({executablePath: chromePath()});
 const page = await browser.newPage({viewport: {width: w, height: h}});
 page.on('pageerror', e => console.log('[pageerror]', e.message));
 await page.goto(url); await page.evaluate(() => window.ready);

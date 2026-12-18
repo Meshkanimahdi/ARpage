@@ -28,7 +28,7 @@ ${pill ? '#h,#num{background:rgba(243,233,216,.93);color:' + ink + ';padding:0 2
 ${story ? '<div id="sh"><span>@meshkani.pro</span></div>' : `<div class="row" id="h">@meshkani.pro</div>
 <div class="row" id="r"><span id="num">${fa(n)} از ۳</span><span id="lab">تصویر مفهومی</span></div>`}`;
 const f = path.resolve('/home/user/ARpage/work/_ov.html'); fs.writeFileSync(f, html);
-const exe = fs.readdirSync('/opt/pw-browsers').filter(d => d.startsWith('chromium-')).map(d => `/opt/pw-browsers/${d}/chrome-linux/chrome`).find(p => fs.existsSync(p));
+const exe = fs.readdirSync('/opt/pw-browsers').filter(d => d.startsWith('chromium-')).flatMap(d => [`/opt/pw-browsers/${d}/chrome-linux64/chrome`, `/opt/pw-browsers/${d}/chrome-linux/chrome`]).find(p => fs.existsSync(p));
 const b = await chromium.launch({executablePath: exe, args: ['--no-sandbox', '--allow-file-access-from-files']});
 const p = await b.newPage({viewport: {width: 1080, height: H}});
 await p.goto('file://' + f); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);

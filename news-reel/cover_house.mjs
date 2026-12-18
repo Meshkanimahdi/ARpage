@@ -6,11 +6,12 @@
 // Writes each <out> and <out>.report.json; when <out> is …/cover.jpg also cover_report.json (what reel_gate.py reads).
 // Exit 5 on any issue (two lines missing, too long, label, emoji, no photo source, no explicit accent, low accent contrast).
 import { chromium } from 'playwright'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+import {chromePath} from './chrome.mjs';
 const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const mime = {'.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.html': 'text/html', '.woff2': 'font/woff2', '.ttf': 'font/ttf'};
 const srv = http.createServer((q, r) => { const f = path.join(repo, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, {'Content-Type': mime[path.extname(f)] || 'application/octet-stream'}); r.end(d); }); }).listen(0);
 const V = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const b = await chromium.launch({executablePath: process.env.CHROME || undefined}); const p = await b.newPage({viewport: {width: 1080, height: 1920}});
+const b = await chromium.launch({executablePath: chromePath()}); const p = await b.newPage({viewport: {width: 1080, height: 1920}});
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 let failed = 0;

@@ -5,11 +5,12 @@
 // Writes each <out> plus <out>.report.json {font_px, pos, top, bottom, lines, words, md5, issues}. Exit 5 when a headline does
 // not fit the safe band (y 500–1420, 90 px side margins; Mahdi 2026-11-18): shorten it, never move it to an edge.
 import { chromium } from 'playwright'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+import {chromePath} from './chrome.mjs';
 const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const mime = {'.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.html': 'text/html', '.woff2': 'font/woff2'};
 const srv = http.createServer((q, r) => { const f = path.join(repo, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, {'Content-Type': mime[path.extname(f)] || 'application/octet-stream'}); r.end(d); }); }).listen(0);
 const V = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const b = await chromium.launch({executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'}); const p = await b.newPage({viewport: {width: 1080, height: 1920}});
+const b = await chromium.launch({executablePath: chromePath()}); const p = await b.newPage({viewport: {width: 1080, height: 1920}});
 let failed = 0;
 for (const v of V) {
   const u = `http://127.0.0.1:${srv.address().port}/news-reel/cover_real.html?` + new URLSearchParams({bg: v.bg, title: v.title, pos: v.pos || 'center', style: v.style || 'bold', a: v.a || '', ...(v.fs ? {fs: String(v.fs)} : {})});
