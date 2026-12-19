@@ -101,7 +101,7 @@ def main():
             v = (rep.get(fk) or '').strip()
             if v and v in [(h.get('cover_' + fk) or '').strip() for h in hist[-5:]]:
                 fails.append(f"cover {fk} «{v}» repeats a recent reel's cover (RUNBOOK §00.20)")
-        if hist and rep.get('pos') and rep.get('pos') != 'center' and hist[-1].get('cover_pos') == rep.get('pos'):  # 2026-11-03: every cover is centred (§00.20), so position no longer varies
+        if hist and rep.get('pos') and rep.get('pos') not in ('center', 'house') and hist[-1].get('cover_pos') == rep.get('pos'):  # 2026-12-19: the house cover (V3, the only cover style) has one fixed position, like 'center'  # 2026-11-03: every cover is centred (§00.20), so position no longer varies
             fails.append(f"cover headline position '{rep.get('pos')}' repeats the previous reel's")
     dp = d / 'cover_decision.json'
     if not dp.exists(): fails.append('no cover_decision.json: pick the cover with cover_pick.py (8 candidates, independent scores, comparison with the last 9 covers) — RUNBOOK V3.1')
