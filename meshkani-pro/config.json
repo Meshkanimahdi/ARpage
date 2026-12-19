@@ -185,6 +185,8 @@
     },
     "publish_at": "12:00",
     "grace_minutes": 30,
+    "lead_minutes": 360,
+    "plan_hours": 36,
     "format": "story reel (news-reel/STORY_SPEC.md)",
     "max_seconds": 92,
     "caps": {

@@ -6,6 +6,7 @@
   tehran.py wait-until HH:MM         block until that Tehran time today (max 9 minutes)
   tehran.py check-deadline SLOTKEY   exit 0 if still inside the publish window, 3 if late
   tehran.py reel prepare|publish     which daily story reel (12:00 or 21:00) this run serves (JSON)
+  tehran.py reel plan                upcoming reel slots; buildable = at least reel.lead_minutes away (RUNBOOK §4.A)
 """
 import json
 import sys
@@ -92,6 +93,22 @@ def reel_info(phase):
     }
 
 
+def reel_plan():
+    """Reel slots in the next reel.plan_hours, oldest first (Mahdi 2026-12-19: build one slot ahead)."""
+    r, t = CONFIG["reel"], now()
+    lead, out = r.get("lead_minutes", 360), []
+    for d in range(3):
+        day = t + timedelta(days=d)
+        for slot in sorted(r["slots"]):
+            p = at(day, slot)
+            mins = (p - t).total_seconds() / 60
+            if -r["grace_minutes"] <= mins <= r.get("plan_hours", 36) * 60:
+                out.append({"slot_key": f"{p:%Y-%m-%d}|{slot}", "slot_file": f"slot_{p:%Y-%m-%d}_{slot.replace(':', '')}.json",
+                            "publish_at": p.isoformat(timespec="seconds"), "minutes_to_publish": round(mins, 1),
+                            "buildable": mins >= lead})
+    return {"now_tehran": t.isoformat(timespec="seconds"), "lead_minutes": lead, "slots": out}
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -104,6 +121,9 @@ def main(argv):
         info = slot_info(argv[2] if len(argv) > 2 else "prepare")
         print(json.dumps(info, ensure_ascii=False, indent=1))
         return 0 if info.get("slot_key") else 1
+    if cmd == "reel" and len(argv) > 2 and argv[2] == "plan":
+        print(json.dumps(reel_plan(), ensure_ascii=False, indent=1))
+        return 0
     if cmd == "reel":
         info = reel_info(argv[2] if len(argv) > 2 else "prepare")
         print(json.dumps(info, ensure_ascii=False, indent=1))

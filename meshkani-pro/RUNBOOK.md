@@ -13,8 +13,9 @@ Daily schedule (Tehran, user rule **2026-11-10**, replaces the 2026-10-24 table)
 |---|---|---|
 | **06:00** | ANALYTICS: the daily review that starts the day (§6) | — |
 | **09:00** | carousel post + 3 stories, **every day** (§1) | 06:30, 07:30 (after ANALYTICS) |
-| **12:00** | reel + its story (the day's strongest "hero" topic) | 09:45, 10:45 |
-| **21:00** | reel + its story | 18:45, 19:45 |
+| **12:00** | reel + its story (the day's strongest "hero" topic) | 21:40 the evening before (§4.A); empty → backup reel |
+| **21:00** | reel + its story | 09:45 the same day (§4.A); 18:45 finishes it or tops up the backup pool |
+| **21:40** | REEL_AHEAD: builds tomorrow's 12:00 reel (§4.A) | — |
 | **22:10, every 3 days** | PIVOT_REVIEW (§6b): deep page analysis; no virality → find why and pivot | — |
 
 **Operational revision V3 · 2026-12-16 · proposed for rollout.** Apply §0 controls, account checks, locks,
@@ -71,7 +72,12 @@ checked only at the final gate. From now on:
    text inside a generated frame. A wide real photo is used full height with a sweep, or as a vertical composite
    (photo over its own blurred fill); never stretched. Boards are cut and photos composed with
    `python3 news-reel/photo_prep.py cut|jpg|fit|cover` (no inline scripts). No shot holds longer than 4.2 s; no picture is used on two
-   beats in a row.
+   beats in a row. **Photo sources, in order (2026-12-19, Wikimedia throttling cost reels on 18–19 Dec):** (a) Wikimedia
+   Commons with the Workbench-start rules; after two empty or throttled answers go on, do not wait longer; (b) the
+   company's or institution's own newsroom, press kit or product page, credited to the owner; (c) when a host refuses
+   this container, fetch it server side with workbench `fetch_to_drive(url, folder_id, name, mime)` or
+   `refs_to_drive(urls, folder_id)` (drive_bridge.py) and download it from Drive. Never news-agency photos (AP, Reuters,
+   AFP, Getty) or another page's post. No usable real photo is not a reason to skip a reel: use photoreal frames.
 3. **On-screen text.** Word-synced captions sit in the upper third (the engine does this). Each beat has at most
    one chip, stamp, big number, heading or list; an overlay leaves with its shot; a number or name on screen must be
    in `allowed_claims`.
@@ -91,6 +97,44 @@ checked only at the final gate. From now on:
    full render started by −60 min, READY by −15 min. A run that is behind at a checkpoint drops optional work (second
    board, extra overlay, third headline round) instead of the checks. A reel that is not READY at −5 min is marked
    `FAILED` with the step it stopped at; the slot is not filled late.
+
+**§4.A Ahead production and backup reels (Mahdi 2026-12-19, «Apply all three», blocking; overrides every scheduled
+prompt that says "today's 12:00/21:00 reel" or "stop quietly if READY", and §2.1/§5 where they say "log and stop").**
+Cause: from 16 to 19 Dec 4 of 12 slots went out, because a 2–3 h production started 2 h 15 min before the slot and a
+late failure left the slot empty. From now on a reel is built at least `reel.lead_minutes` (360) before its slot, and
+an empty slot is filled from a pool of ready evergreen reels.
+1. **Which slot a REEL_PREPARE run builds.** Run `python3 meshkani-pro/scripts/tehran.py reel plan` and read the Drive
+   slot file of every slot it lists. (a) A slot already in progress (`RESEARCHING`…`QA`, with work saved) is finished
+   first, whatever its lead, while the §P time budget still allows READY by −15 min. (b) Otherwise the target is the
+   earliest slot with `buildable: true` whose file is missing, `FAILED` or `SKIPPED_*`. (c) If none, top up the backup
+   pool (point 3) when it has fewer than 2 `AVAILABLE` reels, else stop quietly. Steady state: the 21:40 REEL_AHEAD run
+   builds tomorrow's 12:00, the 09:45 run builds today's 21:00, the 18:45 run tops up the pool. A retry run (10:45,
+   19:45) only takes over a stale slot (§1.1) or stops; it never starts a new slot.
+2. **Building ahead.** Mark the package `"built_ahead": true` in `story.json` and the slot file, with `publish_at`.
+   Before `concept_gate.py` and `reel_gate.py`, append to the local `motion_history.json` copy the `gate.history_entry`
+   of every READY reel that will air before this one, in air order, so voice, gender, category, accent and cover are
+   checked against the reel that really comes before. The narration, overlays, caption and cover do not say when
+   (امروز، دیروز، امشب، این هفته, today…: `facts_gate.py` and `reel_gate.py` fail on them); write the event's date in
+   words where it matters. A topic still counts as hot when its anchor is under 72 h old at `publish_at`.
+   **Never run across a publish.** A prepare turn that is still working at 11:47 or 20:47 for another slot saves its
+   state (slot file status, `resume` = the step reached, `work/` kept) and ends the turn, so the publish run can start;
+   the next REEL_PREPARE run resumes it under point 1a. A retry run delivered after 11:45 or 20:45 stops at once.
+3. **Backup pool.** Drive `_automation/backup_reels/<REEL-NNN>/` holds complete packages that passed every gate of §P
+   (facts gate, concept gate, critics, cover pick, `reel_gate.py`): `reel.mp4`, `cover.jpg`, `story.mp4`,
+   `caption.txt` and the package files `reel_gate.py` reads, plus `backup.json` {content_id, created, expires (created
+   + 14 days), status AVAILABLE|USED, voice, voice_gender, category, acc}. `story.json` has `"backup": true`. Topics are
+   evergreen only: a myth checked with evidence, a scam and how to spot it, family readiness (internet cut, blackout,
+   earthquake), a how-to that does not depend on a date; facts that hold for at least 14 days, no day words. Keep 2
+   AVAILABLE with different narrator genders, categories and accents, so one always passes the publish-time gate.
+   Reels row: status `Backup`, Scheduled blank. An expired backup is not published: re-check its facts and extend
+   `expires`, or mark it USED with note `expired`.
+4. **Filling a slot (REEL_PUBLISH).** When the slot file is missing, `FAILED`, `SKIPPED_*`, still `RESEARCHING`…`QA`
+   at the start of the publish run, or its publish-time gate fails, take the oldest AVAILABLE, unexpired backup whose
+   `reel_gate.py` passes against the live `motion_history.json` (download its files from `backup_reels` first). Write
+   the slot file `READY` with `"backup": true`, the backup's content and the earlier state kept under `replaced`, then
+   publish it by §5 steps 4–11 with the AI label, set `backup.json` status USED and the Reels row Scheduled. If no
+   backup passes, log `no_backup` and stop; the slot stays empty. An unfinished package of that slot keeps its files
+   and is resumed for the next free slot only if its facts still hold and the day-word check passes; else `FAILED`.
 
 **Topic rules (Mahdi 2026-11-10, blocking):** «ریلز صدای جعلی قبلا منتشر شده، پس تکراریه… تو تاپیک‌ها مورد دیگر انتخاب کن».
 Run the live scan first (§000). Record the winner in Topic Bank, or use a verified eligible bank entry
@@ -485,7 +529,7 @@ a median of 140 sends per 1k reach, 26 s average watch and 46 % retention, stall
 8. **Narration pronunciation (blocking):** every word that `story_voice.mjs` lists in `voice/flags.json` is respelled
    with diacritics (اِعراب، کسره‌ی اضافه) or replaced, and the take is redone; every beat scores ≥ 0.86 in the
    speech-to-text check, except a beat whose only miss is a Latin name that passed `pron_test`. Numbers are written
-   out in words for the voice. Voices keep rotating (none of the last 12) and alternate between clearly different ages
+   out in words for the voice. Voices keep rotating (never the previous reel's voice, Mahdi 2026-12-19) and alternate between clearly different ages
    and energies, not only different names.
 9. **No duplicate uploads and no content lifted from other pages** (repost exclusion from recommendations).
 10. **World figures (user rule 2026-12-02, after Warren Buffett's death):** Mahdi: «ازین به بعد خبر های اینچنینی هم
@@ -737,8 +781,8 @@ routine in Iran — told so that people **send it to someone they care about**.
      md5/frame, concept gate, preflight: all hard. A hard fail is never published; fix it or take the next
      prompt from the rotation list (§4.0 rule 9). The slot is still never empty: the backlog or a re-engine on the
      next prompt fills it.
-   - **Narrator gender alternates** with the previous reel (male → female → male…), on top of the 12-reel id
-     rotation; the voice note in `audio_library.json` must differ in character too (age, energy, register).
+   - **Narrator gender alternates** with the previous reel (male → female → male…), and the voice is never the
+     previous reel's (Mahdi 2026-12-19 «با ریلز قبلی فرق داشته باشد», replaces the 12-reel window); the voice note in `audio_library.json` must differ in character too (age, energy, register).
    - **Sound-effect set differs** from each of the last 3 reels (Jaccard < 0.75 on the effect names in
      `reel.json → sfx`); whooshes stay ≤ 2 (§4.3 3c). The cue list is written per scene from the motion
      (counter ticks for numbers, glass pings for cards, bass drop for the reveal), never pasted from the last reel.
@@ -1748,9 +1792,9 @@ narrator talks, nothing attractive in the picture").
      (ready tracks: news-reel/sfx music files, ElevenLabs history/library tracks, licensed Drive music) and `sfx`
      (news-reel/sfx/*.mp3 plus ready library effects). Build it once from the account (list, do not generate),
      commit it, and refresh it weekly.
-   - **Voice:** pick by the story's mood from the library; **never the voice of any of the last 12 reels** (user rule 2026-10-31,
-     «صدای ۱۲ ریلز اخیر نباشه»; the gate checks `story.json → voice` against motion_history), so the library needs
-     at least 13 good voices: add more from the shared Voice Library, and alternate male/female across the day. Deep, husky
+   - **Voice:** pick by the story's mood from the library; **never the previous reel's voice** (Mahdi 2026-12-19,
+     «با ریلز قبلی فرق داشته باشد», replaces the 12-reel window of 2026-10-31; the gates check `story.json → voice` and
+     `cast.narrator.voice` against the last motion_history entry), and alternate male/female. Deep, husky
      voices for serious news; bright female voices for everyday/beauty/lifestyle.
    - **Music and sound effects:** choose from the library; generate a new one only when nothing fits, at most one
      new file a day. Rotate music tracks: not the track of the last 3 reels.
@@ -1893,14 +1937,15 @@ narrator talks, nothing attractive in the picture").
 1. Setup (§0.1), control (§0.2), slot `tehran.py reel publish`, lock `__reel_publish`.
 2. Reel slot file by status: `READY` → continue; `RESEARCHING…QA` → wait like §2.1; `PUBLISHING` /
    `NEEDS_RECONCILIATION` → reconcile only (§2.5 rules, container status + latest media); `PUBLISHED`
-   → stop; missing / `FAILED` / `SKIPPED_*` → log, stop.
+   → stop; missing / `FAILED` / `SKIPPED_*`, or not READY at the start of this run → fill the slot from the backup
+   pool (§4.A.4).
 3. Cap: at most 2 reels a day and never two for the same slot (slot files + live media). Identity and publishing limit as §2.1
    (limit ≥ 1). Duplicate guard: last 10 media — a REELS item with this caption → record it, done.
 3b. **Publish-time gate (user rule 2026-10-25, blocking).** Download the reel MP4 and the cover JPG from Drive
    (the exact files you will publish), the package's `story.json`, `cover_report.json` and `critic.json`, and
    `_automation/motion_history.json` (`config.json → google.motion_history_id`); run `python3 news-reel/reel_gate.py --dir <pkg> --history
    motion_history.json --reel <reel.mp4> --cover <cover.jpg>`. Exit 3 → status `SKIPPED_QA`, log the reasons,
-   do not publish. After a verified publish, append `gate.history_entry` to `motion_history.json` on Drive.
+   do not publish it; fill the slot from the backup pool (§4.A.4). After a verified publish, append `gate.history_entry` to `motion_history.json` on Drive.
 4. `tehran.py wait-until <slot>` (12:00 or 21:00); `check-deadline <slot_key>` must exit 0. `DRY_RUN` → stop here.
 5. `share_public` the MP4 and the cover. Re-check Kill Switch. Workbench `create_container('reel', {'media_type':
    'REELS', 'video_url': public_image_url(video_id), 'cover_url': public_image_url(cover_id), 'caption': <raw #>,

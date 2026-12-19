@@ -231,16 +231,27 @@ def main():
             if sx.get('whoosh', 0) > 2: fails.append(f"{sx['whoosh']} whooshes (max 2)")
             if tot >= 5 and max(sx.values()) > 0.4 * tot: fails.append(f'one sound effect is over 40% of all effects {sx}')
 
-    # 4b4. voice rotation (user rule 2026-10-31): not the narrator of any of the last 12 reels
+    # 4b4. voice rotation (Mahdi 2026-12-19 «با ریلز قبلی فرق داشته باشد», replaces the 12-reel window of 2026-10-31)
     vc = story.get('voice', '')
     lib = {v['id']: v for v in json.loads((HERE / 'audio_library.json').read_text()).get('voices', [])} if (HERE / 'audio_library.json').exists() else {}
     vg = (lib.get(vc) or {}).get('gender', '')
     if not vc: fails.append('story.json must name voice')
-    elif vc in [h.get('voice') for h in hist[-12:]]: fails.append(f'voice {vc} was used in the last 12 reels: pick another from audio_library.json')
+    elif hist and vc == hist[-1].get('voice'): fails.append(f'voice {vc} narrated the previous reel ({hist[-1].get("reel")}): pick another from audio_library.json')
     # user rule 2026-11-04 («صداها تکراری»): the narrator's gender alternates with the previous reel, so two reels in a
     # row never sound like the same person; the id rotation alone still gave four similar male narrators in a row
     if vg and hist and (hist[-1].get('voice_gender') or (lib.get(hist[-1].get('voice', '')) or {}).get('gender')) == vg:
         fails.append(f'narrator is {vg} like the previous reel ({hist[-1].get("reel")}): alternate the narrator gender (RUNBOOK §00.22)')
+    # 4b6. built ahead or backup (Mahdi 2026-12-19, RUNBOOK §4.A): no day words, and a backup is used before it expires
+    sys.path.insert(0, str(HERE)); from facts_gate import time_words
+    fails += time_words(story, d)
+    if story.get('backup'):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        bj = json.loads((d / 'backup.json').read_text()) if (d / 'backup.json').exists() else {}
+        today = datetime.now(ZoneInfo('Asia/Tehran')).strftime('%Y-%m-%d')
+        if not bj.get('expires'): fails.append('backup reel has no backup.json with expires (RUNBOOK §4.A)')
+        elif bj['expires'] < today: fails.append(f"backup expired on {bj['expires']}: its facts are not re-checked (RUNBOOK §4.A)")
+        if bj.get('status') == 'USED': fails.append('backup was already published (backup.json status USED)')
     # 4b5. sound-effect set variety (user rule 2026-11-04, «افکت‌هاش شبیه هم»): the set of effects differs from the last 3 reels
     sx_now = set((json.loads(rj.read_text()).get('sfx') or {}).keys()) if rj.exists() else set()
     for h in hist[-3:]:

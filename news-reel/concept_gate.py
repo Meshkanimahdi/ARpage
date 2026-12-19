@@ -233,7 +233,7 @@ def lint(d, kind, hist_path):
             if miss: f.append(f'cast «{nm}» missing {miss}')
         # the narrator rules of the final gate, asked here before any voice is paid for (2026-12-18)
         nar = cast.get('narrator') or {}
-        if nar.get('voice') and nar['voice'] in [x.get('voice') for x in hist[-12:]]: f.append(f"narrator voice {nar['voice']} was used in the last 12 reels: pick another from audio_library.json")
+        if nar.get('voice') and hist and nar['voice'] == hist[-1].get('voice'): f.append(f"narrator voice {nar['voice']} narrated the previous reel ({hist[-1].get('reel')}): pick another from audio_library.json")
         if nar.get('gender') and hist and hist[-1].get('voice_gender') == nar['gender']: f.append(f"narrator is {nar['gender']} like the previous reel ({hist[-1].get('reel')}): alternate the narrator gender (RUNBOOK §00.22)")
         # series decision cliffhanger (RUNBOOK §00.11a, 2026-11-03): every part but the last ends on a two-option vote
         se = c.get('series')
