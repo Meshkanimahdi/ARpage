@@ -875,6 +875,11 @@ routine in Iran — told so that people **send it to someone they care about**.
    comment-log rows landed in Stories).** Never pass data between cells in a plain global (`rows`, `data`,
    `values`, `res`…): build the payload and send it in the same cell, or use names prefixed `pub_<RUN_ID-hex>_`.
    Read back every sheet write.
+   **Functions are shared too (2026-12-19: the setup session's own `teh()` and `_sx()` replaced analytics.py's, so
+   `perf_refresh` and `put` failed in the 09:00 run).** At the start of every run, after drive_bridge.py, run the
+   whole of `analytics.py` and `ig_publish.py` as well (definitions only, so re-running restores any helper another
+   session overwrote). Every session, the setup session included, keeps its own code inside a function or uses
+   names prefixed with its RUN_ID hex; never define at top level a name that a `workbench/*.py` file defines.
 5. `RUN_ID` = `<phase>-<UTC yyyymmddHHMMSS>-<4 random hex>`.
 6. Slot: `python3 meshkani-pro/scripts/tehran.py slot <phase>`. If it returns no
    slot, write one log row (§3) "no slot window open" and stop.
