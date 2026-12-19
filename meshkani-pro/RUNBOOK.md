@@ -22,6 +22,18 @@ approval boundaries and budgets throughout. For creative and analytic conflicts 
 then earlier instructions. The opening schedule controls. Replace stored prompts using TRIGGER_PROMPTS_V3.md
 after staging validation. Until the installed version is checked, mark scheduler adoption unverified.
 
+**Workbench start (2026-12-19, blocking, first step of every run that touches Instagram, Drive or the sheet).**
+The Composio workbench is shared with other sessions; its global helpers were overwritten on 19 Dec (`_sx`, `teh`,
+`perf_refresh` with other signatures) and its Composio login dropped for two hours (every call 401). So each run first
+calls COMPOSIO_SEARCH_TOOLS with `session: {generate_id: true}` and passes that session id to every workbench call,
+then runs `exec(open('/mnt/files/meshkani_helpers.py').read(), globals()); helpers_ok()`. `{}` means ready. If the
+file is missing or `helpers_ok()` names a problem, paste `meshkani-pro/workbench/drive_bridge.py`, `analytics.py`,
+`ig_publish.py` and `session_helpers.py` in that order and check again. If the workbench still answers 401, use the
+direct tools for that run: COMPOSIO_MULTI_EXECUTE_TOOL / COMPOSIO_PROXY_EXECUTE for Instagram (account
+`instagram_beath-billow`) and the Google Sheets / Google Drive connectors for the sheet and files; log
+`workbench_down` once. Wikimedia API calls send `User-Agent: meshkani-pro-bot/1.0 (https://meshkani.pro)`, wait 1 s
+between calls and retry an empty answer twice with 10 s and 30 s pauses.
+
 **No-ask rule (Mahdi 2026-12-18, blocking, overrides any wording below that says to ask, wait or get approval).**
 Mahdi: «قراره برای هر تولید و انتشار اینقدر تایید بگیره از من؟ این چه اتوماسیونی هست». Scheduled runs never ask Mahdi
 and never wait for an answer. Inside the existing rules and budgets, decide, log the decision in Automation Log, and
