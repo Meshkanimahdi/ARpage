@@ -13,9 +13,8 @@ Daily schedule (Tehran, user rule **2026-11-10**, replaces the 2026-10-24 table)
 |---|---|---|
 | **06:00** | ANALYTICS: the daily review that starts the day (§6) | — |
 | **09:00** | carousel post + 3 stories, **every day** (§1) | 06:30, 07:30 (after ANALYTICS) |
-| **12:00** | reel + its story (the day's strongest "hero" topic) | 21:40 the evening before (§4.A); empty → backup reel |
-| **21:00** | reel + its story | 09:45 the same day (§4.A); 18:45 finishes it or tops up the backup pool |
-| **21:40** | REEL_AHEAD: builds tomorrow's 12:00 reel (§4.A) | — |
+| **12:00** | reel + its story (the day's strongest "hero" topic) | 18:45 the evening before, finished 09:45 (§4.A); empty → backup reel |
+| **21:00** | reel + its story | 09:45 the same day, finished 18:45 if paused (§4.A); empty → backup reel |
 | **22:10, every 3 days** | PIVOT_REVIEW (§6b): deep page analysis; no virality → find why and pivot | — |
 
 **Operational revision V3 · 2026-12-16 · proposed for rollout.** Apply §0 controls, account checks, locks,
@@ -107,9 +106,10 @@ an empty slot is filled from a pool of ready evergreen reels.
    slot file of every slot it lists. (a) A slot already in progress (`RESEARCHING`…`QA`, with work saved) is finished
    first, whatever its lead, while the §P time budget still allows READY by −15 min. (b) Otherwise the target is the
    earliest slot with `buildable: true` whose file is missing, `FAILED` or `SKIPPED_*`. (c) If none, top up the backup
-   pool (point 3) when it has fewer than 2 `AVAILABLE` reels, else stop quietly. Steady state: the 21:40 REEL_AHEAD run
-   builds tomorrow's 12:00, the 09:45 run builds today's 21:00, the 18:45 run tops up the pool. A retry run (10:45,
-   19:45) only takes over a stale slot (§1.1) or stops; it never starts a new slot.
+   pool (point 3) when it has fewer than 2 `AVAILABLE` reels, else stop quietly. Steady state: the 09:45 run builds
+   today's 21:00, the 18:45 run builds tomorrow's 12:00 (paused at 20:47 if needed, finished by the next 09:45 run).
+   A retry run (10:45, 19:45) takes over a stale slot (§1.1) or works on the backup pool; it never starts a new slot.
+   A backup build has no slot deadline: it pauses like any build and the next run with no slot target resumes it.
 2. **Building ahead.** Mark the package `"built_ahead": true` in `story.json` and the slot file, with `publish_at`.
    Before `concept_gate.py` and `reel_gate.py`, append to the local `motion_history.json` copy the `gate.history_entry`
    of every READY reel that will air before this one, in air order, so voice, gender, category, accent and cover are
