@@ -139,7 +139,18 @@ an empty slot is filled from a pool of ready evergreen reels.
 **Topic rules (Mahdi 2026-11-10, blocking):** «ریلز صدای جعلی قبلا منتشر شده، پس تکراریه… تو تاپیک‌ها مورد دیگر انتخاب کن».
 Run the live scan first (§000). Record the winner in Topic Bank, or use a verified eligible bank entry
 when nothing is hot. Check both reels and posts, require a documented new fact for updates per §V2.2,
-and mark Used after READY. Week Plan is advisory.
+and mark Used after READY. Week Plan is advisory, except rows marked `Mahdi` (below).
+**Week Plan rows marked `Mahdi` are binding (Mahdi 2026-12-20, «Make plan binding»; overrides §000 hot-first, §00.13
+and the Topic Bank order for those slots).** Mahdi picked them from the page's best reels and from live occasions
+(«الان همه چیز شده کریسمسی و این فرصت خوبیه»). A prepare run that builds slot date D (ahead or not, §4.A) reads the
+`Week Plan` row of D whose column F starts with `Mahdi`: column B for the 09:00 carousel, C for 12:00, D for 21:00,
+and builds that topic and angle. Everything else stays: live check of every fact against the official source named in
+the row (or a better primary one), the facts gate, the concept gate with the repeat check, the cover pick and all
+§P steps. Only these replace a planned topic, each logged with the reason in Automation Log: (a) its facts do not
+verify or it fails the concept gate after 3 rounds: take the closest topic of the same family (myth check, readiness,
+job, scam, occasion, famous story) from the live scan or Topic Bank; (b) a §000.10 world-figure or major breaking
+story, at most one slot a day, never an occasion slot on its own day. An occasion topic is never moved to a later
+date. PIVOT_REVIEW (§6b) and every other run never overwrite a `Mahdi` row; they plan only dates without one.
 **Pronunciation (Mahdi 2026-11-10):** a Persian word the voice may misread goes in `news-reel/fa_respell.json` in Finglish
 (Latin) for the TTS side only, e.g. نجارها → `najjarha` (it was read NEJJARHA). Listen to every job/group name.
 **Covers (Mahdi 2026-11-10):** a realistic photo with a headline on it, not a graphic YouTube-style thumbnail: little
@@ -2094,8 +2105,9 @@ Runs at 22:10 Tehran on days 1, 4, 7 … of the month (after the 21:00 publish).
    question + a practical checklist; 81–217 shares per 1k).
 4. **Pivot.** Write 3–5 concrete changes for the next 3 days (topic families, hook formulas, length, format, cover,
    carousel angle) to `_automation/insights.json` → `pivot` {date, viral: bool, diagnosis[], changes[], next_3_days[]}
-   — every PREPARE reads it first and it overrides older recommendations. Re-plan the sheet tab `Week Plan` for the
-   next 3 days (date, 09:00 carousel, 12:00 reel, 21:00 reel).
+   — every PREPARE reads it first and it overrides older recommendations, except binding `Mahdi` Week Plan rows.
+   Re-plan the sheet tab `Week Plan` for the next 3 days (date, 09:00 carousel, 12:00 reel, 21:00 reel), leaving
+   every row marked `Mahdi` in column F as it is.
 5. Sheet: append the review to `Weekly Analysis` (date, window, verdict, diagnosis, changes) and one Automation
    Log row `PIVOT_REVIEW`. Scheduled-task prompts and slot times are never changed here — propose those to Mahdi.
 6. Two-line summary.
