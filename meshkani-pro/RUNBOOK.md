@@ -128,6 +128,11 @@ an empty slot is filled from a pool of ready evergreen reels.
    AVAILABLE with different narrator genders, categories and accents, so one always passes the publish-time gate.
    Reels row: status `Backup`, Scheduled blank. An expired backup is not published: re-check its facts and extend
    `expires`, or mark it USED with note `expired`.
+   **Concept gate for a backup (2026-12-20, pending Mahdi's OK):** `concept.json` `story` has `"backup": true`,
+   `"heat": "evergreen"` and `evergreen_source` {url of the primary source, date_checked ≤ 14 days before
+   `story.date`}. `concept_gate.py` then sets no anchor-age limit (no `ai_anchor` is needed), and the "previous reel not
+   hot" alternation does not apply. An evergreen reel never counts as hot: the next merely fresh reel must still be
+   hot. The repeat check, the facts gate, the day-word ban and the practice spacing apply unchanged.
 4. **Filling a slot (REEL_PUBLISH).** When the slot file is missing, `FAILED`, `SKIPPED_*`, still `RESEARCHING`…`QA`
    at the start of the publish run, or its publish-time gate fails, take the oldest AVAILABLE, unexpired backup whose
    `reel_gate.py` passes against the live `motion_history.json` (download its files from `backup_reels` first). Write
@@ -151,6 +156,11 @@ verify or it fails the concept gate after 3 rounds: take the closest topic of th
 job, scam, occasion, famous story) from the live scan or Topic Bank; (b) a §000.10 world-figure or major breaking
 story, at most one slot a day, never an occasion slot on its own day. An occasion topic is never moved to a later
 date. PIVOT_REVIEW (§6b) and every other run never overwrite a `Mahdi` row; they plan only dates without one.
+In `concept.json` such a slot is `"heat": "evergreen"` with `story.plan_row` {date (the slot date D, = `publish_at` or
+`story.date`), slot, column (C 12:00 or D 21:00 for a reel, B 09:00 for a carousel), f (column F as written, starting
+`Mahdi`), topic} and `story.evergreen_source` {url, date_checked ≤ 14 days}. `concept_gate.py` accepts it with no
+anchor-age limit and skips the hot/fresh alternation for it (2026-12-20, pending Mahdi's OK). Every other concept-gate
+check stays, including the §00.0 safety/readiness rule and the V2.6 five-candidate list.
 **Pronunciation (Mahdi 2026-11-10):** a Persian word the voice may misread goes in `news-reel/fa_respell.json` in Finglish
 (Latin) for the TTS side only, e.g. نجارها → `najjarha` (it was read NEJJARHA). Listen to every job/group name.
 **Covers (Mahdi 2026-11-10):** a realistic photo with a headline on it, not a graphic YouTube-style thumbnail: little

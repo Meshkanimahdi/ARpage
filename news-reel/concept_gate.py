@@ -18,6 +18,8 @@ concept.json (reel):
    "cover": {"subject": "<real face/product/place>", "image": "real|generated", "pos": "(ignored: centred stack, §00.20)",
              "kicker": "", "sub": "", "logo": "<main subject only, or empty>"},
    "motion": {"prompt": "<catalog id>", "category": "", "scenes": [{"say": "", "layers": ["…", "…", "…", "…"]}]}}
+  story.heat: hot | fresh (dated ai_anchor) | evergreen (only with story.backup or a `Mahdi` story.plan_row
+  {date, slot, column, f, topic}; needs story.evergreen_source {url, date_checked}; RUNBOOK §4.A).
 concept.json (post): story, headlines, chosen, "format": "<prompts|checklist|before/after|…>",
    "slides": ["<slide 1 hook>", "<slide 2 useful item>", …, "<last: save/send ask>"], "cover": {subject, image}.
 """
@@ -37,6 +39,33 @@ def words(s):
     return len(re.sub(r'[*|]', ' ', s or '').split())
 
 
+# Week Plan columns per kind (RUNBOOK "Week Plan rows marked `Mahdi` are binding"): B 09:00 carousel, C 12:00, D 21:00
+PLAN_SLOTS = {'reel': {'C': '12:00', 'D': '21:00'}, 'post': {'B': '09:00'}}
+
+
+def evergreen_basis(d, st, kind):
+    """Why this concept may run as heat=evergreen (RUNBOOK §4.A, Mahdi 2026-12-20) -> (basis, fails).
+    basis 'backup': story.backup (or the package story.json) is true, a backup reel is evergreen by definition.
+    basis 'mahdi_row': story.plan_row copies a Week Plan row whose column F starts with `Mahdi`, for this slot."""
+    pkg = {}
+    try: pkg = json.loads((d / 'story.json').read_text()) if (d / 'story.json').exists() else {}
+    except ValueError: pass
+    if st.get('backup') or pkg.get('backup'): return 'backup', []
+    pr = st.get('plan_row')
+    if not pr: return None, []
+    if not isinstance(pr, dict): return None, ['story.plan_row must be {date, slot, column, f, topic} copied from the Week Plan row']
+    f = [f'story.plan_row.{k} missing' for k in ('date', 'slot', 'column', 'f', 'topic') if not pr.get(k)]
+    if pr.get('f') and not str(pr['f']).strip().startswith('Mahdi'):
+        f.append(f"story.plan_row.f «{str(pr['f'])[:40]}» does not start with Mahdi: only rows marked Mahdi are binding")
+    col, slot = str(pr.get('column') or '').upper(), str(pr.get('slot') or '')
+    if col and slot and PLAN_SLOTS[kind].get(col) != slot:
+        f.append(f"story.plan_row column {col} / slot {slot} is not a {kind} slot of the Week Plan ({', '.join(f'{k} {v}' for k, v in PLAN_SLOTS[kind].items())})")
+    days = {str(st.get(k) or '')[:10] for k in ('publish_at', 'date')} - {''}
+    if pr.get('date') and str(pr['date'])[:10] not in days:
+        f.append(f"story.plan_row.date {pr['date']} is not this reel's slot date ({' / '.join(sorted(days)) or 'story.date missing'})")
+    return (None, f) if f else ('mahdi_row', [])
+
+
 def lint(d, kind, hist_path):
     c = json.loads((d / 'concept.json').read_text())
     f = []
@@ -54,17 +83,36 @@ def lint(d, kind, hist_path):
     # تکراری…». Every reel stands on a real, recent AI development; the life impact is the angle, never the topic.
     st = c.get('story') or {}
     an = st.get('ai_anchor') or {}
-    miss = [k for k in ('what', 'who', 'date', 'url') if not an.get(k)]
-    if miss: f.append(f'story.ai_anchor {miss} missing: name the real AI development this stands on (what happened, who, date, source URL) — RUNBOOK §00.0')
     mix = st.get('mix')
     if mix not in ('news', 'practice', 'story'): f.append('story.mix must be news | practice | story (RUNBOOK §00.0)')
     import datetime as _dt
-    try:
-        age = (_dt.date.fromisoformat(str(st.get('date', ''))[:10]) - _dt.date.fromisoformat(str(an.get('date', ''))[:10])).days
-        lim = 14 if mix in ('news', 'practice') else 30
-        if age > lim: f.append(f'ai_anchor is {age} days old (max {lim} for mix={mix}): find a newer AI development')
-    except ValueError:
-        if an.get('date'): f.append('ai_anchor.date / story.date must be YYYY-MM-DD')
+    heat = st.get('heat')
+    if heat == 'evergreen':
+        # RUNBOOK §4.A + Week Plan rule (Mahdi 2026-12-20): a backup reel or a binding Mahdi row is evergreen. It stands
+        # on a checked source instead of a dated news anchor: no anchor-age limit, no hot/fresh alternation.
+        basis, bf = evergreen_basis(d, st, kind)
+        f += bf
+        if not basis and not bf:
+            f.append('heat=evergreen is only for a backup reel (story.backup: true) or a Week Plan row marked Mahdi (story.plan_row {date, slot, column, f, topic}) — RUNBOOK §4.A')
+        es = st.get('evergreen_source') or {}
+        if not isinstance(es, dict) or not (es.get('url') and es.get('date_checked')):
+            f.append('heat=evergreen needs story.evergreen_source {url, date_checked}: the primary source the facts were checked against, and when — RUNBOOK §4.A')
+        else:
+            if not re.match(r'https?://', str(es['url'])): f.append('story.evergreen_source.url must be a http(s) URL')
+            try:
+                gap = (_dt.date.fromisoformat(str(st.get('date', ''))[:10]) - _dt.date.fromisoformat(str(es['date_checked'])[:10])).days
+                if gap < 0: f.append(f"story.evergreen_source.date_checked {es['date_checked']} is after story.date")
+                elif gap > 14: f.append(f"story.evergreen_source.date_checked is {gap} days old (max 14): check the facts against the source again — RUNBOOK §4.A")
+            except ValueError: f.append('story.evergreen_source.date_checked / story.date must be YYYY-MM-DD')
+    else:
+        miss = [k for k in ('what', 'who', 'date', 'url') if not an.get(k)]
+        if miss: f.append(f'story.ai_anchor {miss} missing: name the real AI development this stands on (what happened, who, date, source URL) — RUNBOOK §00.0')
+        try:
+            age = (_dt.date.fromisoformat(str(st.get('date', ''))[:10]) - _dt.date.fromisoformat(str(an.get('date', ''))[:10])).days
+            lim = 14 if mix in ('news', 'practice') else 30
+            if age > lim: f.append(f'ai_anchor is {age} days old (max {lim} for mix={mix}): find a newer AI development')
+        except ValueError:
+            if an.get('date'): f.append('ai_anchor.date / story.date must be YYYY-MM-DD')
     # user rule 2026-11-25 (RUNBOOK §000): cover what everyone is talking about NOW, never repeat a story, teach fresh
     # things but not back to back. «تو داغ‌ترین خبرها رو اصلاً پوشش نمی‌دی… هیچ خبری نباید دوبار تکرار بشه مگر اینکه
     # آپدیت جدید ازش اومده باشه… آموزش موارد به‌روز، ولی نه پشت سر هم».
@@ -109,8 +157,7 @@ def lint(d, kind, hist_path):
             miss_ = [k_ for k_ in ('claim', 'evidence_url', 'event_date', 'source_date', 'why_iran', 'decision', 'reason') if not cd.get(k_)]
             if miss_: f.append(f'candidate {i_ + 1} missing {miss_}')
         if cands and sum(1 for cd in cands if cd.get('decision') == 'selected') != 1: f.append('exactly one candidate must have decision: selected')
-    heat = st.get('heat')
-    if heat not in ('hot', 'fresh'): f.append('story.heat must be hot (everyone is talking about it now, anchor ≤ 3 days) or fresh (anchor ≤ 7 days) — §000')
+    if heat not in ('hot', 'fresh', 'evergreen'): f.append('story.heat must be hot (everyone is talking about it now, anchor ≤ 3 days) or fresh (anchor ≤ 7 days) — §000; evergreen only for a backup reel or a Week Plan row marked Mahdi (§4.A)')
     try:
         _age = (_dt.date.fromisoformat(str(st.get('date', ''))[:10]) - _dt.date.fromisoformat(str(an.get('date', ''))[:10])).days
         if heat == 'hot' and _age > 3: f.append(f'heat=hot but the anchor is {_age} days old (max 3)')
