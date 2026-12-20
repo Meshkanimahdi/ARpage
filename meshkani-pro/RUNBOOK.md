@@ -128,6 +128,11 @@ an empty slot is filled from a pool of ready evergreen reels.
    AVAILABLE with different narrator genders, categories and accents, so one always passes the publish-time gate.
    Reels row: status `Backup`, Scheduled blank. An expired backup is not published: re-check its facts and extend
    `expires`, or mark it USED with note `expired`.
+   **Evergreen heat (Mahdi 2026-12-20, «اصلاح گیت را بساز»):** a backup's `concept.json` sets `story.heat:
+   "evergreen"`, `story.backup: true` and `story.evergreen_source {url, date_checked}` (the source re-checked live
+   within 3 days of `story.date`). `concept_gate.py` then skips the anchor-age and hot/fresh rules; every other check
+   stays (repeat check, facts gate, day words, practice spacing). An evergreen reel never counts as hot: the reel after
+   it must be hot. Tests: `python3 news-reel/tests/test_evergreen.py`.
 4. **Filling a slot (REEL_PUBLISH).** When the slot file is missing, `FAILED`, `SKIPPED_*`, still `RESEARCHING`…`QA`
    at the start of the publish run, or its publish-time gate fails, take the oldest AVAILABLE, unexpired backup whose
    `reel_gate.py` passes against the live `motion_history.json` (download its files from `backup_reels` first). Write
@@ -146,7 +151,9 @@ and the Topic Bank order for those slots).** Mahdi picked them from the page's b
 `Week Plan` row of D whose column F starts with `Mahdi`: column B for the 09:00 carousel, C for 12:00, D for 21:00,
 and builds that topic and angle. Everything else stays: live check of every fact against the official source named in
 the row (or a better primary one), the facts gate, the concept gate with the repeat check, the cover pick and all
-§P steps. Only these replace a planned topic, each logged with the reason in Automation Log: (a) its facts do not
+§P steps. A `Mahdi` row topic with no recent news anchor uses `story.heat: "evergreen"` with `story.plan_row {date, slot,
+owner, text}` copied from the row (owner = column F) and `story.evergreen_source {url, date_checked}`, so the concept
+gate's hot/fresh rule does not replace it (see §4.A.3 «Evergreen heat»). Only these replace a planned topic, each logged with the reason in Automation Log: (a) its facts do not
 verify or it fails the concept gate after 3 rounds: take the closest topic of the same family (myth check, readiness,
 job, scam, occasion, famous story) from the live scan or Topic Bank; (b) a §000.10 world-figure or major breaking
 story, at most one slot a day, never an occasion slot on its own day. An occasion topic is never moved to a later

@@ -10,7 +10,9 @@ any image, voice, engine or render. Nothing is generated until this passes.
   python3 news-reel/concept_gate.py --dir work/story --kind reel check     # exit 0 pass, 3 fix and repeat
 
 concept.json (reel):
-  {"story": {"summary", "source", "date", "field"},
+  {"story": {"summary", "source", "date", "field", "heat": "hot|fresh|evergreen",
+             evergreen only with "backup": true or "plan_row": {date, slot, owner: "Mahdi…", text}, and
+             "evergreen_source": {url, date_checked} — RUNBOOK §4.A.3, Mahdi 2026-12-20},
    "headlines": [{"text"}, {"text"}, {"text"}], "chosen": 0,
    "first_line": "<spoken line 1, must contain the chosen headline>",
    "hook": {"frame0": "<real photo/video of what, how big>", "motion": "push-in|whip|slam|…",
@@ -37,6 +39,33 @@ def words(s):
     return len(re.sub(r'[*|]', ' ', s or '').split())
 
 
+def _evergreen(c, st, kind):
+    """(is_evergreen, fails). heat=evergreen is allowed only for a backup reel (story.backup / concept backup, RUNBOOK
+    §4.A.3) or a reel built from a Week Plan row whose column F starts with `Mahdi` (story.plan_row {date, slot, owner:
+    "Mahdi", text}). It must name the source it rests on and when that source was checked live (story.evergreen_source
+    {url, date_checked}, checked within 3 days of story.date), so an old fact is never published unchecked."""
+    if st.get('heat') != 'evergreen': return False, []
+    import datetime as _dt
+    f = []
+    backup = bool(st.get('backup') or c.get('backup'))
+    pr = st.get('plan_row') if isinstance(st.get('plan_row'), dict) else {}
+    mahdi = bool(pr) and str(pr.get('owner', '')).strip().startswith('Mahdi') and all(pr.get(k) for k in ('date', 'slot', 'text'))
+    if kind != 'reel': f.append('heat=evergreen is for reels only (backup pool or a `Mahdi` Week Plan row)')
+    if not (backup or mahdi):
+        f.append('heat=evergreen needs story.backup: true (RUNBOOK §4.A.3) or story.plan_row {date, slot, owner: "Mahdi", text} '
+                 'copied from a Week Plan row whose column F starts with `Mahdi`; a normal news reel must be hot or fresh — §000')
+    es = st.get('evergreen_source') if isinstance(st.get('evergreen_source'), dict) else {}
+    if not (es.get('url') and es.get('date_checked')):
+        f.append('heat=evergreen needs story.evergreen_source {url, date_checked}: the source the facts rest on, re-checked live at build time')
+    else:
+        try:
+            gap = (_dt.date.fromisoformat(str(st.get('date', ''))[:10]) - _dt.date.fromisoformat(str(es['date_checked'])[:10])).days
+            if gap > 3 or gap < -1: f.append(f'evergreen_source.date_checked is {gap} days from story.date (re-check the source within 3 days of the build)')
+        except ValueError:
+            f.append('evergreen_source.date_checked / story.date must be YYYY-MM-DD')
+    return True, f
+
+
 def lint(d, kind, hist_path):
     c = json.loads((d / 'concept.json').read_text())
     f = []
@@ -59,10 +88,16 @@ def lint(d, kind, hist_path):
     mix = st.get('mix')
     if mix not in ('news', 'practice', 'story'): f.append('story.mix must be news | practice | story (RUNBOOK §00.0)')
     import datetime as _dt
+    # Evergreen path (Mahdi 2026-12-20, «اصلاح گیت را بساز»; RUNBOOK §4.A backup pool and the binding `Mahdi` Week Plan
+    # rows): a backup reel or a reel built from a `Mahdi` plan row may stand on a source that is not recent news.
+    # It names that source and when it was re-checked; the anchor-age and hot/fresh rules below do not apply to it,
+    # and it never counts as hot for the next reel. Every other check (repeat, facts gate, day words, spacing) stays.
+    evergreen, ev_fails = _evergreen(c, st, kind)
+    f += ev_fails
     try:
         age = (_dt.date.fromisoformat(str(st.get('date', ''))[:10]) - _dt.date.fromisoformat(str(an.get('date', ''))[:10])).days
         lim = 14 if mix in ('news', 'practice') else 30
-        if age > lim: f.append(f'ai_anchor is {age} days old (max {lim} for mix={mix}): find a newer AI development')
+        if age > lim and not evergreen: f.append(f'ai_anchor is {age} days old (max {lim} for mix={mix}): find a newer AI development')
     except ValueError:
         if an.get('date'): f.append('ai_anchor.date / story.date must be YYYY-MM-DD')
     # user rule 2026-11-25 (RUNBOOK §000): cover what everyone is talking about NOW, never repeat a story, teach fresh
@@ -110,7 +145,8 @@ def lint(d, kind, hist_path):
             if miss_: f.append(f'candidate {i_ + 1} missing {miss_}')
         if cands and sum(1 for cd in cands if cd.get('decision') == 'selected') != 1: f.append('exactly one candidate must have decision: selected')
     heat = st.get('heat')
-    if heat not in ('hot', 'fresh'): f.append('story.heat must be hot (everyone is talking about it now, anchor ≤ 3 days) or fresh (anchor ≤ 7 days) — §000')
+    if heat == 'evergreen': heat = None   # checked by _evergreen(); exempt from the hot/fresh rules below
+    elif heat not in ('hot', 'fresh'): f.append('story.heat must be hot (everyone is talking about it now, anchor ≤ 3 days), fresh (anchor ≤ 7 days) or evergreen (backup reel or a `Mahdi` Week Plan row only) — §000, §4.A')
     try:
         _age = (_dt.date.fromisoformat(str(st.get('date', ''))[:10]) - _dt.date.fromisoformat(str(an.get('date', ''))[:10])).days
         if heat == 'hot' and _age > 3: f.append(f'heat=hot but the anchor is {_age} days old (max 3)')
