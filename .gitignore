@@ -3,3 +3,5 @@ work/
 work_*/
 __pycache__/
 news-reel/release/reel.mp4
+# local tool links (e.g. playwright for the ESM render scripts after a container reset)
+/node_modules/
