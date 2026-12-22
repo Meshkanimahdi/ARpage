@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>meshkani.pro — AI-lab launch film (prompt 144)</title>
+<!-- Skill motion-graphy-2026, prompt 144 "Ora 2 image model launch film" (UI), built as its own engine.
+     Look from the prompt: white canvas, one typeface (Vazirmatn), black ink, real images (here: the reel's own AI-made
+     frames, tagged), captions typed word by word at the time they are spoken; every control (prompt bar, settings panel,
+     caption pill) is liquid glass: the scene behind is frosted (backdrop blur ~14px), a thick bright rim, a top sheen and
+     a soft lift shadow; a slow pastel aura in the reel's colours drifts behind the glass so it never sits on plain white.
+     The one emphasized word of a beat (*…* in story.json) types in a red→amber gradient with a faint glow.
+     Motion rules kept: camera drifts 1.0→1.04 inside every scene and the next scene starts at the zoom the last one
+     ended on; nothing appears instantly (eased fades ≥ 0.3 s); image changes on 16th notes with a tick; scene changes
+     land on phrase starts (beat starts); the drop (scene 3) carries the impact; no full stops on screen.
+     Banned and kept out: selection-box highlights, beat-snapped slams, white flashes, 3D, templates.
+     Structure kept (7 scenes): name (collage drifts out, name types, then the category line) → value (full-screen flashes
+     on 16ths with the line typed in white) → drop (glass prompt bar types a prompt, result card changes style every 16th,
+     a black style chip rolls names above a thumbnail strip) → moodboard (9 images fly into a 3×3 grid and circle the
+     result as the line types) → "better" (two typed lines, emphasized word in the gradient) → settings (glass panel with
+     3 sliders moving as each is named, hue shift and seeds rolling on 16ths, blurred wash behind) → end (images burst
+     outward behind a glass caption pill, the name types on, hold 2 s).
+     Allowed edits (SKILL.md): 22 s → the voiced length, 1440x1440 → 1080x1920, the product → the reel's story (a mock
+     "launch" of an AI-made copycat shop, labelled as a reconstruction), library music + library SFX (page standard).
+     Data: story.json beats[{id, text, scene{type: name|value|drop|mood|better|settings|end, …}}], imgs[12], photos4[4],
+     acc, ai_tag, end_text, end_sub, handle + timeline.json. Pure seek(t): every style is computed from t. -->
+<style>
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2); }
+  @font-face { font-family: V; font-weight: 900; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-900-normal.woff2); unicode-range: U+0000-00FF; }
+  @font-face { font-family: V; font-weight: 500; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-arabic-500-normal.woff2); }
+  @font-face { font-family: V; font-weight: 500; src: url(/logo-motion/node_modules/@fontsource/vazirmatn/files/vazirmatn-latin-500-normal.woff2); unicode-range: U+0000-00FF; }
+  :root { --ink: #111214; --acc: #E5484D; --amb: #F2B544; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #fff; }
+  #root { position: absolute; inset: 0; overflow: hidden; background: #fff; font-family: V; font-weight: 900; color: var(--ink); }
+  #cam { position: absolute; inset: 0; transform-origin: 540px 900px; }
+  .ab { position: absolute; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; }
+  .im { position: absolute; object-fit: cover; border-radius: 26px; box-shadow: 0 18px 50px rgba(17,18,20,.16); }
+  .glass { position: absolute; border-radius: 44px; background: rgba(255,255,255,.34); backdrop-filter: blur(14px) saturate(1.5);
+           -webkit-backdrop-filter: blur(14px) saturate(1.5); box-shadow: inset 0 2px 0 rgba(255,255,255,.95), inset 0 0 0 2px rgba(255,255,255,.7),
+           inset 0 -10px 24px rgba(255,255,255,.25), 0 24px 60px rgba(17,18,20,.16); overflow: hidden; }
+  .glass::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 46%; border-radius: 44px 44px 0 0;
+           background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,0)); pointer-events: none; }
+  .grad { background: linear-gradient(90deg, var(--acc), var(--amb)); -webkit-background-clip: text; background-clip: text; color: transparent;
+          filter: drop-shadow(0 0 18px rgba(229,72,77,.35)); }
+  #cap { position: absolute; left: 70px; right: 70px; top: 1400px; height: 150px; display: flex; align-items: center; justify-content: center; }
+  #cap .pill { position: relative; font: 900 54px/1.35 V; white-space: nowrap; padding: 14px 34px 22px; }
+  #tag { position: absolute; left: 40px; right: 40px; text-align: center; bottom: 290px; font: 500 30px V; color: rgba(17,18,20,.62); background: rgba(255,255,255,.7); border-radius: 14px; padding: 4px 14px 8px; }
+</style>
+</head>
+<body>
+<div id="root"><div id="cam"></div><div id="cap"></div><div id="tag"></div></div>
+<script>
+const Q = new URLSearchParams(location.search), DIR = Q.get('dir') || '/work/story/';
+const U = s => s.startsWith('/') ? s : DIR + s, $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, pr = (t, a, b) => cl((t - a) / (b - a));
+const ex = k => 1 - Math.pow(2, -10 * cl(k)), io = k => { k = cl(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const BPM = 120, N16 = 60 / BPM / 4;                       // the music bed is 120 BPM: a 16th note is 0.125 s
+const ISSUES = [], B = []; let S, TL, END, IM = [], P4 = [];
+const ltr = s => s.replace(/([A-Za-z][A-Za-z0-9 .'&-]*[A-Za-z0-9.]|[A-Za-z])/g, m => `<bdi dir="ltr">${m}</bdi>`);
+const ink = s => ltr(String(s)).replace(/\*([^*]+)\*/g, '<span class="grad">$1</span>').replace(/[.]+(?=\s|$|<)/g, '');   // no full stops on screen
+// text typed letter by letter between t0 and t1 (eased fade per letter ≥ 0.3 s)
+function typed(s, t, t0, t1) {
+  const chars = [...s], n = chars.length; if (t < t0) return '';
+  let out = ''; for (let i = 0; i < n; i++) { const ti = t0 + (t1 - t0) * i / n, k = pr(t, ti, ti + .3); if (k <= 0) break; out += k >= 1 ? chars[i] : `<span style="opacity:${io(k).toFixed(2)}">${chars[i]}</span>`; }
+  return out;
+}
+// slow pastel aura (brand colours) so the glass never sits on plain white
+function aura(t, v = 0) {
+  const a = 40 * Math.sin(t * .45 + v), b = 40 * Math.cos(t * .37 + v);
+  return `<div class="ab" style="left:${(-260 + a).toFixed(0)}px;top:${(300 + b).toFixed(0)}px;width:900px;height:900px;border-radius:50%;background:radial-gradient(closest-side,rgba(229,72,77,.22),rgba(229,72,77,0))"></div>` +
+    `<div class="ab" style="left:${(420 - b).toFixed(0)}px;top:${(980 + a).toFixed(0)}px;width:960px;height:960px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,181,68,.24),rgba(242,181,68,0))"></div>` +
+    `<div class="ab" style="left:${(380 + a).toFixed(0)}px;top:${(-200 - b).toFixed(0)}px;width:760px;height:760px;border-radius:50%;background:radial-gradient(closest-side,rgba(160,120,255,.16),rgba(160,120,255,0))"></div>`;
+}
+const glass = (x, y, w, h, inner, o = 1, r = 44, st = '') => o <= 0 ? '' : `<div class="glass" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${r}px;opacity:${o.toFixed(2)};${st}">${inner}</div>`;
+const img = (src, x, y, w, h, o = 1, st = '') => o <= 0 ? '' : `<img class="im" src="${U(src)}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${w.toFixed(0)}px;height:${h.toFixed(0)}px;opacity:${o.toFixed(2)};${st}">`;
+const n16 = (t, t0) => Math.floor(Math.max(0, t - t0) / N16);
+// a deterministic, blurred QR-like square (never a scannable code)
+function qr(x, y, s, blur = 5) {
+  let r = ''; const n = 17, c = s / n; let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const fin = (i < 5 && j < 5) || (i < 5 && j > 11) || (i > 11 && j < 5); if (fin ? ((i % 4 === 0 || j % 4 === 0 || (i % 4 === 2 && j % 4 === 2))) : rnd() > .52) r += `<rect x="${(j * c).toFixed(1)}" y="${(i * c).toFixed(1)}" width="${c.toFixed(1)}" height="${c.toFixed(1)}"/>`; }
+  return `<svg class="ab" style="left:${x}px;top:${y}px;filter:blur(${blur}px)" width="${s}" height="${s}"><g fill="#111214">${r}</g></svg>`;
+}
+const WT = (b, s, n = 0) => { const hits = b.words.map((w, i) => w.w.includes(s) ? i : -1).filter(i => i >= 0); if (!hits.length) { ISSUES.push(`${b.bt.id}: no word "${s}"`); return b.a + .5; } return b.wt(hits[Math.min(n, hits.length - 1)]); };
+
+window.ready = (async () => {
+  S = await (await fetch(U('story.json'))).json(); TL = await (await fetch(U('timeline.json'))).json();
+  END = TL.total; IM = S.imgs || []; P4 = S.photos4 || [];
+  if (IM.length < 12) ISSUES.push('story.json imgs: need 12 images (prompt 144 collage)');
+  const shown = t => t.replace(/\[[^\]]*\]/g, '').replace(/\{([^|}]*)\|[^}]*\}/g, '$1').trim().split(/\s+/);
+  for (const bt of S.beats) {
+    const L = TL.lines[bt.id]; if (!L) { ISSUES.push('no timing for ' + bt.id); continue; }
+    let on = false;
+    const words = shown(bt.text).map(w => { if (w.startsWith('*')) on = true; const k = on || /\*/.test(w); if (/\*[.…،؛!؟?]*$/.test(w)) on = false; return {w: w.replace(/\*/g, ''), k}; });
+    const wt = j => { const i = Math.round(cl(j / Math.max(1, words.length - 1)) * (L.words.length - 1)); return (L.words[i] || [L.start])[0]; };
+    B.push({bt, sc: bt.scene || {}, L, words, wt});
+  }
+  B.forEach((b, i) => { b.i = i; b.a = i ? b.L.start - .08 : 0; b.b = i + 1 < B.length ? B[i + 1].L.start - .08 : TL.end_start; });
+  await document.fonts.ready; await Promise.all(['900 40px V', '500 40px V'].map(f => document.fonts.load(f, 'مغازه Google Norton QR 394')));
+  await Promise.all([...IM, ...P4].map(n => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = U(n); })));
+  // scenes + sound: a tick per image change (thinned), typing on typed lines, shimmer on the emphasized word,
+  // bass_drop on the drop and the logo, notify on the delivery text, sweep_soft on the burst (no whoosh on every cut)
+  const SC = [];
+  for (const b of B) {
+    const ty = b.sc.type, sfx = [[b.a + .05, 'typing', .22]];
+    const ks = b.words.findIndex(w => w.k); if (ks >= 0) sfx.push([b.wt(ks), ty === 'name' ? 'bass_drop' : 'shimmer', .3]);
+    if (ty === 'value') for (let q = 0; q < 8; q++) sfx.push([b.a + .3 + q * N16 * 2, 'tick', .18]);
+    if (ty === 'drop') { sfx.push([b.a + .02, 'bass_drop', .5]); for (let q = 0; q < 6; q++) sfx.push([b.a + 1.2 + q * N16 * 4, 'tick', .18]); }
+    if (ty === 'mood') sfx.push([WT(b, 'پیامکِ') , 'notify', .4]);
+    if (ty === 'settings') (b.sc.sliders || []).forEach(sl => sfx.push([WT(b, sl[2]), 'tick', .3]));
+    if (ty === 'end') sfx.push([b.a + .1, 'sweep_soft', .3]);
+    // two framings per beat when it is long (a hit at the middle phrase), so no idea holds over 3.2 s
+    const mid = b.b - b.a > 3.4 ? b.wt(Math.floor(b.words.length / 2)) : null;
+    SC.push({t0: b.a, t1: mid || b.b, type: ty, bg: b.bt.id, sfx});
+    if (mid) SC.push({t0: mid, t1: b.b, type: ty, bg: b.bt.id + '.1', sfx: [[mid, 'tick', .2]]});
+  }
+  SC.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .2, 'bass_drop', .45]]});
+  window.SCENES = SC; window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
+  for (const s of SC) if (s.t1 - s.t0 > 3.2 && s.type !== 'end') ISSUES.push(`idea ${s.bg} holds ${(s.t1 - s.t0).toFixed(1)} s (> 3.2)`);
+  $('tag').textContent = S.ai_tag || 'تصویرها ساختِ AI';
+  seek(0);
+})();
+
+function scene(b, t) {
+  const s = b.sc, A = b.a, Z = b.b, u = t - A, d = Z - A;
+  let r = aura(t, b.i);
+  switch (s.type) {
+    case 'name': {      // 1. collage drifts out, the name types large, then the category line
+      const k = ex(pr(t, A, A + .8));
+      IM.slice(0, 12).forEach((src, i) => { const ang = i / 12 * Math.PI * 2 + .3, rad = mix(260, 520, io(pr(t, A, Z + .6))) + 30 * Math.sin(t * .8 + i);
+        const w = 250 + 40 * (i % 3), x = 540 + rad * Math.cos(ang) - w / 2, y = 980 + rad * .82 * Math.sin(ang) - w * .6;
+        r += img(src, x, y, w, w * 1.2, cl(k * 2 - i * .05) * .95, `transform:rotate(${(((i * 37) % 13) - 6).toFixed(0)}deg)`); });
+      r += glass(150, 820, 780, 330, '', ex(pr(t, A + .2, A + .7)));
+      r += `<div class="t" style="top:860px;font-size:104px">${typed(s.name || '', t, A + .15, A + .15 + .9)}</div>`;
+      r += `<div class="t" style="top:1010px;font:500 46px V;color:#555">${typed(s.cat || '', t, A + Math.min(1.4, d * .55), A + Math.min(2.2, d * .8))}</div>`;
+      const tq = Math.min(WT(b, s.stampword || 'قلابی'), b.a + 1.0), kq = pr(t, tq - .05, tq + .3);
+      if (kq > 0) r += `<div class="ab" style="left:300px;top:1190px;width:480px;text-align:center;padding:8px 0 18px;border:10px solid var(--acc);border-radius:26px;color:var(--acc);font:900 96px V;background:rgba(255,255,255,.85);transform:rotate(-7deg) scale(${mix(1.6, 1, ex(kq)).toFixed(3)});opacity:${cl(kq * 3).toFixed(2)}">${s.stamp || 'قلابی'}</div>`;
+      r += `<div class="t" style="top:240px;font-size:72px;line-height:1.25;padding:6px 0;background:rgba(255,255,255,.82);opacity:${ex(pr(t, 0, .4)).toFixed(2)}">${ink((S.headline || '').split('|')[0].trim())}</div>` +
+           `<div class="t" style="top:340px;font-size:78px;line-height:1.25;padding:6px 0 14px;background:rgba(255,255,255,.82);opacity:${ex(pr(t, .1, .5)).toFixed(2)}">${ink((S.headline || '').split('|')[1] || '')}</div>`;
+      return r;
+    }
+    case 'value': {     // 2. full-screen flashes switch on 16th notes (every 2nd, kept calm), the line typed in white
+      const i = n16(t, A + .3) >> 1, src = IM[(i + 3) % IM.length], k = ex(pr(t, A, A + .35));
+      r += img(src, 0, 0, 1080, 1920, k, 'border-radius:0;box-shadow:none') + `<div class="ab" style="inset:0;background:linear-gradient(rgba(17,18,20,.15),rgba(17,18,20,.55));opacity:${k.toFixed(2)}"></div>`;
+      r += `<div class="t" style="top:860px;font-size:88px;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45)">${typed(s.line || '', t, A + .25, A + Math.min(1.6, d * .7))}</div>`;
+      return r;
+    }
+    case 'drop': {      // 3. the drop: glass prompt bar types; result card changes style every 16th; style chip rolls; thumbnail strip
+      const kb = ex(pr(t, A, A + .45));
+      r += glass(80, 260, 920, 150, `<div class="ab" style="right:40px;top:46px;font:900 40px V">${typed(s.prompt || '', t, A + .1, A + 1.1)}<span style="opacity:${(Math.floor(t * 3) % 2).toFixed(0)}">|</span></div>` +
+        `<div class="ab" style="left:28px;top:30px;width:90px;height:90px;border-radius:50%;background:var(--ink);color:#fff;font:900 50px/86px V;text-align:center">↑</div>`, kb);
+      const roll = n16(t, A + 1.2) >> 2, sty = (s.styles || ['?'])[roll % (s.styles || ['?']).length], kr = ex(pr(t, A + 1.1, A + 1.5));
+      r += `<div class="ab" style="left:0;right:0;top:470px;text-align:center;opacity:${kr.toFixed(2)}"><span style="display:inline-block;background:var(--ink);color:#fff;font:900 40px V;padding:10px 30px 16px;border-radius:999px">سبک: ${sty}</span></div>`;
+      const src = IM[(roll * 5 + 1) % IM.length];
+      r += `<div class="ab" style="left:140px;top:560px;width:800px;height:700px;opacity:${kr.toFixed(2)};transform:scale(${mix(.96, 1, ex(pr(t, A + 1.1, A + 1.7))).toFixed(3)})">` +
+        `<div class="ab" style="inset:0;border-radius:36px;background:#fff;box-shadow:0 30px 80px rgba(17,18,20,.18)"></div>` + img(src, 30, 30, 740, 500, 1) +
+        `<div class="ab" style="right:40px;top:570px;font:900 48px V">${s.product || 'هدیه‌ی کریسمس'}</div>` +
+        `<div class="ab" style="left:40px;top:565px;background:var(--ink);color:#fff;font:900 36px V;padding:10px 26px 14px;border-radius:999px">خرید</div></div>`;
+      for (let q = 0; q < 6; q++) r += img(IM[(roll + q * 2) % IM.length], 130 + q * 140, 1285, 105, 105, kr * (q === roll % 6 ? 1 : .55), `border-radius:18px;${q === roll % 6 ? 'outline:5px solid var(--ink)' : ''}`);
+      const ks = ex(pr(t, A + 1.6, A + 2.1));
+      r += `<div class="ab" style="left:0;right:0;top:170px;text-align:center;opacity:${ks.toFixed(2)}"><span style="font:500 34px V;color:#555;background:rgba(255,255,255,.8);padding:6px 20px 10px;border-radius:14px">${ltr(s.src || '')}</span></div>`;
+      return r;
+    }
+    case 'mood': {      // 4. 9 images fly into a 3×3 grid and circle the result (the delivery text with a blurred code)
+      const S0 = 270, G = 20, x0 = 540 - (S0 * 1.5 + G), y0 = 560;
+      for (let q = 0; q < 9; q++) { if (q === 4) continue; const kq = ex(pr(t, A + q * .06, A + .5 + q * .06)), gx = x0 + (q % 3) * (S0 + G), gy = y0 + Math.floor(q / 3) * (S0 + G);
+        const fx = 540 + 900 * Math.cos(q * 1.9), fy = 900 + 1100 * Math.sin(q * 2.3);
+        r += img(IM[(q + 6) % IM.length], mix(fx, gx, kq), mix(fy, gy, kq), S0, S0, cl(kq * 1.4), 'border-radius:22px'); }
+      const kc = ex(pr(t, A + .5, A + 1.0)), cx = x0 + S0 + G, cy = y0 + S0 + G;
+      r += `<div class="ab" style="left:${cx - 40}px;top:${cy - 120}px;width:${S0 + 80}px;height:${S0 + 240}px;border-radius:30px;background:#fff;box-shadow:0 30px 70px rgba(17,18,20,.25);opacity:${kc.toFixed(2)};transform:scale(${mix(.8, 1, kc).toFixed(3)})">` +
+        `<div class="ab" style="left:18px;right:18px;top:18px;background:#E9E9EB;border-radius:22px;padding:14px 18px 18px;font:500 26px/1.4 V;color:#111">${s.bubble || ''}</div>` + qr(85, 200, 180, 4) + `</div>`;
+      r += glass(170, 1250, 740, 140, `<div class="t" style="top:30px;font-size:58px">${typed(s.tag || '', t, A + .9, A + 1.8)}</div>`, ex(pr(t, A + .8, A + 1.2)));
+      return r;
+    }
+    case 'better': {    // 5. two typed lines; the emphasized number types in the gradient with a faint glow
+      r += img(P4[1] || IM[0], 140, 260, 800, 560, ex(pr(t, A, A + .5)) * .9);
+      r += `<div class="t" style="top:900px;font-size:50px">${typed(s.l1 || '', t, A + .2, A + .9)}</div>`;
+      const tk = b.words.findIndex(w => w.k), tb = tk >= 0 ? b.wt(tk) : A + 1;
+      r += `<div class="t grad" style="top:1010px;font-size:190px;line-height:1.1">${typed(s.big || '', t, tb - .1, tb + .6)}</div>`;
+      r += `<div class="t" style="top:1260px;font:500 36px V;color:#666;opacity:${ex(pr(t, tb + .4, tb + .8)).toFixed(2)}">${ltr(s.src || '')}</div>`;
+      return r;
+    }
+    case 'settings': {  // 6. glass panel with 3 sliders, each moving as named; hue shifts and seeds roll on 16ths behind the glass
+      const seed = n16(t, A) >> 2, src = P4[(seed % 2) ? 2 : 3] || IM[seed % IM.length], hue = (u * 40) % 360;
+      r += img(src, 90, 220, 900, 1300, 1, `filter:hue-rotate(${hue.toFixed(0)}deg) saturate(1.2);border-radius:40px`);
+      r += `<div class="ab" style="left:60px;top:200px;width:960px;height:1340px;border-radius:44px;background:radial-gradient(circle at ${(50 + 20 * Math.sin(u)).toFixed(0)}% 40%,rgba(229,72,77,.25),rgba(242,181,68,.15),rgba(255,255,255,0))"></div>`;
+      let rows = ''; (s.sliders || []).forEach(([name, val, cue], i) => { const tc = WT(b, cue), k = io(pr(t, tc - .15, tc + .55)), y = 140 + i * 230;
+        rows += `<div class="ab" style="right:60px;top:${y}px;font:900 48px V">${name}</div><div class="ab" style="left:60px;top:${y + 6}px;font:900 42px V;color:var(--acc);opacity:${ex(pr(t, tc, tc + .35)).toFixed(2)}">${val}</div>` +
+          `<div class="ab" style="left:60px;right:60px;top:${y + 100}px;height:14px;border-radius:7px;background:rgba(17,18,20,.15)"><div style="position:absolute;right:0;top:0;bottom:0;width:${(12 + 86 * k).toFixed(1)}%;border-radius:7px;background:linear-gradient(270deg,var(--amb),var(--acc))"></div>` +
+          `<div style="position:absolute;right:calc(${(12 + 86 * k).toFixed(1)}% - 26px);top:-19px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25)"></div></div>`; });
+      r += glass(110, 520, 860, 760, `<div class="t" style="top:40px;font:900 44px V;color:#333">تنظیماتِ تله</div>` + rows, ex(pr(t, A, A + .45)));
+      return r;
+    }
+    case 'end': {       // 7. images burst outward behind a glass caption pill; the tips type on
+      const kb = io(pr(t, A, A + 1.6));
+      IM.forEach((src, i) => { const ang = i / IM.length * Math.PI * 2 + i * .21, rad = mix(40, 760, kb) * (1 + .15 * (i % 3)), w = 180 + 30 * (i % 4);
+        r += img(src, 540 + rad * Math.cos(ang) - w / 2, 860 + rad * 1.3 * Math.sin(ang) - w / 2, w, w, cl(1.2 - kb * .7)); });
+      const tips = s.tips || [], t1 = WT(b, 'تایپ'), t2 = WT(b, 'اسکن');
+      r += glass(110, 620, 860, 430, `<div class="t" style="top:60px;font-size:60px">${typed('✓ ' + (tips[0] || ''), t, t1 - .6, t1 + .3)}</div><div class="t" style="top:200px;font-size:60px">${typed('✕ ' + (tips[1] || ''), t, t2 - .7, t2 + .2)}</div>` +
+        `<div class="t" style="top:330px;font:500 34px V;color:#555">${ltr(s.src || '')}</div>`, ex(pr(t, A + .3, A + .8)));
+      return r;
+    }
+  }
+  return r;
+}
+function endCard(u) {   // the name types on with "out now" under it, held 2 s (here: the handle and the send line)
+  const k = ex(pr(u, 0, .5)), lines = (S.end_text || '').split('|').map(x => x.trim());
+  return aura(u + 99, 3) + IM.slice(0, 6).map((src, i) => img(src, 540 + 380 * Math.cos(i * 1.05 + u * .2) - 90, 900 + 520 * Math.sin(i * 1.05 + u * .2) - 90, 180, 180, .35)).join('') +
+    glass(90, 560, 900, 560, lines.map((l, i) => `<div class="t" style="top:${70 + i * 130}px;font-size:66px">${typed(l, u + 0, .1 + i * .5, .9 + i * .5)}</div>`).join('') +
+      `<div class="t" style="top:360px;font:500 40px V;color:#555;opacity:${ex(pr(u, 1, 1.5)).toFixed(2)}">${S.end_sub || ''}</div>`, k) +
+    `<div class="t" style="top:1220px;font-size:64px;letter-spacing:2px;opacity:${ex(pr(u, .8, 1.3)).toFixed(2)}" dir="ltr">${S.handle || 'MESHKANI.PRO'}</div>`;
+}
+let ZPREV = 1;
+function seek(t) {
+  if (!B.length) return;
+  let bi = 0; for (let i = 0; i < B.length; i++) if (t >= B[i].a) bi = i;
+  const endOn = t >= TL.end_start, b = B[bi];
+  // camera drift: 1.0→1.04 inside each scene; the next scene starts at the zoom the previous one ended on
+  const z0 = 1 + .04 * bi, z = endOn ? 1 + .04 * B.length + .02 * pr(t, TL.end_start, END) : z0 + .04 * io(pr(t, b.a, b.b));
+  const zz = 1 + (z - 1) % .2;                         // keep the cumulative zoom gentle (wraps every 5 scenes inside a fade)
+  const h = endOn ? endCard(t - TL.end_start) : scene(b, t);
+  const cam = $('cam'); cam.style.transform = `scale(${zz.toFixed(4)})`;
+  if (cam._h !== h) { cam._h = h; cam.innerHTML = h; }
+  caption(b, t, endOn);
+}
+function caption(b, t, endOn) {     // captions typed word by word at the time they are spoken, in a glass pill
+  const cap = $('cap');
+  if (endOn || t > b.L.end + .3 || ['value', 'mood', 'end'].includes(b.sc.type) && false) { if (cap._k) { cap.innerHTML = ''; cap._k = null; } return; }
+  let j = -1; for (let q = 0; q < b.words.length; q++) if (t >= b.wt(q) - .04) j = q;
+  if (j < 0) { if (cap._k) { cap.innerHTML = ''; cap._k = null; } return; }
+  const c0 = Math.floor(j / 4) * 4, ch = b.words.slice(c0, Math.min(j + 1, c0 + 4));
+  const html = ch.map((w, q) => { const tw = b.wt(c0 + q), k = io(pr(t, tw - .04, tw + .26)), txt = w.w.replace(/[.]+$/, '');
+    return `<span style="opacity:${k.toFixed(2)}" ${/^[A-Za-z0-9]/.test(txt) ? 'dir="ltr"' : ''} class="${w.k ? 'grad' : ''}">${txt}</span>`; }).join(' ');
+  const key = html; if (cap._k === key) return; cap._k = key;
+  cap.innerHTML = `<div class="glass pill" style="position:relative">${html}</div>`;
+}
+window.seek = seek;
+</script>
+</body>
+</html>
