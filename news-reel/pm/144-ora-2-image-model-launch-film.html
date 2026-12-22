@@ -130,17 +130,17 @@ function scene(b, t) {
   let r = aura(t, b.i);
   switch (s.type) {
     case 'name': {      // 1. collage drifts out, the name types large, then the category line
-      const k = ex(pr(t, A, A + .8));
+      const k = 1;   // frame 0 is already a full picture (hook)
       IM.slice(0, 12).forEach((src, i) => { const ang = i / 12 * Math.PI * 2 + .3, rad = mix(260, 520, io(pr(t, A, Z + .6))) + 30 * Math.sin(t * .8 + i);
         const w = 250 + 40 * (i % 3), x = 540 + rad * Math.cos(ang) - w / 2, y = 980 + rad * .82 * Math.sin(ang) - w * .6;
         r += img(src, x, y, w, w * 1.2, cl(k * 2 - i * .05) * .95, `transform:rotate(${(((i * 37) % 13) - 6).toFixed(0)}deg)`); });
-      r += glass(150, 820, 780, 330, '', ex(pr(t, A + .2, A + .7)));
-      r += `<div class="t" style="top:860px;font-size:104px">${typed(s.name || '', t, A + .15, A + .15 + .9)}</div>`;
-      r += `<div class="t" style="top:1010px;font:500 46px V;color:#555">${typed(s.cat || '', t, A + Math.min(1.4, d * .55), A + Math.min(2.2, d * .8))}</div>`;
-      const tq = Math.min(WT(b, s.stampword || 'قلابی'), b.a + 1.0), kq = pr(t, tq - .05, tq + .3);
+      r += glass(110, 820, 860, 330, '', 1);
+      r += `<div class="t" style="top:868px;font-size:90px">${typed(s.name || '', t, A - 1, A - .5)}</div>`;
+      r += `<div class="t" style="top:1010px;font:500 46px V;color:#555">${typed(s.cat || '', t, A + .35, A + 1.0)}</div>`;
+      const tq = Math.min(WT(b, s.stampword || 'قلابی'), b.a + .45), kq = pr(t, tq - .05, tq + .3);
       if (kq > 0) r += `<div class="ab" style="left:300px;top:1190px;width:480px;text-align:center;padding:8px 0 18px;border:10px solid var(--acc);border-radius:26px;color:var(--acc);font:900 96px V;background:rgba(255,255,255,.85);transform:rotate(-7deg) scale(${mix(1.6, 1, ex(kq)).toFixed(3)});opacity:${cl(kq * 3).toFixed(2)}">${s.stamp || 'قلابی'}</div>`;
-      r += `<div class="t" style="top:240px;font-size:72px;line-height:1.25;padding:6px 0;background:rgba(255,255,255,.82);opacity:${ex(pr(t, 0, .4)).toFixed(2)}">${ink((S.headline || '').split('|')[0].trim())}</div>` +
-           `<div class="t" style="top:340px;font-size:78px;line-height:1.25;padding:6px 0 14px;background:rgba(255,255,255,.82);opacity:${ex(pr(t, .1, .5)).toFixed(2)}">${ink((S.headline || '').split('|')[1] || '')}</div>`;
+      r += `<div class="t" style="top:240px;font-size:72px;line-height:1.25;padding:6px 0;background:rgba(255,255,255,.82);opacity:1">${ink((S.headline || '').split('|')[0].trim())}</div>` +
+           `<div class="t" style="top:340px;font-size:78px;line-height:1.25;padding:6px 0 14px;background:rgba(255,255,255,.82);opacity:1">${ink((S.headline || '').split('|')[1] || '')}</div>`;
       return r;
     }
     case 'value': {     // 2. full-screen flashes switch on 16th notes (every 2nd, kept calm), the line typed in white
@@ -185,6 +185,7 @@ function scene(b, t) {
         r += `<div class="ab" style="left:0;right:0;top:820px;text-align:center;opacity:${kc.toFixed(2)};transform:translateY(${mix(24, 0, kc).toFixed(1)}px)"><span class="glass pill" style="position:relative;display:inline-block;font:900 44px V;padding:12px 38px 18px">${chips[ci][1]}</span></div>`; }
       r += `<div class="t" style="top:940px;font-size:50px;white-space:normal;padding:0 90px;line-height:1.35">${typed(s.l1 || '', t, A + .2, A + 1.1)}</div>`;
       const tk = b.words.findIndex(w => w.k), tb = tk >= 0 ? b.wt(tk) : A + 1;
+      if (t < tb - .1) r += `<div class="t" style="top:1060px;font-size:190px;line-height:1.1;color:rgba(17,18,20,.12)">؟؟؟ دلار</div>`;
       r += `<div class="t grad" style="top:1060px;font-size:190px;line-height:1.1">${typed(s.big || '', t, tb - .1, tb + .6)}</div>`;
       r += `<div class="t" style="top:1290px;font:500 36px V;color:#666;opacity:${ex(pr(t, tb + .4, tb + .8)).toFixed(2)}" dir="rtl">${chips.length ? '' : s.src || ''}</div>`;
       return r;
@@ -203,10 +204,10 @@ function scene(b, t) {
     case 'end': {       // 7. images burst outward behind a glass caption pill; the tips type on
       const kb = io(pr(t, A, A + 1.6));
       IM.forEach((src, i) => { const ang = i / IM.length * Math.PI * 2 + i * .21, rad = mix(40, 540, kb) * (1 + .15 * (i % 3)), w = 180 + 30 * (i % 4);
-        r += img(src, 540 + rad * Math.cos(ang) - w / 2, 860 + rad * 1.3 * Math.sin(ang) - w / 2, w, w, cl(1.2 - kb * .7)); });
+        r += img(src, 540 + rad * Math.cos(ang) - w / 2, Math.max(150, Math.min(1250 - w, 860 + rad * 1.3 * Math.sin(ang) - w / 2)), w, w, cl(1.2 - kb * .7)); });
       const tips = s.tips || [], t1 = WT(b, 'تایپ'), t2 = WT(b, 'اسکن');
       r += glass(90, 560, 900, 440, `<div class="t" style="top:60px;font-size:54px;direction:rtl">${typed('✓ ' + (tips[0] || ''), t, t1 - .6, t1 + .3)}</div><div class="t" style="top:190px;font-size:54px;direction:rtl">${typed('✕ ' + (tips[1] || ''), t, t2 - .7, t2 + .2)}</div>` +
-        `<div class="t" style="top:320px;font:500 34px V;color:#555">${ltr(s.src || '')}</div>`, ex(pr(t, A + .3, A + .8)));
+        `<div class="t" style="top:320px;font:500 34px V;color:#555">${ltr(s.src || '')}</div>`, ex(pr(t, t1 - .9, t1 - .5)));
       if (s.send) { const ts = WT(b, s.send[0]), kq = ex(pr(t, ts - .1, ts + .35));   // the share line drops in when it is spoken
         r += `<div class="ab" style="left:0;right:0;top:1090px;text-align:center;opacity:${kq.toFixed(2)};transform:translateY(${mix(30, 0, kq).toFixed(1)}px)"><span style="display:inline-block;background:var(--ink);color:#fff;font:900 46px V;padding:16px 44px 22px;border-radius:999px">➤ ${s.send[1]}</span></div>`; }
       return r;
@@ -216,8 +217,8 @@ function scene(b, t) {
 }
 function endCard(u) {   // the name types on with "out now" under it, held 2 s (here: the handle and the send line)
   const k = ex(pr(u, 0, .5)), lines = (S.end_text || '').split('|').map(x => x.trim());
-  return aura(u + 99, 3) + IM.slice(0, 6).map((src, i) => img(src, 540 + 380 * Math.cos(i * 1.05 + u * .2) - 90, 900 + 520 * Math.sin(i * 1.05 + u * .2) - 90, 180, 180, .35)).join('') +
-    glass(90, 560, 900, 560, lines.map((l, i) => `<div class="t" style="top:${70 + i * 130}px;font-size:66px">${typed(l, u + 0, .1 + i * .5, .9 + i * .5)}</div>`).join('') +
+  return aura(u + 99, 3) + IM.slice(0, 6).map((src, i) => img(src, 540 + 420 * Math.cos(Math.PI * (i + .5) / 6 + .15 * Math.sin(u * .6)) - 80, 330 - 150 * Math.sin(Math.PI * (i + .5) / 6) - 80 + 10 * Math.sin(u + i), 160, 160, .45)).join('') +
+    glass(90, 560, 900, 560, lines.map((l, i) => `<div class="t" style="top:${70 + i * 130}px;font-size:54px">${typed(l, u + 0, .1 + i * .5, .9 + i * .5)}</div>`).join('') +
       `<div class="t" style="top:360px;font:500 40px V;color:#555;opacity:${ex(pr(u, 1, 1.5)).toFixed(2)}">${S.end_sub || ''}</div>`, k) +
     `<div class="t" style="top:1220px;font-size:64px;letter-spacing:2px;opacity:${ex(pr(u, .8, 1.3)).toFixed(2)}" dir="ltr">${S.handle || 'MESHKANI.PRO'}</div>`;
 }
@@ -240,8 +241,9 @@ function caption(b, t, endOn) {     // captions typed word by word at the time t
   if (endOn || t > b.L.end + .3 || ['value', 'mood', 'end'].includes(b.sc.type) && false) { if (cap._k) { cap.innerHTML = ''; cap._k = null; } return; }
   let j = -1; for (let q = 0; q < b.words.length; q++) if (t >= b.wt(q) - .04) j = q;
   if (j < 0) { if (cap._k) { cap.innerHTML = ''; cap._k = null; } return; }
-  const c0 = Math.floor(j / 4) * 4, ch = b.words.slice(c0, Math.min(j + 1, c0 + 4));
-  const html = ch.map((w, q) => { const tw = b.wt(c0 + q), k = io(pr(t, tw - .04, tw + .26)), txt = w.w.replace(/[.]+$/, '');
+  if (!b.CH) { b.CH = []; let c = 0, n = 0; b.words.forEach((w, q) => { if (n === 4) { c = q; n = 0; } b.CH.push(c); n++; if (/[.!؟?]$/.test(w.w.replace(/\*/g, ''))) n = 4; }); }
+  const c0 = b.CH[j], ch = b.words.slice(c0, j + 1);
+  const html = ch.map((w, q) => { const tw = b.wt(c0 + q), k = .35 + .65 * io(pr(t, tw - .04, tw + .26)), txt = w.w.replace(/[.]+$/, '');
     return `<span style="opacity:${k.toFixed(2)}" ${/^[A-Za-z0-9]/.test(txt) ? 'dir="ltr"' : ''} class="${w.k ? 'grad' : ''}">${txt}</span>`; }).join(' ');
   const key = html; if (cap._k === key) return; cap._k = key;
   cap.innerHTML = `<div class="glass pill" style="position:relative">${html}</div>`;
