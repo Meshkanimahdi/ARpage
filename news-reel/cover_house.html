@@ -38,6 +38,7 @@ const TONE=Q.get('tone')==='light'?'light':'dark'; if(TONE==='light')document.bo
 if(Q.get('a'))document.documentElement.style.setProperty('--a',Q.get('a'));
 const l1=Q.get('l1')||'', l2=Q.get('l2')||'', chip=Q.get('chip')||'', cr=Q.get('credit')||'';
 $('l1').textContent=l1; $('l2').textContent=l2; $('cr').textContent=cr;
+if(/\bAI\b/.test(cr)){const c=$('cr');c.style.cssText='position:absolute;right:60px;top:270px;bottom:auto;left:auto;font:800 34px VB;color:#fff;background:rgba(17,17,17,.62);padding:10px 26px 16px;border-radius:14px;direction:rtl;unicode-bidi:plaintext';}   // an AI-made background gets a readable label inside the 3:4 grid crop (so the image cannot pass as a real photo)
 if(chip)$('chip').textContent=chip; else $('chip').remove();
 if(!l1||!l2)ISSUES.push('house cover needs two lines: l1 (subject + event, white) and l2 (the viewer\'s stake, accent colour)');
 if(/[❓❔?؟]\s*$/.test(l2)&&l2.length<6)ISSUES.push('line 2 is only a question mark');
