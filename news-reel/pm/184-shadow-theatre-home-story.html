@@ -54,6 +54,8 @@
   #phone .rows div { margin: 26px 34px 0; height: 26px; border-radius: 8px; background: #eee; }
   #hookt { position: absolute; left: 30px; right: 30px; top: 250px; text-align: center; font: 800 120px/1.18 Vaz; letter-spacing: -1px; color: var(--ink); direction: rtl; opacity: 0; }
   #hookt b { color: var(--acc); }
+  #aitag { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font: 500 30px Vaz; color: rgba(35,32,27,.75); direction: rtl; }
+  #aitag span { background: rgba(251,250,246,.85); padding: 6px 22px 10px; border-radius: 10px; }
   #sub { position: absolute; left: 70px; right: 150px; top: 1500px; height: 130px; display: flex; align-items: center; justify-content: center; direction: rtl; }
   #sub .strip { display: inline-block; padding: 12px 40px 22px; background: #fffdf7; font: 800 62px/1.3 Vaz; white-space: nowrap; transform: rotate(-1.2deg);
                 clip-path: polygon(0 6%, 4% 0, 30% 5%, 62% 0, 96% 4%, 100% 0, 100% 94%, 96% 100%, 70% 95%, 34% 100%, 3% 96%, 0 100%); }
@@ -88,6 +90,7 @@
   <div id="sub"></div>
   <div id="end"><div class="disc"></div><h1></h1><p></p></div>
   <div id="handle"></div>
+  <div id="aitag"></div>
   <div id="tear"></div>
 </div>
 <script src="/logo-motion/node_modules/gsap/dist/gsap.min.js"></script>
@@ -129,9 +132,9 @@ function liftState(t, it) { const k = E.i3(P(t, it.t1, it.t1 + .35)); return {h:
 function place(t, it) {
   const el = it.el; if (t < it.t0 - .1 || t > it.t1 + .4) { el.style.opacity = 0; return; }
   const d = dropState(t, it), l = liftState(t, it), h = d.h + l.h, s = 1 + h * .22;
-  const W = it.w, H = el.offsetHeight || it.hh || W;
+  const W = it.w; el.style.width = W + 'px';   // width first, so the measured height is the laid-out one (large print images)
+  const H = el.offsetHeight || it.hh || W;
   const x = it.x - W / 2 + d.dx, y = it.y - H / 2 + (l.dy || 0) - h * 40;
-  el.style.width = W + 'px';
   el.style.transform = `translate(${x}px,${y}px) rotate(${(it.r || 0) + d.dr}deg) scale(${s * d.sx},${s * d.sy})`;
   el.style.opacity = Math.min(d.op, l.op);
   const sh = it.flat ? .6 : 1;
@@ -223,6 +226,7 @@ window.ready = (async () => {
   const H = s => (s || '').replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/\|/g, '<br>');
   $('hookt').innerHTML = H(S.hook_title); $('end').querySelector('h1').innerHTML = H(S.end_text); $('end').querySelector('p').textContent = S.end_sub || '';
   $('handle').textContent = (S.handle || '').toUpperCase().replace('@', '');
+  if (S.ai_tag) $('aitag').innerHTML = '<span>' + S.ai_tag + '</span>';   // story.ai_tag: AI-image / reconstruction label, on until the end card
   // pen circle on the phone (drawn in world coordinates over the range bar)
   if (phone && phone.circleT) { phone.el.firstChild.insertAdjacentHTML('beforeend', `<svg style="position:absolute;left:-30px;top:560px" width="490" height="160" viewBox="0 0 490 160"><path class="pc" d="M40,90 C40,20 450,10 455,80 C460,150 60,160 30,95 C20,70 90,40 160,38" fill="none" stroke="#E2672B" stroke-width="10" stroke-linecap="round" stroke-dasharray="1300" stroke-dashoffset="1300"/></svg>`); phone.el.firstChild.style.position = 'relative'; }
   await document.fonts.ready; await Promise.all(['500', '800'].map(w => document.fonts.load(`${w} 40px Vaz`, 'آزمایش MIT')));
@@ -263,7 +267,7 @@ function seek(t) {
   // shadow theatre (the turn)
   const th = BEATS.find(b => b.theatre), tb = th && th.theatre, T = $('theatre');
   if (tb && t >= tb.t0 && t < tb.t1) {
-    T.style.opacity = 1; const k = P(t, tb.t0, tb.t1), g = E.io(P(t, th.words[8] ? th.words[8].a : tb.t0 + 1.5, (th.words[11] || {e: tb.t1}).e));
+    T.style.opacity = 1; const k = P(t, tb.t0, tb.t1), TI = S.theatre_in || [8, 11], g = E.io(P(t, th.words[TI[0]] ? th.words[TI[0]].a : tb.t0 + 1.5, (th.words[TI[1]] || {e: tb.t1}).e));   // story.theatre_in: word range in which the drift group walks in
     const flut = Math.sin(t * 7.3) * 1.2 + Math.sin(t * 3.1) * 1.0;
     T.querySelector('.light').style.transform = `scale(${1 + .03 * Math.sin(t * 2)}) skewX(${flut * .4}deg)`;
     if ($('drift')) { $('drift').setAttribute('transform', `translate(${lerp(760, 0, g)},${lerp(-40, 0, g)})`); $('drift').setAttribute('opacity', (.25 + .6 * g).toFixed(3)); }
@@ -287,6 +291,7 @@ function seek(t) {
   const te = TL.end_start, ke = spring(t - te - .1, .55), en = $('end');
   en.style.opacity = t >= te ? 1 : 0; en.style.transform = `translateY(${(1 - Math.min(1, ke)) * 500}px) rotate(${(1 - ke) * 6}deg)`;
   $('handle').style.opacity = E.o(P(t, te + .5, te + 1));
+  $('aitag').style.opacity = t < te ? 1 : 0;
 }
 window.seek = seek;
 </script>
