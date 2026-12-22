@@ -110,10 +110,12 @@ window.ready = (async () => {
     if (ty === 'mood') sfx.push([WT(b, 'پیامکِ') , 'notify', .4]);
     if (ty === 'settings') (b.sc.sliders || []).forEach(sl => sfx.push([WT(b, sl[2]), 'tick', .3]));
     if (ty === 'end') sfx.push([b.a + .1, 'sweep_soft', .3]);
-    // two framings per beat when it is long (a hit at the middle phrase), so no idea holds over 3.2 s
-    const mid = b.b - b.a > 3.4 ? b.wt(Math.floor(b.words.length / 2)) : null;
-    SC.push({t0: b.a, t1: mid || b.b, type: ty, bg: b.bt.id, sfx});
-    if (mid) SC.push({t0: mid, t1: b.b, type: ty, bg: b.bt.id + '.1', sfx: [[mid, 'tick', .2]]});
+    // a long beat is cut into parts at spoken words (≤3 s each); every part is a new framing (punch-in cut) and
+    // its scene changes content per part (image swap, chips), so no idea holds over 3.2 s
+    const n = b.b - b.a > 3.2 ? Math.ceil((b.b - b.a) / 2.8) : 1, WTS = b.L.words.map(w => w[0]);
+    b.P = [b.a]; for (let q = 1; q < n; q++) { const goal = b.a + (b.b - b.a) * q / n;   // cut on the spoken word nearest the even split
+      b.P.push(WTS.reduce((m, x) => Math.abs(x - goal) < Math.abs(m - goal) ? x : m, WTS[0] || goal)); } b.P.push(b.b);
+    for (let q = 0; q < n; q++) SC.push({t0: b.P[q], t1: b.P[q + 1], type: ty, bg: b.bt.id + (q ? '.' + q : ''), sfx: q ? [[b.P[q], 'tick', .2]] : sfx});
   }
   SC.push({t0: TL.end_start, t1: END, type: 'end', bg: 'end', sfx: [[TL.end_start + .2, 'bass_drop', .45]]});
   window.SCENES = SC; window.START = 0; window.DURATION = END; window.ISSUES = ISSUES;
@@ -122,8 +124,9 @@ window.ready = (async () => {
   seek(0);
 })();
 
+const partOf = (b, t) => { let q = 0; for (let i = 1; i < (b.P || []).length - 1; i++) if (t >= b.P[i]) q = i; return q; };
 function scene(b, t) {
-  const s = b.sc, A = b.a, Z = b.b, u = t - A, d = Z - A;
+  const s = b.sc, A = b.a, Z = b.b, u = t - A, d = Z - A, p = partOf(b, t);
   let r = aura(t, b.i);
   switch (s.type) {
     case 'name': {      // 1. collage drifts out, the name types large, then the category line
@@ -170,15 +173,20 @@ function scene(b, t) {
       const kc = ex(pr(t, A + .5, A + 1.0)), cx = x0 + S0 + G, cy = y0 + S0 + G;
       r += `<div class="ab" style="left:${cx - 40}px;top:${cy - 120}px;width:${S0 + 80}px;height:${S0 + 240}px;border-radius:30px;background:#fff;box-shadow:0 30px 70px rgba(17,18,20,.25);opacity:${kc.toFixed(2)};transform:scale(${mix(.8, 1, kc).toFixed(3)})">` +
         `<div class="ab" style="left:18px;right:18px;top:18px;background:#E9E9EB;border-radius:22px;padding:14px 18px 18px;font:500 26px/1.4 V;color:#111">${s.bubble || ''}</div>` + qr(85, 200, 180, 4) + `</div>`;
-      r += glass(170, 1250, 740, 140, `<div class="t" style="top:30px;font-size:58px">${typed(s.tag || '', t, A + .9, A + 1.8)}</div>`, ex(pr(t, A + .8, A + 1.2)));
+      r += glass(170, 380, 740, 140, `<div class="t" style="top:30px;font-size:58px">${typed(s.tag || '', t, A + .9, A + 1.8)}</div>`, ex(pr(t, A + .8, A + 1.2)));
       return r;
     }
     case 'better': {    // 5. two typed lines; the emphasized number types in the gradient with a faint glow
-      r += img(P4[1] || IM[0], 140, 260, 800, 560, ex(pr(t, A, A + .5)) * .9);
-      r += `<div class="t" style="top:900px;font-size:50px">${typed(s.l1 || '', t, A + .2, A + .9)}</div>`;
+      // per part: the picture cuts to the next one and the next scope chip (from src «a · b · c») drops in
+      const pics = [P4[1] || IM[0], IM[2], IM[7], IM[10]], chips = s.chips || [];   // chips: [[spoken cue word, label]]
+      r += img(pics[p % pics.length], 140, 230, 800, 560, ex(pr(t, A, A + .5)) * .95, `transform:scale(${mix(1.06, 1, ex(pr(t, b.P[p], b.P[p] + .4))).toFixed(3)})`);
+      let ci = -1; chips.forEach(([cue], i) => { if (t >= WT(b, cue) - .05) ci = i; });
+      if (ci >= 0) { const tc = WT(b, chips[ci][0]) - .05, kc = ex(pr(t, tc, tc + .3));
+        r += `<div class="ab" style="left:0;right:0;top:820px;text-align:center;opacity:${kc.toFixed(2)};transform:translateY(${mix(24, 0, kc).toFixed(1)}px)"><span class="glass pill" style="position:relative;display:inline-block;font:900 44px V;padding:12px 38px 18px">${chips[ci][1]}</span></div>`; }
+      r += `<div class="t" style="top:940px;font-size:50px;white-space:normal;padding:0 90px;line-height:1.35">${typed(s.l1 || '', t, A + .2, A + 1.1)}</div>`;
       const tk = b.words.findIndex(w => w.k), tb = tk >= 0 ? b.wt(tk) : A + 1;
-      r += `<div class="t grad" style="top:1010px;font-size:190px;line-height:1.1">${typed(s.big || '', t, tb - .1, tb + .6)}</div>`;
-      r += `<div class="t" style="top:1260px;font:500 36px V;color:#666;opacity:${ex(pr(t, tb + .4, tb + .8)).toFixed(2)}">${ltr(s.src || '')}</div>`;
+      r += `<div class="t grad" style="top:1060px;font-size:190px;line-height:1.1">${typed(s.big || '', t, tb - .1, tb + .6)}</div>`;
+      r += `<div class="t" style="top:1290px;font:500 36px V;color:#666;opacity:${ex(pr(t, tb + .4, tb + .8)).toFixed(2)}" dir="rtl">${chips.length ? '' : s.src || ''}</div>`;
       return r;
     }
     case 'settings': {  // 6. glass panel with 3 sliders, each moving as named; hue shifts and seeds roll on 16ths behind the glass
@@ -194,11 +202,13 @@ function scene(b, t) {
     }
     case 'end': {       // 7. images burst outward behind a glass caption pill; the tips type on
       const kb = io(pr(t, A, A + 1.6));
-      IM.forEach((src, i) => { const ang = i / IM.length * Math.PI * 2 + i * .21, rad = mix(40, 760, kb) * (1 + .15 * (i % 3)), w = 180 + 30 * (i % 4);
+      IM.forEach((src, i) => { const ang = i / IM.length * Math.PI * 2 + i * .21, rad = mix(40, 540, kb) * (1 + .15 * (i % 3)), w = 180 + 30 * (i % 4);
         r += img(src, 540 + rad * Math.cos(ang) - w / 2, 860 + rad * 1.3 * Math.sin(ang) - w / 2, w, w, cl(1.2 - kb * .7)); });
       const tips = s.tips || [], t1 = WT(b, 'تایپ'), t2 = WT(b, 'اسکن');
-      r += glass(110, 620, 860, 430, `<div class="t" style="top:60px;font-size:60px">${typed('✓ ' + (tips[0] || ''), t, t1 - .6, t1 + .3)}</div><div class="t" style="top:200px;font-size:60px">${typed('✕ ' + (tips[1] || ''), t, t2 - .7, t2 + .2)}</div>` +
-        `<div class="t" style="top:330px;font:500 34px V;color:#555">${ltr(s.src || '')}</div>`, ex(pr(t, A + .3, A + .8)));
+      r += glass(90, 560, 900, 440, `<div class="t" style="top:60px;font-size:54px;direction:rtl">${typed('✓ ' + (tips[0] || ''), t, t1 - .6, t1 + .3)}</div><div class="t" style="top:190px;font-size:54px;direction:rtl">${typed('✕ ' + (tips[1] || ''), t, t2 - .7, t2 + .2)}</div>` +
+        `<div class="t" style="top:320px;font:500 34px V;color:#555">${ltr(s.src || '')}</div>`, ex(pr(t, A + .3, A + .8)));
+      if (s.send) { const ts = WT(b, s.send[0]), kq = ex(pr(t, ts - .1, ts + .35));   // the share line drops in when it is spoken
+        r += `<div class="ab" style="left:0;right:0;top:1090px;text-align:center;opacity:${kq.toFixed(2)};transform:translateY(${mix(30, 0, kq).toFixed(1)}px)"><span style="display:inline-block;background:var(--ink);color:#fff;font:900 46px V;padding:16px 44px 22px;border-radius:999px">➤ ${s.send[1]}</span></div>`; }
       return r;
     }
   }
@@ -220,7 +230,8 @@ function seek(t) {
   const z0 = 1 + .04 * bi, z = endOn ? 1 + .04 * B.length + .02 * pr(t, TL.end_start, END) : z0 + .04 * io(pr(t, b.a, b.b));
   const zz = 1 + (z - 1) % .2;                         // keep the cumulative zoom gentle (wraps every 5 scenes inside a fade)
   const h = endOn ? endCard(t - TL.end_start) : scene(b, t);
-  const cam = $('cam'); cam.style.transform = `scale(${zz.toFixed(4)})`;
+  const pq = endOn ? 0 : partOf(b, t), FR = ['50% 46%', '50% 40%', '50% 54%', '50% 46%'];   // punch-in framing per part
+  const cam = $('cam'); cam.style.transformOrigin = FR[pq % FR.length]; cam.style.transform = `scale(${(zz + .035 * (pq % 2)).toFixed(4)})`;
   if (cam._h !== h) { cam._h = h; cam.innerHTML = h; }
   caption(b, t, endOn);
 }
