@@ -21,7 +21,7 @@ def ok(name, cond, detail=''):
     if not cond: FAILS.append(name)
 
 
-def run(story_patch, prev_heat='fresh', concept_patch=None):
+def run(story_patch, prev_heat='fresh', concept_patch=None, kind='reel'):
     """Lint a copy of the fixture concept; returns the lint fails that concern heat, anchor age or evergreen."""
     c = copy.deepcopy(BASE)
     c['story'].update(story_patch)
@@ -34,7 +34,7 @@ def run(story_patch, prev_heat='fresh', concept_patch=None):
         (d / 'hist.json').write_text(json.dumps(h, ensure_ascii=False))
         import io, contextlib
         with contextlib.redirect_stdout(io.StringIO()):
-            cg.lint(d, 'reel', str(d / 'hist.json'))
+            cg.lint(d, kind, str(d / 'hist.json'))
         fails = json.loads((d / 'concept_gate.json').read_text())['lint_fails']
     return [x for x in fails if 'heat' in x or 'ai_anchor is' in x or 'evergreen' in x or 'previous reel was not a hot' in x]
 
@@ -78,6 +78,14 @@ r = run({'heat': 'evergreen', 'date': '2026-12-21', 'ai_anchor': OLD, 'backup': 
 ok('a source checked 11 days before the build fails', any('date_checked is 11 days' in x for x in r), r)
 r = run({'heat': 'evergreen', 'date': '2026-12-21', 'ai_anchor': OLD, 'backup': True, 'evergreen_source': dict(SRC, date_checked='last week')})
 ok('a malformed date_checked fails', any('must be YYYY-MM-DD' in x for x in r), r)
+
+print('--- the 09:00 carousel of a Mahdi row may be evergreen; a backup post may not')
+r = run({'heat': 'evergreen', 'date': '2026-12-22', 'ai_anchor': OLD, 'evergreen_source': SRC, 'plan_row': dict(ROW, date='2026-12-22', slot='09:00')}, kind='post')
+ok('Mahdi carousel row (post), old anchor: no heat or age fails', r == [], r)
+r = run({'heat': 'evergreen', 'date': '2026-12-22', 'ai_anchor': OLD, 'evergreen_source': SRC, 'backup': True}, kind='post')
+ok('backup flag alone does not unlock evergreen for a post', any('backups are reels only' in x for x in r), r)
+r = run({'heat': 'fresh', 'date': '2026-12-22', 'ai_anchor': OLD}, kind='post')
+ok('ordinary post with a 60-day anchor still fails the anchor age', any('ai_anchor is' in x for x in r), r)
 
 print('--- an evergreen reel never counts as hot for the next one')
 r = run({'heat': 'fresh', 'date': '2026-12-21'}, prev_heat='evergreen')

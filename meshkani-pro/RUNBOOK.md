@@ -153,7 +153,7 @@ and builds that topic and angle. Everything else stays: live check of every fact
 the row (or a better primary one), the facts gate, the concept gate with the repeat check, the cover pick and all
 §P steps. A `Mahdi` row topic with no recent news anchor uses `story.heat: "evergreen"` with `story.plan_row {date, slot,
 owner, text}` copied from the row (owner = column F) and `story.evergreen_source {url, date_checked}`, so the concept
-gate's hot/fresh rule does not replace it (see §4.A.3 «Evergreen heat»). Only these replace a planned topic, each logged with the reason in Automation Log: (a) its facts do not
+gate's hot/fresh rule does not replace it (see §4.A.3 «Evergreen heat»; this also covers the 09:00 carousel of a `Mahdi` row, column B). Only these replace a planned topic, each logged with the reason in Automation Log: (a) its facts do not
 verify or it fails the concept gate after 3 rounds: take the closest topic of the same family (myth check, readiness,
 job, scam, occasion, famous story) from the live scan or Topic Bank; (b) a §000.10 world-figure or major breaking
 story, at most one slot a day, never an occasion slot on its own day. An occasion topic is never moved to a later

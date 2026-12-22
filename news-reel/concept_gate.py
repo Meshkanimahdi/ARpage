@@ -50,7 +50,8 @@ def _evergreen(c, st, kind):
     backup = bool(st.get('backup') or c.get('backup'))
     pr = st.get('plan_row') if isinstance(st.get('plan_row'), dict) else {}
     mahdi = bool(pr) and str(pr.get('owner', '')).strip().startswith('Mahdi') and all(pr.get(k) for k in ('date', 'slot', 'text'))
-    if kind != 'reel': f.append('heat=evergreen is for reels only (backup pool or a `Mahdi` Week Plan row)')
+    # backups are reels only; a `Mahdi` plan row may be a reel or the 09:00 carousel (Week Plan column B is binding too)
+    if kind != 'reel' and backup and not mahdi: f.append('heat=evergreen for a post needs story.plan_row from a `Mahdi` Week Plan row (backups are reels only)')
     if not (backup or mahdi):
         f.append('heat=evergreen needs story.backup: true (RUNBOOK §4.A.3) or story.plan_row {date, slot, owner: "Mahdi", text} '
                  'copied from a Week Plan row whose column F starts with `Mahdi`; a normal news reel must be hot or fresh — §000')
