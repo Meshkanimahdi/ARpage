@@ -78,7 +78,7 @@ window.ready = (async () => {
     : 'linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.55) 58%, rgba(0,0,0,.88) 100%)';
   if (pos === 'center') { $('box').style.textAlign = 'center'; }
   let h = '';
-  if (it.logo) h += `<div class="logo"><img src="${url(it.logo)}">${it.logo_label ? esc(it.logo_label) : ''}</div><br>`;
+  if (it.logo || it.logo_label) h += `<div class="logo">${it.logo ? `<img src="${url(it.logo)}">` : ''}${it.logo_label ? esc(it.logo_label) : ''}</div><br>`;   // a source label may stand alone (no logo licence needed)
   if (it.kicker) h += `<div class="kicker">${esc(it.kicker)}</div>`;
   if (it.kind === 'stat') h += `<div class="big">${esc(fa(it.big))}</div><div class="label">${rich(it.label || it.title)}</div>`;
   else if (it.kind === 'quote') h += `<div class="quote"><bdi>${rich(it.title)}</bdi></div>${it.body ? `<div class="who">${rich(it.body)}</div>` : ''}`;
