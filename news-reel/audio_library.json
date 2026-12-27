@@ -82,8 +82,8 @@
    "language": "fa",
    "use_case": "narrative_story",
    "note": "Mitra: Persian female storyteller, calm, warm, middle-aged",
-   "persian_ready": true,
-   "avoid": null
+   "persian_ready": false,
+   "avoid": "disabled by the owner in ElevenLabs (TTS 403 voice_access_denied, 2026-12-27)"
   },
   {
    "id": "IsLN9xDFXCtAgmdMDUEQ",
