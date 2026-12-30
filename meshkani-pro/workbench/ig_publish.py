@@ -7,7 +7,8 @@
 # 2026-06-22: «For carousels, set is_ai_generated on the carousel container only»).
 import datetime as _dt
 
-LABELLED = ('reel', 'story', 'carousel_parent')
+LABELLED = ('reel', 'reel_trial', 'story', 'carousel_parent')
+TRIAL_PARAMS = {'graduation_strategy': 'MANUAL'}
 _URL_KEYS = ('video_url', 'image_url', 'cover_url')
 MAX_READBACKS = 6
 
@@ -33,12 +34,16 @@ def redact(fields):
 
 def create_container(kind, fields):
     if kind not in LABELLED + ('carousel_child',):
-        raise ValueError('kind must be reel, story, carousel_parent or carousel_child')
+        raise ValueError('kind must be reel, reel_trial, story, carousel_parent or carousel_child')
     body = dict(fields)
     if kind in LABELLED:
         body['is_ai_generated'] = True
     else:
         body.pop('is_ai_generated', None)
+    if kind == 'reel_trial':
+        body['trial_params'] = dict(TRIAL_PARAMS)
+    else:
+        body.pop('trial_params', None)
     r, err = proxy_execute('POST', '/me/media', 'instagram', body=body)
     b = _body(r)
     ev = {'kind': kind, 'request_redacted': redact(body), 'created_utc': _dt.datetime.now(_dt.timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z'),
@@ -128,3 +133,16 @@ def publish_once(item, kind, fields, save, create=None, publish=None, find_live=
         return reconcile()
     item.update(media_id=str(mid), status='PUBLISHED'); save()
     return label(mid) if kind in LABELLED else item
+
+
+def publish_trial(slot, fields, save, publish, recent, **kw):
+    """Second copy of a published reel as a trial reel (RUNBOOK §5 step 10b), at most once. State lives in slot['trial'].
+    `recent()` lists the latest media; the normal reel has the same caption, so its id never counts as the trial."""
+    reel = slot.get('reel') or {}
+    if reel.get('status') != 'PUBLISHED' or not reel.get('media_id'):
+        raise RuntimeError('the normal reel is not published; no trial without it')
+
+    def find_live(_):
+        return next((m['id'] for m in recent() if m.get('media_product_type') == 'REELS' and str(m['id']) != str(reel['media_id'])
+                     and (m.get('caption') or '').strip() == fields['caption'].strip()), None)
+    return publish_once(slot.setdefault('trial', {}), 'reel_trial', fields, save, publish=publish, find_live=find_live, **kw)

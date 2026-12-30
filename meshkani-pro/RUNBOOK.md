@@ -220,11 +220,11 @@ the week (never two days running). Record `"style": "flatlay_assembly"` in story
 The Week Plan marks those slots.
 
 Retired 2026-11-10: the 09:00 and 15:00 reels and the every-other-day 12:00 carousel. Caps: 1 carousel + 3 stories
-and 2 reels + 2 reel stories a day. Slots: post `09:00`, reels `12:00` and `21:00` (`config.json`, `tehran.py`).
+and 2 reels + 2 reel stories + 2 trial copies (§5 step 10b) a day. Slots: post `09:00`, reels `12:00` and `21:00` (`config.json`, `tehran.py`).
 Older text below that names 09:00/15:00 reels or a 12:00 carousel is superseded by this table.
 
 Publish runs start at :57 the hour before. Each reel (one story that matters to the viewer's daily life, §00; news-reel/STORY_SPEC.md) is
-also shared to the Story. The comment and DM responder runs separately (responder/).
+also shared to the Story and published a second time as a trial reel (Mahdi 2026-12-31, §5 step 10b). The comment and DM responder runs separately (responder/).
 
 Source of the rules: `TASK_SPEC.md` (standing task + cloud overrides) and «دستور کار انتقال انتشار محتوای meshkani.pro» (20 Oct 2026).
 Where this file and that brief disagree, the brief's safety rules win: never
@@ -1979,7 +1979,7 @@ narrator talks, nothing attractive in the picture").
    `NEEDS_RECONCILIATION` → reconcile only (§2.5 rules, container status + latest media); `PUBLISHED`
    → stop; missing / `FAILED` / `SKIPPED_*`, or not READY at the start of this run → fill the slot from the backup
    pool (§4.A.4).
-3. Cap: at most 2 reels a day and never two for the same slot (slot files + live media). Identity and publishing limit as §2.1
+3. Cap: at most 2 normal reels a day and never two for the same slot (slot files + live media); the trial copy of step 10b is not counted. Identity and publishing limit as §2.1
    (limit ≥ 1). Duplicate guard: last 10 media — a REELS item with this caption → record it, done.
 3b. **Publish-time gate (user rule 2026-10-25, blocking).** Download the reel MP4 and the cover JPG from Drive
    (the exact files you will publish), the package's `story.json`, `cover_report.json` and `critic.json`, and
@@ -2018,6 +2018,20 @@ narrator talks, nothing attractive in the picture").
     `REEL-NNN-story.mp4`). A failed story never re-publishes the reel. Add a `Stories` row (Story ID
     `REEL-NNN-STORY`, Parent `REEL-NNN`, Sequence 1, Published, times, Media ID, Parent Post URL =
     the reel permalink, Expires At).
+10b. **Trial copy (user rule 2026-12-31, applies to every reel published from now on, backup-pool reels included).** Mahdi:
+    «هر ریلیزی که منتشر میشه یه بار معمولی منتشر بشه و یک بار هم به صورت تریال». After the normal reel is verified and its
+    Story is done (or failed), in the same run and before the slot's deadline: re-check Kill Switch, then `publish_trial(slot,
+    fields, save, publish, recent)` (ig_publish.py) with the same MP4, cover and caption as the normal reel. It sets
+    `trial_params: {graduation_strategy: MANUAL}` and the AI label; `publish` polls the container to `FINISHED` first, like
+    steps 6–7. State is `slot.trial`, content id `REEL-NNN-TRIAL`.
+    - MANUAL always: an automatic graduation would show followers the same reel twice. Nobody graduates a trial through this task.
+    - This is the only allowed second publish of a reel. One normal, one trial, never a third; the trial never goes first,
+      never replaces the normal reel, and gets no Story of its own and no second `motion_history` entry.
+    - A failed, refused or unclear trial is logged once with the API's own words and is not retried; the normal reel stays
+      PUBLISHED. Past the deadline: `trial.status = SKIPPED_LATE`. An API refusal because of eligibility also goes to setup.
+    - Records: `trial=<media id>` in the `Reels` Notes column and in the Log row. In `Performance` and `Windows` its type is
+      `trial`; it never enters the reel medians, the look guard, the memory or the slump rule. Compare it with its normal
+      copy (`REEL-NNN`) at 24, 48 and 72 h and put both reaches in the Log.
 11. `unshare_public` every shared file. Log row.
 
 ---

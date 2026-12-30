@@ -108,6 +108,8 @@ def slot_index():
         if not d: continue
         r = d.get('reel') or {}
         if r.get('media_id'): cid[str(r['media_id'])] = d.get('content_id'); dur[str(r['media_id'])] = (d.get('video') or {}).get('duration')
+        tr = d.get('trial') or {}
+        if tr.get('media_id'): cid[str(tr['media_id'])] = f"{d.get('content_id')}-TRIAL"; dur[str(tr['media_id'])] = (d.get('video') or {}).get('duration')
         p = d.get('post') or {}
         if isinstance(p, dict) and p.get('media_id'): cid[str(p['media_id'])] = d.get('content_id')
         cands = ([d['story']] if isinstance(d.get('story'), dict) else []) + [x for x in (d.get('stories') or []) if isinstance(x, dict)]
@@ -115,6 +117,24 @@ def slot_index():
             if s.get('media_id') and (s.get('published_at') or '') >= lim:
                 sto.append((d.get('content_id'), s['media_id'], s['published_at'], s.get('permalink'), s.get('duration')))
     return cid, dur, sto
+
+
+def media_type_of(m, cid=''):
+    """reel, trial, carousel or the raw type; a trial reel is never counted with the reels."""
+    if str(cid or '').endswith('-TRIAL'): return 'trial'
+    if m.get('media_product_type') == 'REELS': return 'reel'
+    return 'carousel' if m.get('media_type') == 'CAROUSEL_ALBUM' else (m.get('media_type') or '').lower()
+
+
+def with_trials(media, CID, days):
+    """Add the trial reels of the slot files that the media list does not show."""
+    have = {str(m['id']) for m in media}; miss = [i for i, c in CID.items() if str(c).endswith('-TRIAL') and i not in have]
+    cut = (dt.datetime.utcnow() - dt.timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%S'); out = list(media)
+    for i in miss:
+        g, e = run_composio_tool('INSTAGRAM_GET_IG_MEDIA', {'ig_media_id': i, 'fields': 'id,media_type,media_product_type,timestamp,permalink,caption,like_count,comments_count'}, account=ACC)
+        m = (g or {}).get('data') or {}
+        if not e and m.get('timestamp') and m['timestamp'][:19] >= cut: out.append(m)
+    return out
 
 
 def followers():
@@ -125,18 +145,18 @@ def followers():
 def perf_refresh(label, extra_stories=()):
     """Rewrite the whole Performance tab (RUNBOOK §5.x). Returns (rows, followers, rows_list)."""
     now = dt.datetime.now(dt.timezone.utc)
-    media = list_media(30)
+    CID, DUR, STO = slot_index()
+    media = with_trials(list_media(30), CID, 30)
     with ThreadPoolExecutor(8) as ex: res = list(ex.map(ins_of, media))
     MI = {m['id']: x for m, x in zip(media, res)}
-    CID, DUR, STO = slot_index()
     seen = set(); STO = [t for t in list(STO) + list(extra_stories) if not (t[1] in seen or seen.add(t[1]))]
     SI = {t[1]: (_ins(t[1], SM) or {}) for t in STO}
     P = vals("'Performance'!A1:AA400"); old = {x[0]: x + [''] * (27 - len(x)) for x in P[1:]}
     fc = followers(); rows = []
     for m in media:
         x = MI[m['id']]; t, tt = teh(m['timestamp']); o = old.get(m['id'])
-        typ = 'reel' if m.get('media_product_type') == 'REELS' else ('carousel' if m.get('media_type') == 'CAROUSEL_ALBUM' else m.get('media_type', '').lower())
-        aw = (x.get('ig_reels_avg_watch_time') or 0) / 1000 if typ == 'reel' else None
+        typ = media_type_of(m, CID.get(str(m['id'])))
+        aw = (x.get('ig_reels_avg_watch_time') or 0) / 1000 if typ in ('reel', 'trial') else None
         du = DUR.get(m['id']) or (f(o[21]) / f(o[22]) * 100 if o and f(o[21]) and f(o[22]) else None)
         ret = round(aw / du * 100, 1) if aw and du else (o[22] if o else '')
         meta_ = o[5:13] if o else [''] * 7 + [(m.get('caption') or '').split('\n')[0][:120]]
@@ -161,6 +181,7 @@ def perf_refresh(label, extra_stories=()):
             for q in R: q['score'] = round(50 * (0.4 * min(q['reach'] / mre, 3) + 0.4 * min(((q['shares'] + q['saves']) / max(q['reach'], 1)) / mss, 3) + 0.2 * min((q['likes'] + q['comments']) / mlc, 3)), 1)
         else:
             for q in R: q['score'] = round(100 * (0.5 * min(q['reach'] / max(fc, 1) * 20, 1) + 0.3 * (1 - min(q.get('nav', 0) / max(q['views'], 1), 1)) + 0.2 * min((f(q['comments']) + q['shares']) / 3, 1)), 1)
+    for q in rows: q.setdefault('score', '')
     rows.sort(key=lambda q: q['t'], reverse=True)
     out = [P[0][:27]]; sn = set()
     for q in rows:
@@ -209,7 +230,7 @@ def record_windows(run_id='', tol=2.0, days=4):
     _win_tab()
     have = {(r[3], str(r[4])) for r in vals(f"'{WIN_TAB}'!A2:E5000") if len(r) >= 5}
     CID, DUR, _ = slot_index(); now = dt.datetime.now(dt.timezone.utc); add = []
-    for m in list_media(days):
+    for m in with_trials(list_media(days), CID, days):
         t0, teh_s = teh(m['timestamp']); age = (now - t0).total_seconds() / 3600
         w = next((x for x in (24, 48, 72) if abs(age - x) <= tol), None)
         mid = 'IG-' + str(m['id'])
@@ -223,7 +244,7 @@ def record_windows(run_id='', tol=2.0, days=4):
         add.append([teh_s[:10], CID.get(str(m['id']), 'manual'), teh_s[11:16], mid, w, round(age, 2), num('views'), num('reach'), 'NA',
                     (round(aw / 1000, 2) if aw is not None else ''), (DUR.get(str(m['id'])) or ''), num('shares'), num('saved'),
                     ('' if ai is None else str(bool(ai)).lower()), '', run_id, '', '', num('reels_skip_rate'),
-                    ('reel' if reel else 'carousel'), tnow()])
+                    media_type_of(m, CID.get(str(m['id']))) if reel else 'carousel', tnow()])
     if add:
         now_rows = vals(f"'{WIN_TAB}'!A1:E5000")
         seen = {(r[3], str(r[4])) for r in now_rows[1:] if len(r) >= 5}
@@ -246,13 +267,13 @@ def windows_json():
 # ---- analytic memory (RUNBOOK V3.3, 2026-12-17) ----------------------------------------------------------------------
 def memory_items(days=30):
     """Feed items in the shape memory_guard.build() reads: one per media id, latest values, an unknown value stays None."""
-    now = dt.datetime.now(dt.timezone.utc); media = list_media(days); CID, DUR, _ = slot_index()
+    now = dt.datetime.now(dt.timezone.utc); CID, DUR, _ = slot_index(); media = with_trials(list_media(days), CID, days)
     known = {x[0]: x[1] for x in vals("'Performance'!A2:B400") if len(x) > 1 and x[1]}
     with ThreadPoolExecutor(8) as ex: res = list(ex.map(ins_of, media))
     out = []
     for m, x in zip(media, res):
         t, tt = teh(m['timestamp']); mid = str(m['id']); aw = x.get('ig_reels_avg_watch_time')
-        typ = 'reel' if m.get('media_product_type') == 'REELS' else ('carousel' if m.get('media_type') == 'CAROUSEL_ALBUM' else (m.get('media_type') or '').lower())
+        typ = media_type_of(m, CID.get(mid))
         out.append({'media_id': mid, 'content_id': CID.get(mid) or known.get(mid) or '', 'type': typ, 'published_tehran': tt,
                     'age_h': round((now - t).total_seconds() / 3600, 1), 'views': x.get('views'), 'reach': x.get('reach'), 'shares': x.get('shares'),
                     'saves': x.get('saved'), 'avg_watch_s': (aw / 1000 if aw is not None else None), 'duration_s': DUR.get(mid)})
