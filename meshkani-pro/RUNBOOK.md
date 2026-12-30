@@ -88,7 +88,8 @@ checked only at the final gate. From now on:
    checks the narrator voice and gender rotation) → write `story.json` with `sources`, `allowed_claims` and the source
    text saved in the package (`sources.txt`) → **facts critic** (independent, compares every sentence, overlay and
    cover wording with `sources.txt`, writes `critic_facts.json` with `text_sha`) → `python3 news-reel/facts_gate.py
-   --dir <pkg> check` → only then `story_voice.mjs` (it refuses a text the facts gate has not passed, exit 6) →
+   --dir <pkg> check` → only then `story_voice.mjs` (it refuses a text that has not passed the facts gate, exit 6, or
+   the voice gate of §4.V, exit 7; the voice pass comes before the facts critic, because tags are part of the text) →
    images → `reel_render.mjs --page=photo_story.html --mode=check` (no ISSUES) → preflight and hook review → video →
    assemble → `reel_gate.py`. A change to the narration after the facts gate means a new facts review of the new
    text; nothing else is re-run because of it.
@@ -141,6 +142,26 @@ an empty slot is filled from a pool of ready evergreen reels.
    backup passes, log `no_backup` and stop; the slot stays empty. An unfinished package of that slot keeps its files
    and is resumed for the next free slot only if its facts still hold and the day-word check passes; else `FAILED`.
 
+**§4.V Every spoken text goes through both voice skills first (Mahdi 2026-12-30, blocking, applies to every format).**
+Mahdi: «محتواهای اینستاگرام داره صداهاش خیلی بد تولید میشه، لطفا هر متنی که میخواد به صدا تبدیل بشه از این دو مهارت اول عبور
+بده… این یه قانونه». It covers reels, backup reels, story cuts with a voice, promos, talking videos and any other TTS, with
+any tool, and overrides older voice text in this file where they differ.
+1. Load `skill-elevenlabs-tts` and `persian-ai-dialogue-writing` with the Skill tool (or read
+   `.claude/skills/elevenlabs-tts/SKILL.md` and `.claude/skills/persian-ai-dialogue-writing/SKILL.md`) in the same run, before
+   the text is final. Knowing them from an earlier run is not enough.
+2. Rewrite the text with them: an emotion tag right before the words that carry the feeling (the opening line and at least 60%
+   of the beats, three or more different tags, never one that fights the line), sentences of 5 to 12 words, spoken register,
+   numbers as Persian words, English names in Latin (never `{Samsung|سامسونگ}`; `pron_test.mjs` chooses the sound), vowel marks
+   only on the syllable that is read wrong, no Finglish, no pause tag next to punctuation. If a person would not say a line
+   that way, write two or three versions and keep the simplest.
+3. `python3 news-reel/voice_gate.py --dir <pkg> sha`, then write `<pkg>/voice_pass.json`: `{"text_sha": …, "skills": {…}`
+   (both from the sha command), `"delivery": {"<beat id>": "how this line should feel and why its tag fits"}}`.
+4. `python3 news-reel/voice_gate.py --dir <pkg> check` → pass → facts critic → voice. `story_voice.mjs`, `reel_voice.mjs` and
+   both `voice/generate.mjs` stop with exit 7 without the pass. A failed line is rewritten; the gate is never bypassed.
+5. The gate checks form, not feeling, and the speech-to-text score does not hear a flat voice (the untagged REEL-126 lines
+   scored 0.97 to 1.0). A high score alone never proves a good voice.
+A reel that was READY before this rule keeps its audio; every voice run after it follows §4.V.
+
 **Topic rules (Mahdi 2026-11-10, blocking):** «ریلز صدای جعلی قبلا منتشر شده، پس تکراریه… تو تاپیک‌ها مورد دیگر انتخاب کن».
 Run the live scan first (§000). Record the winner in Topic Bank, or use a verified eligible bank entry
 when nothing is hot. Check both reels and posts, require a documented new fact for updates per §V2.2,
@@ -158,8 +179,9 @@ verify or it fails the concept gate after 3 rounds: take the closest topic of th
 job, scam, occasion, famous story) from the live scan or Topic Bank; (b) a §000.10 world-figure or major breaking
 story, at most one slot a day, never an occasion slot on its own day. An occasion topic is never moved to a later
 date. PIVOT_REVIEW (§6b) and every other run never overwrite a `Mahdi` row; they plan only dates without one.
-**Pronunciation (Mahdi 2026-11-10):** a Persian word the voice may misread goes in `news-reel/fa_respell.json` in Finglish
-(Latin) for the TTS side only, e.g. نجارها → `najjarha` (it was read NEJJARHA). Listen to every job/group name.
+**Pronunciation (Mahdi 2026-11-10, method changed 2026-12-30 by §4.V):** a Persian word the voice may misread goes in
+`news-reel/fa_respell.json → words` with the vowel mark on the wrong syllable, e.g. نجارها → «نَجّارها» (it was read
+NEJJARHA). No Finglish: eleven_v4 spelled some of it out letter by letter. Listen to every job/group name.
 **Covers (Mahdi 2026-11-10):** a realistic photo with a headline on it, not a graphic YouTube-style thumbnail: little
 or no pills/boxes/strokes; when the reel calls out a group (e.g. «نجارها»), the cover shows a real-looking person of that
 group (hands/back/three-quarter, no real person's likeness) and the group's name is in the headline.
@@ -183,8 +205,8 @@ sfx/generate.mjs refuse generation. ElevenLabs is used for the narration (TTS) o
 **Voice (Mahdi 2026-11-13, blocking):** follow the elevenlabs-tts skill exactly: an English audio tag where the emotion turns
 (one short lowercase tag per sentence or clause, matched to the meaning — [serious], [worried], [whispers], [firm], [warmly],
 [excited]…, never the same tag twice in a row); English terms written in English (ChatGPT, Plantix, deepfake, VPN…) and passed
-through pron_test.mjs; any Persian word the voice can misread written in Finglish in fa_respell.json (e.g. سم → sam, it was read
-SEM in REEL-049) or with the vowel diacritic; numbers as words. After the voice, read voice/flags.json and re-voice every flagged
+through pron_test.mjs; any Persian word the voice can misread written with the vowel mark in fa_respell.json (e.g. سم → «سَمّ»,
+it was read SEM in REEL-049); numbers as words. After the voice, read voice/flags.json and re-voice every flagged
 beat whose word is a real misread before assembly.
 **Flat-lay assembly style (Mahdi 2026-11-11, 2–3 reels a week):** «ازین سبک موشن‌ها هم تو برنامت بگذار، دارک بودنش مد نظرم نیست».
 Reference: a top-down knolling scene in layered paper-cut. Realistic objects of the topic (e.g. for realtors: keys, a house
@@ -1776,7 +1798,7 @@ narrator talks, nothing attractive in the picture").
    women-focused stories; not yesterday's), `theme` (preset + overrides), `tempo`, `stability`,
    `date`, `field`, `end_text`, `music_prompt`, `credits`, 18–34 `beats` (id, bg, text, visual).
    Hook in beat 1, open loop, re-hooks, payoff, closing question (STORY_SPEC §3). Every script carries
-   English v4 audio tags where the tone turns, numbers/dates via `{shown|spoken}`; brand,
+   English v4 audio tags where the tone turns (§4.V, blocking), numbers/dates via `{shown|spoken}`; brand,
    startup, product and people names, and misread loanwords (`code`, `prompt`, `AI`), written in
    English in the spoken text (STORY_SPEC §5). Only allowed claims.
    Every element and scene image is realistic and premium, never a simple icon as the lead visual.
@@ -1816,7 +1838,7 @@ narrator talks, nothing attractive in the picture").
      voices for serious news; bright female voices for everyday/beauty/lifestyle.
    - **Music and sound effects:** choose from the library; generate a new one only when nothing fits, at most one
      new file a day. Rotate music tracks: not the track of the last 3 reels.
-3e. **Narration is written with the ElevenLabs skill (user rule 2026-11-02, «حتماً در نوشتن متون نریشن از این مهارت
+3e. **Narration is written with both voice skills (§4.V is the law; user rule 2026-11-02, «حتماً در نوشتن متون نریشن از این مهارت
    استفاده کنه، هنوز داره آواگذاری بعضی کلمه‌ها رو اشتباه می‌کنه»).** Read `.claude/skills/elevenlabs-tts/SKILL.md`
    (a copy of Mahdi's skill) before writing every script and follow its checklist (§8): spoken register, numbers and
    dates as Persian words, short lowercase English tags, one pause device per spot, homographs and risky words
@@ -1825,7 +1847,7 @@ narrator talks, nothing attractive in the picture").
    After every voice run: listen to the flagged words; add each real misread to fa_respell.json (or diacritics in
    the script for homographs) and regenerate only those beats, at most 2 rounds. Commit fa_respell.json so the
    fix stays for every future reel.
-3d. **Mix and master (user rule 2026-11-02):** follow `.claude/skills/reel-audio-mix/SKILL.md` — expressive delivery (audio tags on most beats, stability ≈ 0.38) and the voice/music/SFX/master chain in reel_assemble.py (−14 LUFS for Instagram). No ready mixing skill exists in the catalog; this is ours.
+3d. **Mix and master (user rule 2026-11-02):** follow `.claude/skills/reel-audio-mix/SKILL.md` — expressive delivery (audio tags on most beats, stability 0.5 by default) and the voice/music/SFX/master chain in reel_assemble.py (−14 LUFS for Instagram). No ready mixing skill exists in the catalog; this is ours.
 3c. **Scene soundscape with ElevenLabs SFX v3 (user rule 2026-11-02).** ElevenLabs released SFX v3: one text
    request can describe several sounds in order (e.g. a crowd cheers, a ball drops, a few seconds later the crowd
    boos), and music, voices and tonal hits (gong, bell, whistle) come out cleaner. So when the library (step 3b)

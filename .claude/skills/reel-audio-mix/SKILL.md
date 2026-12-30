@@ -9,12 +9,12 @@ below automatically; this file is how to get the inputs right and how to check t
 
 ## 1. Delivery (before the mix: a flat read cannot be mixed alive)
 - ElevenLabs v3/v4 with **audio tags on most beats** (`[curious]`, `[excited]`, `[whispers]`, `[serious]`,
-  `[laughs]`, `[sighs]`, `[short pause]`): the hook beat excited or surprised, the data beat serious, the
+  `[laughs]`, `[sighs]`): the hook beat excited or surprised, the data beat serious, the
   turn whispered or slower, the ending warm. Read skill `skill-elevenlabs-tts` for tag rules.
-- `stability` 0.35–0.45 (default now 0.38; 0.5 sounded flat), similarity 0.85, speaker boost on.
+- `stability` 0.5 by default (RUNBOOK §4.V: the tags carry the emotion), similarity 0.85, speaker boost on.
 - Write for the ear: short sentences, questions, a pause before the number, contrast words («ولی»، «اما»).
 - Pick a voice from audio_library.json that fits the mood (husky/deep for serious news, warm/bright for life
-  tips), never one of the last 12 reels.
+  tips), never the previous reel's voice.
 
 ## 2. Buses (done in reel_assemble.py)
 | bus | chain | why |

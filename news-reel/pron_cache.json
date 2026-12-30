@@ -1293,5 +1293,19 @@
   "score": 1,
   "voice": "4Uw730VKF274NsJJmpdv",
   "date": "2026-12-28"
+ },
+ "Chat Settings": {
+  "mode": "A",
+  "spoken": "Chat Settings",
+  "score": 1,
+  "voice": "PEdcOLzbXYhL8IKOswXB",
+  "date": "2026-12-30"
+ },
+ "Transcription": {
+  "mode": "A",
+  "spoken": "Transcription",
+  "score": 1,
+  "voice": "PEdcOLzbXYhL8IKOswXB",
+  "date": "2026-12-30"
  }
 }

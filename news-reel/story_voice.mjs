@@ -6,18 +6,20 @@
 //   *word* / *a b*   big keyword on screen (not spoken differently)
 //   |                line break on screen (not spoken)
 //   {shown|spoken}   show one thing, say another (numbers, dates, Latin names): {۲۰۲۵|دو هزار و بیست و پنج}
-// Per beat: TTS (tags kept) → speech-to-text check (best of up to 3 takes, seed changes) → forced
-// alignment of the plain text → trim → fixed brisk tempo. Writes <dir>/timeline.json and voice/trim/<id>.wav.
+// Per beat: TTS (tags kept, the neighbouring beats sent as context) → speech-to-text check (best of 2–3 takes,
+// seed changes, long inner gaps count against a take) → forced alignment of the plain text → trim → fixed brisk tempo. Writes <dir>/timeline.json and voice/trim/<id>.wav.
 // Key: env Elevenlabs_API_KEY (audio only, never printed). Model: eleven_v4 (user rule).
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import {execFileSync} from 'node:child_process';
 import {logVoice} from './cost_log.mjs';
 import {latinize, latinTerms} from './fa_lexicon.mjs';
+import {requireVoiceGate} from './voice_gate.mjs';
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
 const dir = path.resolve(args.dir), TEMPO = +(args.tempo || 1.2);   // the brisk pace the user approved (2026-10-21)
 const key = process.env.Elevenlabs_API_KEY || process.env.ELEVENLABS_API_KEY;
 if (!key) { console.error('no ElevenLabs key in env'); process.exit(2); }
 const S = JSON.parse(fs.readFileSync(path.join(dir, 'story.json'), 'utf8'));
-const MODEL = 'eleven_v4';
+const MODEL = 'eleven_v4', STABILITY = S.stability ?? 0.5;
+requireVoiceGate(dir, S.beats.map(b => [b.id, b.text || '']));
 // facts before voice (RUNBOOK §P): no speech is generated for a text the facts critic has not passed
 { const sha = crypto.createHash('sha256').update(S.beats.map(b => `${b.id}|${b.text || ''}`).join('\n')).digest('hex').slice(0, 16), gf = path.join(dir, 'facts_gate.json');
   const g = fs.existsSync(gf) ? JSON.parse(fs.readFileSync(gf, 'utf8')) : {};
@@ -27,9 +29,10 @@ const sh = (c, a) => execFileSync(c, a, {encoding: 'utf8', stdio: ['ignore', 'pi
 const sq = t => t.replace(/\s+/g, ' ').trim();
 // pronunciation of English names (user rule 2026-10-29): run pron_test.mjs first; its cache decides per term
 const PRON_CACHE = (() => { const f = new URL('./pron_cache.json', import.meta.url); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {}; })();
-const respell = t => { for (const term of latinTerms(t).sort((a, b) => b.length - a.length)) { const c = PRON_CACHE[term];
-  if (c && c.mode === 'C') t = t.split(term).join(c.spoken); } return t; };
-const latinOf = t => latinTerms(latinize(t.replace(/\{([^|}]*)\|([^}]*)\}/g, '$2'), S.lexicon));
+const outsideTags = (t, fn) => t.split(/(\[[^\]]*\])/).map((p, i) => i % 2 ? p : fn(p)).join('');
+const respell = t => outsideTags(t, p => { for (const term of latinTerms(p).sort((a, b) => b.length - a.length)) { const c = PRON_CACHE[term];
+  if (c && c.mode === 'C') p = p.split(term).join(c.spoken); } return p; });
+const latinOf = t => latinTerms(latinize(t.replace(/\[[^\]]*\]/g, ' ').replace(/\{([^|}]*)\|([^}]*)\}/g, '$2'), S.lexicon));
 const untested = [...new Set(S.beats.flatMap(b => latinOf(b.text)).filter(x => !PRON_CACHE[x]))];
 if (untested.length) { console.error('run news-reel/pron_test.mjs first; untested English terms: ' + untested.join(', ')); process.exit(5); }
 // character casting (user rule 2026-11-03, RUNBOOK §00.21): a beat with `speaker` is spoken by that character's own voice.
@@ -69,20 +72,20 @@ function sim(a, b) { a = norm(a); b = norm(b); const m = a.length, n = b.length;
   return 1 - p[n] / Math.max(m, n); }
 async function retry(fn, what) { for (let i = 0; i < 3; i++) { try { return await fn(); } catch (e) { console.error(what, String(e).slice(0, 200)); await new Promise(z => setTimeout(z, 2500 * (i + 1))); } } throw new Error(what + ' failed'); }
 
-async function tts(text, seed, out, lang = 'fa', voice = S.voice) {
+async function tts(text, seed, out, lang = 'fa', voice = S.voice, context = {}) {
   if (fs.existsSync(out)) return;
   await retry(async () => {
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_192`, {method: 'POST',
       headers: {'xi-api-key': key, 'Content-Type': 'application/json'},
-      body: JSON.stringify({text, model_id: MODEL, ...(lang ? {language_code: lang} : {}), seed,
-        voice_settings: {stability: S.stability ?? 0.38, similarity_boost: 0.85, use_speaker_boost: true}})});
+      body: JSON.stringify({text, model_id: MODEL, ...(lang ? {language_code: lang} : {}), seed, ...context,
+        voice_settings: {stability: STABILITY, similarity_boost: 0.85, use_speaker_boost: true}})});
     logVoice(r, {model: MODEL, stage: 'voice', text, key: out});
     if (!r.ok) throw new Error(`TTS ${r.status} ${(await r.text()).slice(0, 200)}`);
     fs.writeFileSync(out, Buffer.from(await r.arrayBuffer()));
   }, 'tts');
 }
 async function stt(f) {
-  return retry(async () => { const fd = new FormData(); fd.append('model_id', 'scribe_v1'); fd.append('language_code', 'fas');
+  return retry(async () => { const fd = new FormData(); fd.append('model_id', 'scribe_v1'); fd.append('language_code', 'fas'); fd.append('tag_audio_events', 'false');
     fd.append('file', new Blob([fs.readFileSync(f)]), path.basename(f));
     const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', {method: 'POST', headers: {'xi-api-key': key}, body: fd});
     if (!r.ok) throw new Error('STT ' + r.status); return (await r.json()).text; }, 'stt');
@@ -96,19 +99,24 @@ async function align(f, text) {
 }
 
 const items = [], qc = [];
-for (const b of S.beats) {
+const bare = t => sq(ttsText(t).replace(/\[[^\]]*\]/g, ''));
+for (const [bi, b] of S.beats.entries()) {
+  const near = n => n && voiceOf(n) === voiceOf(b) ? bare(n.text) : '', prev = near(S.beats[bi - 1]), next = near(S.beats[bi + 1]);
+  const context = {...(prev ? {previous_text: prev} : {}), ...(next ? {next_text: next} : {})};
   const spoken = ttsText(b.text), lang = langFor(b.text), ptxt = plain(b.text), pw = ptxt.split(' ');
-  const hsh = crypto.createHash('sha256').update(voiceOf(b) + '|' + MODEL + '|' + lang + '|' + spoken).digest('hex').slice(0, 10);
+  const hsh = crypto.createHash('sha256').update([voiceOf(b), MODEL, lang, spoken, STABILITY, prev, next].join('|')).digest('hex').slice(0, 10);
   let best = null;
-  for (let take = 0; take < 3; take++) {        // up to 3 takes, keep the clearest
+  for (let take = 0; take < 3; take++) {        // 2 takes always, a third when neither is clear; keep the best
     const f = path.join(vdir, `${b.id}-${hsh}-${take}.mp3`);
     if (!fs.existsSync(f)) { const prev = fs.readdirSync(vdir).find(n => n.endsWith(`-${hsh}-${take}.mp3`)); if (prev) { fs.copyFileSync(path.join(vdir, prev), f); if (fs.existsSync(path.join(vdir, prev + '.align.json'))) fs.copyFileSync(path.join(vdir, prev + '.align.json'), f + '.align.json'); } }
-    await tts(spoken, 7 + take * 101, f, lang, voiceOf(b));
+    await tts(spoken, 7 + take * 101, f, lang, voiceOf(b), context);
     const heard = await stt(f), score = Math.max(sim(ptxt, heard), sim(ptxt, latinize(heard, S.lexicon)), sim(shownText(b.text), heard));   // STT may write Latin names in Persian
-    if (!best || score > best.score) best = {f, heard, score};
-    if (score >= 0.9) break;
+    const tw = ((await align(f, ptxt)).words || []).filter(w => (w.text || '').trim());
+    const gap = Math.max(0, ...tw.slice(1).map((w, i) => w.start - tw[i].end)), rank = score - .1 * Math.max(0, gap - .8);
+    if (!best || rank > best.rank) best = {f, heard, score, gap, rank};
+    if (take && best.score >= 0.9) break;
   }
-  qc.push({id: b.id, spoken, heard: best.heard, score: +best.score.toFixed(3), file: path.basename(best.f)});
+  qc.push({id: b.id, spoken, heard: best.heard, score: +best.score.toFixed(3), max_gap: +best.gap.toFixed(2), file: path.basename(best.f)});
   const al = await align(best.f, ptxt);
   let ws = (al.words || []).filter(w => (w.text || '').trim()).map(w => [w.start, w.end]);
   if (ws.length !== pw.length) {            // keep one timing per written word

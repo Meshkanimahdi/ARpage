@@ -2,6 +2,7 @@
 // Usage: ELEVEN_KEY_FILE=key.txt node voice/generate.mjs --voice=<id> [--model=eleven_v4] [--ids=V01,V02] [--takes=a,b] [--dir=voice/takes] [--qc]
 import fs from 'node:fs';
 import path from 'node:path';
+import {requireVoiceGate} from '../../news-reel/voice_gate.mjs';
 const dir = path.dirname(new URL(import.meta.url).pathname);
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.join('=') || true]; }));
 const raw = fs.readFileSync(process.env.ELEVEN_KEY_FILE, 'utf8');
@@ -11,6 +12,7 @@ const outDir = path.resolve(args.dir || path.join(dir, 'takes')); fs.mkdirSync(o
 const takes = (args.takes || 'a').split(',');
 const want = args.ids ? new Set(args.ids.split(',')) : null;
 const lines = fs.readFileSync(path.join(dir, 'script.txt'), 'utf8').split('\n').filter(l => /^V\d+\|/.test(l)).map(l => { const [id, slot, text] = l.split('|'); return {id, slot, text}; }).filter(l => !want || want.has(l.id));
+requireVoiceGate(dir, fs.readFileSync(path.join(dir, 'script.txt'), 'utf8').split('\n').map(l => l.split('|')).filter(p => p.length > 1).map(p => [p[0], p[p.length - 1]]));
 const SEED = {a: 7, b: 1234, c: 98765};
 async function tts(ln, take) {
   const out = path.join(outDir, `${ln.id}_${take}.mp3`);

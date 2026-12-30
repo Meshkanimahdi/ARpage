@@ -3,13 +3,14 @@
 //   node news-reel/reel_voice.mjs --dir=work/reel-2026-10-20 [--budget=26]
 // Key: env Elevenlabs_API_KEY / ELEVENLABS_API_KEY (audio only; never used for images, never printed).
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import {execFileSync} from 'node:child_process';
-import {latinize} from './fa_lexicon.mjs'; import {logVoice} from './cost_log.mjs';
+import {latinize} from './fa_lexicon.mjs'; import {logVoice} from './cost_log.mjs'; import {requireVoiceGate} from './voice_gate.mjs';
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
 const dir = path.resolve(args.dir); const BUDGET = +(args.budget || 26), MAXLEN = 60.5, MAXTEMPO = 1.25;
 const key = process.env.Elevenlabs_API_KEY || process.env.ELEVENLABS_API_KEY
   || (process.env.ELEVEN_KEY_FILE && fs.readFileSync(process.env.ELEVEN_KEY_FILE, 'utf8').match(/^Alll:\s*(\S+)/m)[1]);
 if (!key) { console.error('no ElevenLabs key in env'); process.exit(2); }
 const spec = JSON.parse(fs.readFileSync(path.join(dir, 'spec.json'), 'utf8'));
+requireVoiceGate(dir, [...spec.news.flatMap(n => n.lines.map(l => [l.id, l.text])), ...(spec.end_line ? [['END', spec.end_line]] : [])]);
 const vdir = path.join(dir, 'voice'); fs.mkdirSync(path.join(vdir, 'trim'), {recursive: true});
 const sh = (cmd, a) => execFileSync(cmd, a, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
 const dur = f => +sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).trim();
@@ -26,7 +27,7 @@ async function tts(text, voice, out) {
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_192`, {method: 'POST',
       headers: {'xi-api-key': key, 'Content-Type': 'application/json'},
       body: JSON.stringify({text, model_id: spec.tts_model || 'eleven_v4', language_code: 'fa', seed: 7,
-        voice_settings: {stability: 0.5, similarity_boost: 0.85, style: 0.2}})});
+        voice_settings: {stability: 0.5, similarity_boost: 0.85}})});
     logVoice(r, {model: spec.tts_model || 'eleven_v4', stage: 'voice', text, key: out});
     if (r.ok) { fs.writeFileSync(out, Buffer.from(await r.arrayBuffer())); return; }
     console.error('TTS', r.status, (await r.text()).slice(0, 200)); await new Promise(z => setTimeout(z, 2000 * (i + 1)));

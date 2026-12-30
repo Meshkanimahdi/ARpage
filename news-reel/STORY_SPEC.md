@@ -150,11 +150,11 @@ photos, refined 3D renders with real materials, neon glass. Never flat clipart o
 - Pick the voice whose character fits the story and its audience; a women-focused story → female.
   Not the same voice two days in a row. Record it (`voice`, `voice_name`).
 - **Audio tags on every script** (skill `skill-elevenlabs-tts`): English, lowercase, one per bracket,
-  placed where the tone turns (about every 1–2 beats), never the same tag twice in a row, matched to
+  placed right before the words that carry the feeling (opening line and at least 60% of the beats), never the same tag twice in a row, matched to
   the voice and the line. Starter set: `[curious]` `[excited]` `[serious]` `[whispers]` `[warm]`
   `[sarcastic]` `[dramatic]` `[thoughtful]` `[surprised]` `[firm]` `[laughs]` `[sighs]` `[playful]`.
-- Pauses: punctuation (، . …) or `[short pause]` after a full stop — never an ellipsis plus a pause
-  tag in the same spot.
+- **RUNBOOK §4.V is blocking:** both voice skills are loaded and `voice_gate.py check` passes before any voice run.
+- Pauses: punctuation (، . …) makes them. A pause tag never touches punctuation, at most 2 per script.
 - Numbers, dates, percentages, prices: say them as Persian words and show the short form
   with `{shown|spoken}` → `{۲۰۲۵|دو هزار و بیست و پنج}`, `{۴۰٪|چهل درصد}`.
 - **Names and loanwords go to the voice in Latin (user rule 2026-10-23).** Brands, startups, products,
@@ -177,9 +177,9 @@ photos, refined 3D renders with real materials, neon glass. Never flat clipart o
   with a common Persian name (گوگل، اینستاگرام) may stay Persian on screen; the voice still says it the
   English way. Words with a natural Persian equivalent are said in Persian («هوش مصنوعی» is fine in speech).
 - A mispronounced word: add diacritics on the wrong syllable only, or respell; then regenerate.
-- `stability` 0.5 default; 0.35 for very expressive storytelling (set in story.json). No `style` /
+- `stability` 0.5 default; lower only for very expressive storytelling (set in story.json). No `style` /
   `speed` on v4 — pace comes from the writing and the reel's `tempo`.
-- QC is automatic: best of up to 3 takes per beat by speech-to-text, forced alignment for word timing.
+- QC is automatic: best of 2–3 takes per beat by speech-to-text and inner gaps, neighbouring beats sent as context, forced alignment for word timing.
 
 ## 6. Rhythm — vary it
 - `tempo` (story_voice `--tempo`): 1.1 calm/minimal … 1.2 default (approved) … 1.25 high energy.

@@ -41,7 +41,7 @@ async function sttEn(f) {
   const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', {method: 'POST', headers: {'xi-api-key': key}, body: fd});
   if (!r.ok) throw new Error('STT ' + r.status); return (await r.json()).text || '';
 }
-const terms = [...new Set(S.beats.flatMap(b => latinTerms(latinize(b.text.replace(/\{([^|}]*)\|([^}]*)\}/g, '$2'), S.lexicon))))];
+const terms = [...new Set(S.beats.flatMap(b => latinTerms(latinize(b.text.replace(/\[[^\]]*\]/g, ' ').replace(/\{([^|}]*)\|([^}]*)\}/g, '$2'), S.lexicon))))];
 const fresh = terms.filter(t => !cache[t]), bad = [];
 for (const term of fresh) {
   const slug = letters(term).slice(0, 24) || 'term';

@@ -9,6 +9,8 @@ Use this whenever a script is written for an ElevenLabs voice, a TTS/dialogue re
 
 The docs change often (v4 is new and still "under development"). Before a big batch, re-check the models page if something behaves differently from this file.
 
+**House style:** emotion tags sit inline, before the words that carry the emotion (4.3), and the gaps between words stay short (4.1). Section 9 holds the reference sample for how a tagged script should feel.
+
 ## 1. Pick the model first
 Everything else (tags, SSML, pauses, pronunciation) depends on the model.
 
@@ -59,7 +61,14 @@ Rules of thumb:
   - punctuation: full stops, commas, ellipses `…` (pause plus weight), dashes `—` (less consistent);
   - line and paragraph structure;
   - pause-style tags such as `[pause]`, `[short pause]`, `[long pause]`. These are not in the official tag list but worked reliably on v3 in the Mirror pitch film; test them on the chosen voice.
-- Use ONE pause device per spot. An ellipsis followed by a pause tag (`… [pause]`) often makes the gap far too long and breaks the flow. Where the text already has `…`, let the ellipsis make the pause; use a pause tag only after a full stop, comma or colon.
+- **Punctuation is already a pause.** ElevenLabs pauses by itself at `.` `!` `?` `؟` and `…`. NEVER put `[pause]`, `[short pause]` or `[long pause]` next to one of them, before or after: the two pauses add up and the gap gets too long.
+- Commas, colons and semicolons (`,` `،` `:` `;` `؛`) already make a short pause too. No pause tag there either.
+- Use a pause tag only where there is no punctuation and a beat is really needed, at most once or twice per script.
+- Breath and sigh tags (`[inhales]`, `[exhales]`, `[sighs]`, `[short breath]`) also take time. Never pair one with a pause tag, and do not put one after every sentence: keep them for the few spots where a real person would breathe or react.
+- Examples:
+  - Wrong: `هفت، شب. [short pause] هفت، نفر.` Right: `هفت، [mysterious] شب. هفت، [intrigued] نفر.`
+  - Wrong: `My MVP. [short pause] [inhales] That first sale` Right: `My MVP. [sincere] That first sale`
+- If a take still has long gaps, fix in this order: remove pause tags, remove breath tags, remove the least important emotion tags, then suggest lighter punctuation to the user (that changes their text, so ask first).
 - Never stack long silences inside one request to fake timing. If exact silence matters (video sync), generate the lines separately and place them in the edit.
 
 ### 4.2 Pronunciation
@@ -77,6 +86,7 @@ Put the tag in square brackets right before the words it should colour. Tags cha
 - Voice and emotion: `[laughs]`, `[laughs harder]`, `[starts laughing]`, `[wheezing]`, `[whispers]`, `[sighs]`, `[exhales]`, `[sarcastic]`, `[curious]`, `[excited]`, `[crying]`, `[snorts]`, `[mischievously]`.
 - Delivery and pace (v4 examples): `[casual]`, `[measured]`, `[ecstatic]`, `[quietly curious]`, `[under his breath]`, `[quick, light, playful pace]`, `[gradually building energy]`, `[quiet, measured narration]`.
 - Dialogue examples: `[excitedly]`, `[curiously]`, `[impressed]`, `[dramatically]`, `[giggling]`, `[with genuine belly laugh]`, `[delighted]`, `[amazed]`, `[warmly]`.
+- Human non-verbal sounds (strong for realism, see section 9): `[inhales]`, `[short breath]`, `[sniffs]`, `[smacks lips]`, `[gasps]`, `[light chuckle]`, `[chuckles]`, `[strain]`, `[voice breaking]`.
 - Sound effects: `[gunshot]`, `[applause]`, `[clapping]`, `[explosion]`, `[swallows]`, `[gulps]`, environment such as `[leaves rustling]`.
 - Experimental: `[strong French accent]` (any `[strong X accent]`), `[sings]`, `[woo]`.
 
@@ -84,7 +94,10 @@ How to use them well:
 - Keep tags short and direct. Single words (`[whispers]`, `[tender]`, `[warm]`, `[firm]`) or very short pairs (`[quietly amazed]`) respond more consistently on v4 than long descriptions (`[soft smile in the voice]`, `[gradually building energy]`). One descriptor per bracket is the default; avoid comma lists inside one bracket.
 - Write tags in lowercase. Capitalisation changes how English is read (capitals add emphasis, all-caps words may be shouted or spelled out), so keep tags lowercase and use capitals in English text only on purpose.
 - Do not repeat the same tag back to back; a tone holds until the next tag.
-- Change the tag where the emotion actually turns, roughly one direction per sentence or clause; tagging every word flattens the effect.
+- A human sound tag may sit right before an emotion tag (`[gasps] [surprised]`); do not stack two emotion tags back to back.
+- Place tags inline, before each word or short phrase that carries emotion, not only at the start of the line. For a key line the user calls important, tagging can go nearly word by word.
+- Every tag can add a tiny gap, so protect the flow: do not split words that belong together (a noun and its ezafe or adjective, the parts of a compound verb, a preposition and its noun), and leave neutral connecting words untagged.
+- Slowing tags (`[slow]`, `[deliberate]`, `[measured]`) stretch the gaps between words, so use them rarely and only when slowness is wanted.
 - Tags must fit the voice and the text. A sad line tagged `[excited]` gives a confused read.
 - Always write tags in English, even when the text is Persian or another language.
 - Write `[emphatically]` in full; for energetic sections avoid calming tags (`[softly]`, `[slowly]`, `[calmly]`).
@@ -124,7 +137,7 @@ For automated pipelines either ask an LLM to rewrite the script into fully spoke
 6. **Keep every take** with a clear name (`S17_a/b/c`) so a slide can be swapped later without regenerating.
 7. **Mix:** loudness-normalize the final mix (−14 LUFS for social and video); keep the voice about 15 dB above the music.
 
-House rules: never print the API key (read it from the key file); ask before starting any new kind of paid generation or a large new batch; audio tags always in English.
+House rules: never print the API key (read it from the key file); ask before starting any new kind of paid generation or a large new batch; audio tags always in English; when asked to tag a given script, keep its words exactly as given and change only tags and diacritics, and list typos or suggested wording separately.
 
 ## 7. Persian (and other non-English) scripts
 - Tags in English, text in Persian. Use spoken register (`می‌شه`, `نگه‌تون داره`) for natural delivery.
@@ -132,14 +145,34 @@ House rules: never print the API key (read it from the key file); ask before sta
 - Fix a mispronounced word with diacritics on the wrong syllable only (`اِلِوِن‌لَبز` for ElevenLabs, `اِم‌وی‌پی` for MVP), or rewrite the phrase. Keep a per-project pronunciation glossary.
 - Use the zero-width non-joiner correctly (`می‌خوام`, `گفت‌وگو`); broken joins change pronunciation.
 - STT checks for Persian: normalize ی/ي, ک/ك, ZWNJ and diacritics before comparing; brand names may come back in Latin script.
-- For the full Persian writing rules see the `persian-ai-dialogue-writing` skill.
+- For every Persian script, load the `persian-ai-dialogue-writing` skill as well and apply both together.
 
 ## 8. Pre-flight checklist
 - [ ] Model chosen for the job; text under its character limit.
 - [ ] Voice suits the delivery; tags match the voice and the line.
-- [ ] No SSML break or phoneme tags on v3/v4; pauses done with punctuation, structure or pause tags, and never an ellipsis plus a pause tag in the same spot.
+- [ ] No SSML break or phoneme tags on v3/v4; pauses come from punctuation and structure first.
+- [ ] Final scan: search the script for `[pause]`, `[short pause]` and `[long pause]`, and delete each one that touches punctuation or a breath tag.
+- [ ] Emotion tags sit inline before the words that carry the emotion, without splitting phrases that belong together.
 - [ ] Tags short (one word or a short pair), lowercase, one per bracket, no identical tag twice in a row.
 - [ ] Numbers, symbols, abbreviations and URLs written as spoken words.
 - [ ] Risky names fixed with IPA (v4), alias/dictionary, respelling or diacritics, and tested alone first.
 - [ ] Settings set: stability (0.5 to start), seed if reproducibility matters; no speed or style on v4.
 - [ ] Plan for 2–3 takes plus STT QC plus alignment; key never printed; paid-generation permission confirmed.
+
+## 9. Reference sample (Mehdi's gold standard)
+The target feel for any script that should sound like a real person, not a performance (typos of the original corrected):
+
+```
+[chatter] [nervous] Just give me a moment... [calling out] Quiet on set! [whispering nervously] Hang on, I can't reach the back to... [strain] okay, I'm ready.
+[commanding] Rolling [clapperboard snap]
+[commanding] And, action. [voice breaking] I told myself I wouldn't cry. [voice breaking] [crying]
+[inhales] You know, I stood, [exhales with sadness] I stood in front of the mirror this morning and I said,
+[gasps] [smacks lips] 'not today'. [sniffs] and yet. [sniffs] [exhales loudly] here we are [light chuckle]
+[firm] And cut. Splendid. Thank you, everybody. Great work today! [chatter continuous] [laughing] One take and you're already being generous? [British accent] "Splendid, thank you, everybody" [chuckles] who are you and what have you done with my director? [chuckles] Don't test me.
+```
+
+Why it works:
+- It has no pause tag at all: punctuation and human sounds carry the timing.
+- Non-verbal sounds sit exactly where a person would make them. This is a crying scene, so it has many; calm lines need only one or two.
+- Emotion tags change where the scene really turns, often in the middle of a line.
+- For calm business lines, keep the tags gentle and few, and never add laughter or drama the situation does not justify.
