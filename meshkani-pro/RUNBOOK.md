@@ -185,6 +185,15 @@ NEJJARHA). No Finglish: eleven_v4 spelled some of it out letter by letter. Liste
 **Covers (Mahdi 2026-11-10):** a realistic photo with a headline on it, not a graphic YouTube-style thumbnail: little
 or no pills/boxes/strokes; when the reel calls out a group (e.g. «نجارها»), the cover shows a real-looking person of that
 group (hands/back/three-quarter, no real person's likeness) and the group's name is in the headline.
+**Covers close to real life (Mahdi 2026-12-31, blocking, every reel and carousel from now on).** «باید کاورهایی رو انتخاب کنی که
+به واقعیت اجتماع نزدیک باشه، هر چیزی که سریعتر قلاب بندازه مثل شغل و یا اتفاقات واقعی». He picked candidate 6 of REEL-126 (a
+courier on his motorbike chasing a carrot, «راننده یا پیکی؟») over the reviewers' winner (a phone in a boss's chair).
+- At least one of the two cover photos shows a person at work or a real event from daily life in Iran that the story is about
+  (courier, shop, queue, bill, classroom, family at home), and at least two of the four wordings name that person or event.
+  A visual joke is welcome when it happens to that person; an object alone (phone, router, chart) is the second choice.
+- The two blind reviewers get this rule in their brief and score `stake` and `relevance` by it: would the person it is about
+  recognise their own life in one second? On a tie, or a gap of 3 points or less, the picture closer to real life wins.
+- Everything else stays: no real person's likeness, no invented event shown as real, AI tag, sources for every claim.
 **Cover policy:** §V3.1 governs every reel and carousel opening. The old rotation of six headline styles,
 fixed gold accent and freely moving headline stack are retired. Keep the REEL-080 visual hierarchy.
 **Topics that win (Mahdi 2026-11-13, blocking):** «برو تو موضوع‌های جذاب‌تر… همش داری زندگی رو وصل می‌کنی به چت‌بات‌ها؛
