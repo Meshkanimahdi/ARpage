@@ -1349,5 +1349,19 @@
   "score": 1,
   "voice": "N7wuKHXQQ5fKd75noieq",
   "date": "2027-01-02"
+ },
+ "Google Lens": {
+  "mode": "A",
+  "spoken": "Google Lens",
+  "score": 1,
+  "voice": "RBEKbcQ62sKk2tsmPsAU",
+  "date": "2027-01-02"
+ },
+ "Grok": {
+  "mode": "C",
+  "spoken": "گْراک",
+  "score": 1,
+  "voice": "RBEKbcQ62sKk2tsmPsAU",
+  "date": "2027-01-02"
  }
 }
