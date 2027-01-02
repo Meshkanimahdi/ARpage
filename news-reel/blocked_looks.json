@@ -40,6 +40,23 @@
    ],
    "window_h": 48,
    "reason": "look_guard: 2 style failures in a row at 48 h (REEL-118 214, REEL-120 220)"
+  },
+  {
+   "key": "category:HOWTO",
+   "kind": "hold",
+   "action_id": "45d7638d28dc71a6",
+   "since": "2027-01-02",
+   "until": "2027-01-04",
+   "tz": "Asia/Tehran",
+   "starts": "2027-01-02T00:00:00+03:30",
+   "ends": "2027-01-04T23:59:59+03:30",
+   "evidence_ids": [
+    "REEL-119",
+    "REEL-122",
+    "REEL-125"
+   ],
+   "window_h": 48,
+   "reason": "look_guard: 3 style failures in a row at 48 h (REEL-119 153, REEL-122 236, REEL-125 240)"
   }
  ]
 }
